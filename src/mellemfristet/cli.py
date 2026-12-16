@@ -7,7 +7,7 @@ from pathlib import Path
 
 from mellemfristet import benchmarks, statbank
 from mellemfristet.pipeline import STEPS
-from mellemfristet.report import build_report
+from mellemfristet.report import build_report, publish
 from mellemfristet.runs import create_run
 
 
@@ -38,6 +38,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     sheet.add_argument("file", type=Path)
     run = commands.add_parser("run", help="run the projection and build the report")
     run.add_argument("--no-report", action="store_true", help="skip the report")
+    commands.add_parser("publish", help="copy the newest report to docs/ for the web page")
     args = parser.parse_args(argv)
 
     if args.command == "fetch":
@@ -48,6 +49,10 @@ def main(argv: Sequence[str] | None = None) -> None:
             print(benchmarks.import_fm(args.publication, args.file))
         except (benchmarks.BenchmarkError, OSError) as error:
             sys.exit(f"Import failed: {error}")
+        return
+
+    if args.command == "publish":
+        print(f"Copied {publish()} to docs/index.html. Commit and push to put it online.")
         return
 
     run_dir = create_run()

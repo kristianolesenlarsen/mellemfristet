@@ -1,5 +1,12 @@
 # Mellemfristet
 
+> [!WARNING]
+> **This project is 100% vibe coded and 100% untested.** An AI assistant (Claude) wrote the code, the method notes and the report from a person's instructions. No expert has checked the method, the code or the results.
+>
+> The repository does have automatic tests, but the same AI wrote them. They show that the code does what the AI intended, not that the figures are right. There are also known weaknesses, listed in [CHECKPOINT.md](CHECKPOINT.md).
+>
+> **Do not use the figures for decisions, journalism or research.** For official projections, go to [Finansministeriet](https://fm.dk), [De Økonomiske Råd](https://dors.dk) or [Nationalbanken](https://www.nationalbanken.dk). This project has no connection to any of them.
+
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
 The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–15 are done: the projection runs to 2035 in three scenarios, with revenue, expenditure, debt, structural balance and fiscal space. See [CHECKPOINT.md](CHECKPOINT.md) for what is missing.
@@ -19,10 +26,22 @@ uv run ruff check                    # code style
 
 Each run is saved in its own folder under `runs/` with inputs, results, settings, a manifest and the report. Open `report/index.html` in that folder. All runs are drafts until approved.
 
+## Web page
+
+The report is served with GitHub Pages from `docs/index.html`. To update it:
+
+```
+uv run mellemfristet run             # 1. make a new report and read it
+uv run mellemfristet publish         # 2. copy the newest report to docs/index.html
+```
+
+Then commit and push. `publish` only copies a file; nothing is online until you push.
+
 ## Structure
 
 | Path | Content |
 |---|---|
+| `docs/index.html` | The published report (a copy, do not edit) |
 | `docs/method.md` | How the structural balance is calculated, with sources and open questions |
 | `config.toml` | Horizon, scenarios and declared exceptions |
 | `statbank.toml` | Tables fetched from Statistics Denmark |

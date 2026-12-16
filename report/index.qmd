@@ -153,7 +153,7 @@ HTML(
     report.cover(
         f"Dansk økonomi frem mod {manifest['horizon']}",
         "En vurdering af den faktiske og strukturelle saldo, alene baseret på offentligt tilgængelige data",
-        f"{status} · Beregnet {run_at:%d.%m.%Y} · Ikke udgivet af eller for en offentlig myndighed",
+        f"{status} · Vibekodet med AI og ikke efterprøvet · Beregnet {run_at:%d.%m.%Y} · Ikke udgivet af eller for en offentlig myndighed",
         structural,
     )
 )
@@ -1133,5 +1133,5 @@ HTML(
 ```{=html}
 </main>
 </div>
-<footer><div>Uafhængig fremskrivning. Rapporten er ikke udgivet af eller for Finansministeriet, De Økonomiske Råd, Nationalbanken eller Danmarks Statistik.</div></footer>
+<footer><div>Uafhængig fremskrivning. Kode, metode og tekst er lavet med AI, og ingen fagperson har kontrolleret tallene. Brug dem ikke som grundlag for beslutninger. Rapporten er ikke udgivet af eller for Finansministeriet, De Økonomiske Råd, Nationalbanken eller Danmarks Statistik.</div></footer>
 ```
