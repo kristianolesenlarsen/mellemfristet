@@ -1,6 +1,7 @@
+import pandas as pd
 import pytest
 
-from mellemfristet import figures
+from mellemfristet import figures, layout
 from mellemfristet.benchmarks import load_benchmarks, publications
 
 
@@ -14,8 +15,18 @@ def test_danish_numbers(value, text):
 def test_page_is_self_contained():
     listed = [{"id": k} | {a: str(b) for a, b in v.items()} for k, v in publications().items()]
     data = figures.Benchmarks(load_benchmarks(), listed)
-    page = figures.Page()
-    first = page.show(*figures.structural_balance(data), "a")
-    second = page.show(*figures.revisions(data), "b")
-    assert "cdn.plot.ly" not in first.split("<details>")[0][:500]
+    page = layout.Report()
+    page.chapter("Test")
+    first = page.figure(figures.structural_balance(data), "A", "Pct.")
+    second = page.figure(figures.revisions(data), "B", "Pct.", source="[x](https://dst.dk)")
+    assert "cdn.plot.ly" not in first.split("<details>")[0][:900]
     assert len(second) < 200_000 < len(first)  # the library is included only once
+    assert "Figur 1.1" in first and "Figur 1.2" in second
+    assert '<a href="https://dst.dk">x</a>' in second
+
+
+def test_text_in_exhibits_is_escaped():
+    table = pd.DataFrame({"<b>": ["<script>"]}, index=["a & b"])
+    shown = layout.table_html(table)
+    assert "<script>" not in shown and "<b>" not in shown
+    assert "href" not in layout._inline("[x](javascript:alert)")

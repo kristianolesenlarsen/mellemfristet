@@ -5,9 +5,10 @@ lang: da
 
 format:
   html:
-    theme: cosmo
-    toc: true
-    number-sections: true
+    minimal: true           # no ready-made theme; the layout is in report.css
+    css: report.css
+    include-after-body: report.js.html
+    html-table-processing: none  # keep our own tables as they are
     embed-resources: true   # one self-contained file, easy to keep private
 
 execute:

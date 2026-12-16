@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1–4 and 6–9 done. We have our own structural balance for 2001–2025 (2.2 pct. of GDP in 2025). The projection has not started. Source facts and figures checked 16 December 2026.
+Status: tasks 1–4 and 6–10 done. We have our own structural balance for 2001–2025 (2.2 pct. of GDP in 2025) and a projection of structural employment to 2035. The report has its own layout; text and order are improved along the way. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -114,6 +114,7 @@ Statistics Denmark's StatBank has a free API that needs no key. The tables below
 | Unemployment, labour market status | AUS07, RAS201; before 2007 AB611X, AB612, AUS01, AULAAR |
 | Output, hours and employment by industry | NKBP10, NKBB10 (quarterly); NABP36, NABB36 (annual) |
 | Pharmaceutical production, capacity utilisation | IPOP21, IPOP2021; KBI04, KBI4, BARO4X |
+| Employment by single year of age | RAS210 |
 | Population projection by age and origin | FRDK126; assumptions in FRDK326, FRDK426, FRDK526 |
 | Pension wealth | PENFOR20 (from 2014); NASF before that |
 | Share income tax | PSKAT1 (residents) and DNVPDKU (dividends paid abroad) |
@@ -217,7 +218,7 @@ Estimate the structural level of each item in section 3.3. Start with PAL, then 
 
 ### Phase 3: Projection
 
-**Task 10. Population and labour force (M)** · needs 3
+**Task 10. Population and labour force (M)** · needs 3 · **done**, see docs/method.md section 3.3
 Project labour force and employment from the population projection, by age, sex and origin, including the rising pension age and adopted reforms.
 *Done when:* structural employment to 2035 is projected and reconciled with FM's.
 
@@ -301,7 +302,8 @@ Done: tasks 1–4 and 6–9 give our own structural balance up to the latest yea
 | Publication | Private for now, public eventually. Check data licences before going public |
 | Release of updates | Built automatically as a draft; nothing goes live without the owner's approval |
 | Report format | Auto-updated interactive web report in the style of a PDF report |
-| Report language and style | Danish; figures and tables first, minimal text |
+| Report language and style | Danish; most important results first, figures and tables with short text that explains how the parts fit together |
+| Report layout | Own design in the style of a ministry report, with own colours, no logos and a clear statement that it is independent |
 | Level of interactivity | Basic: hover values, scenario switching, data downloads. More only where it serves a clear purpose |
 | Code and documentation language | English, with Danish terms for official concepts |
 

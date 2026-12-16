@@ -173,3 +173,10 @@ select = { BILTYPE = ["4000101002"] }
 [nasf]
 table = "NASF"
 select = { KONTO1 = ["U"], FININS = ["F.62", "F.6M"], AKTPAS = ["AS"], SEKTOR = ["S1M"], KONSOL = ["NCO"] }
+
+# --- Labour force (task 10) ---
+
+# Employment status by single year of age. RAS201 has the split by origin.
+[ras210]
+table = "RAS210"
+select = { BOPKOM = ["000"] }

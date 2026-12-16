@@ -411,6 +411,7 @@ def potential(store: Store, config: Config) -> None:
     output = np.exp(trends["output"] / 100) / 1000
     levels = {
         "employment": (heads, "1.000 personer", "employment"),
+        "unemployment": (trends["unemployment"], "Pct. af arbejdsstyrken", "unemployment"),
         "hours": (4 * hours, "Timer pr. beskæftiget pr. år", "hours"),
         "output_core": (4 * output, "Mia. kr., 2020-priser", "output"),
         "productivity": (1000 * output / (heads * hours / 1000), "Kr. pr. time", "output"),

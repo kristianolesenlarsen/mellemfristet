@@ -1,15 +1,12 @@
 """Figures and tables for the report. Text shown to readers is in Danish."""
 
-import base64
-import html
-
 import pandas as pd
 import plotly.graph_objects as go
 
 from mellemfristet.special_items import NAMES as ITEM_NAMES
 from mellemfristet.structural import EMPLOYMENT_WEIGHT
 
-INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+INK, MUTED, GRID, AXIS = "#191919", "#666666", "#dcdedb", "#c2c2c2"
 # A colour belongs to an institution and never changes between figures
 COLOURS = {"FM": "#257de0", "DØRS": "#f47230", "NB": "#00b894"}
 NAMES = {"FM": "Finansministeriet", "DØRS": "De Økonomiske Råd", "NB": "Nationalbanken"}
@@ -60,9 +57,9 @@ def _layout(fig: go.Figure, height: int = 400) -> go.Figure:
     fig.update_layout(
         height=height,
         margin={"l": 8, "r": 8, "t": 48, "b": 8},
-        paper_bgcolor="white",
-        plot_bgcolor="white",
-        font={"family": 'system-ui, "Segoe UI", sans-serif', "size": 13, "color": MUTED},
+        paper_bgcolor="rgba(0,0,0,0)",  # the grey box behind it
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Arial, Helvetica, sans-serif", "size": 13, "color": MUTED},
         separators=",.",
         hovermode="x unified",
         hoverlabel={"bgcolor": "white", "font": {"color": INK}},
@@ -75,7 +72,9 @@ def _layout(fig: go.Figure, height: int = 400) -> go.Figure:
         },
         dragmode=False,
     )
-    fig.update_xaxes(showgrid=False, linecolor=AXIS, fixedrange=True, automargin=True)
+    fig.update_xaxes(
+        showgrid=False, zerolinecolor=AXIS, linecolor=AXIS, fixedrange=True, automargin=True
+    )
     fig.update_yaxes(
         gridcolor=GRID, zerolinecolor=AXIS, zerolinewidth=1, fixedrange=True, automargin=True
     )
@@ -502,22 +501,112 @@ def revisions(data: Benchmarks, first: int = 2019):
 
 
 def overview(history: pd.Series, own: Results, data: Benchmarks) -> pd.DataFrame:
-    """Headline table: actual and structural balance in selected years."""
+    """Headline table: structural and actual balance in selected years."""
     last = int(history.index[-1])
     years = [last, last + 1, last + 2, 2030, 2035]
     rows = {}
     for variable, title in (
-        ("balance.actual", "Faktisk saldo"),
         ("balance.structural", "Strukturel saldo"),
+        ("balance.actual", "Faktisk saldo"),
     ):
+        rows[title] = pd.Series(dtype=object)  # a subheading
+        mark = "" if variable == "balance.structural" else " "  # names must differ
         if variable == "balance.structural":
-            rows[f"{title}, eget skøn"] = own.get("own.step.structural")
+            rows["Eget skøn"] = own.get("own.step.structural")
         for code in COLOURS:
             publication = data.latest(code)
             if data.has(publication, variable):
-                rows[f"{title}, {NAMES[code]}"] = data.get(publication, variable)
-    frame = pd.DataFrame(rows).reindex(years).T
-    return frame.map(lambda v: "–" if pd.isna(v) else number(v))
+                rows[NAMES[code] + mark] = data.get(publication, variable)
+    frame = pd.DataFrame(rows).reindex(years).T.astype(float)
+    text = frame.map(lambda v: "–" if pd.isna(v) else number(v))
+    return text.where(frame.notna().any(axis=1), None)
+
+
+def _wrap(name: str) -> str:
+    """Breaks a label in two, so that it also fits on a phone."""
+    for long, short in (("Pensionsafkast", "Pensions-<br>afkast"), ("Selskabs", "Selskabs-<br>")):
+        name = name.replace(long, short)
+    return name.replace(" ", "<br>")
+
+
+def waterfall(own: Results):
+    """From the actual to the structural balance in the latest year."""
+    year = int(own.get("own.step.structural").index[-1])
+    steps = pd.Series({label: own.get(f"own.{k}")[year] for k, label in STEPS.items()})
+    shown = ["Konjunktur", "Pensionsafkastskat", "Selskabsskat", "Aktieskat"]
+    amounts = -steps[shown]
+    amounts["Andre poster"] = -steps.drop(shown).sum()
+    start, end = own.get("own.step.actual")[year], own.get("own.step.structural")[year]
+    table = pd.concat(
+        [pd.Series({"Faktisk saldo": start}), amounts, pd.Series({"Strukturel saldo": end})]
+    )
+    labels = [
+        number(start),
+        *(("+" if v > 0.05 else "") + number(v) for v in amounts),
+        number(end),
+    ]
+    fig = go.Figure(
+        go.Waterfall(
+            x=[_wrap(name) for name in table.index],
+            y=table,
+            measure=["absolute", *["relative"] * len(amounts), "total"],
+            text=labels,
+            textposition="outside",
+            textfont={"color": INK, "size": 13},
+            connector={"line": {"color": AXIS, "width": 1}},
+            totals={"marker": {"color": INK}},
+            decreasing={"marker": {"color": "#8d9491"}},
+            increasing={"marker": {"color": "#c3c9c6"}},
+            hoverinfo="skip",
+            cliponaxis=False,
+        )
+    )
+    _layout(fig, 360).update_layout(showlegend=False, margin={"t": 24}, hovermode=False)
+    fig.update_yaxes(range=[0, max(start, end) * 1.15])
+    return fig, table.to_frame(f"Pct. af BNP, {year}")
+
+
+def employment(own: Results, data: Benchmarks, first: int = 2010):
+    """Structural employment as the change since the first projected year."""
+    start = int(own.get("labour.effect.population").index[0])
+    every = own.variants("labour.employment")
+    every = (every - every.loc[start]).loc[first:]
+    series = every["labour.employment"]
+    publication = data.latest("FM")
+    ministry = data.get(publication, "employment.structural").loc[first : series.index[-1]]
+    ministry = ministry - ministry[start]
+    low, high = every.min(axis=1).loc[start:], every.max(axis=1).loc[start:]
+    fig = go.Figure()
+    _band(fig, low, high, "Spænd for fire varianter")
+    label = f"{NAMES['FM']} ({month(publication)})"
+    for values, name, colour in ((series, "Eget skøn", INK), (ministry, label, COLOURS["FM"])):
+        fig.add_trace(_line(values, name, colour).update(hovertemplate="%{y:.0f}"))
+    fig.add_vline(x=start, line={"color": MUTED, "width": 1, "dash": "4px,4px"})
+    table = {"Eget skøn": series, "Laveste variant": low, "Højeste variant": high, label: ministry}
+    return _layout(fig, 400), pd.DataFrame(table).rename_axis("year")
+
+
+def employment_drivers(own: Results):
+    """What makes structural employment rise or fall from the first projected year."""
+    names = {"pension": "Højere pensionsalder", "participation": "Højere deltagelse under 60 år"}
+    names = {"population": "Befolkningens størrelse og alder"} | names
+    table = pd.DataFrame({t: own.get(f"labour.effect.{k}") for k, t in names.items()}).iloc[1:]
+    fig = go.Figure()
+    for name, colour in zip(table, ("#8d9491", "#2b6f73", "#a8c6c2"), strict=True):
+        fig.add_trace(
+            go.Bar(
+                x=table.index,
+                y=table[name],
+                name=name,
+                marker={"color": colour, "line": {"color": "#f4f5f4", "width": 1}},
+                hovertemplate="%{y:.0f}",
+            )
+        )
+    total = table.sum(axis=1)
+    fig.add_trace(_line(total, "I alt", INK).update(mode="lines+markers", hovertemplate="%{y:.0f}"))
+    _layout(fig, 380).update_layout(barmode="relative", bargap=0.35)
+    fig.update_xaxes(dtick=1)
+    return fig, table.assign(**{"I alt": total}).rename_axis("year")
 
 
 def calculation_check(results: pd.DataFrame, data: Benchmarks) -> pd.DataFrame:
@@ -531,29 +620,3 @@ def calculation_check(results: pd.DataFrame, data: Benchmarks) -> pd.DataFrame:
         }
     )
     return frame.T.map(number)
-
-
-class Page:
-    """Turns figures into HTML. The chart library is included once, in the file itself."""
-
-    def __init__(self):
-        self._library = True
-
-    def show(self, fig: go.Figure, table: pd.DataFrame, filename: str) -> str:
-        chart = fig.to_html(
-            full_html=False,
-            include_plotlyjs=self._library,
-            config={"displayModeBar": False, "responsive": True},
-        )
-        self._library = False
-        rounded = table.round(2).rename_axis(columns=None)
-        rounded.index.name = None
-        csv = rounded.to_csv(sep=";", decimal=",", index_label="År" if table.index.name else "Post")
-        link = base64.b64encode(("\ufeff" + csv).encode()).decode()
-        shown = rounded.map(lambda v: "" if pd.isna(v) else number(v)).to_html(border=0)
-        return (
-            f"{chart}<details><summary>Vis tal</summary>"
-            f'<p><a download="{html.escape(filename)}.csv" '
-            f'href="data:text/csv;base64,{link}">Hent som CSV</a></p>'
-            f'<div style="overflow-x:auto">{shown}</div></details>'
-        )

@@ -2,7 +2,7 @@
 
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
-The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–9 are done. The report shows our own structural balance for 2001–2025 and the steps behind it, next to the ministry's and the Economic Councils' figures. Our own projection has not started.
+The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–10 are done. The report shows our own structural balance for 2001–2025 and the steps behind it, next to the ministry's and the Economic Councils' figures. Of our own projection, structural employment to 2035 is done.
 
 ## Use
 
@@ -30,15 +30,17 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `src/mellemfristet/benchmarks.py` | Import and checks of others' projections |
 | `src/mellemfristet/gaps.py` | Structural output and employment, and the gaps |
 | `src/mellemfristet/manual.py` | Reading of tax rates, parameters and one-offs kept by hand |
+| `src/mellemfristet/labour_force.py` | Structural employment and labour force to 2035 |
 | `src/mellemfristet/special_items.py` | Actual and structural level of taxes and other special items |
 | `src/mellemfristet/historical.py` | Our structural balance for past years, with variants and real-time test |
 | `src/mellemfristet/structural.py` | From actual to structural balance |
 | `src/mellemfristet/figures.py` | Figures and tables for the report |
+| `src/mellemfristet/layout.py` | Cover, chapters, boxes and numbered exhibits |
 | `src/mellemfristet/checks.py` | Accounting checks; a failed check stops the run |
 | `src/mellemfristet/store.py` | Labelled series and the independence rule |
 | `src/mellemfristet/pipeline.py` | The calculation steps in order |
 | `src/mellemfristet/runs.py` | Saving a run |
-| `report/` | The Danish report (Quarto) |
+| `report/` | The Danish report: text (`index.qmd`) and style sheet (`report.css`) |
 | `data/raw/` | Dated copies of downloaded data |
 | `data/manual/` | Hand-kept one-offs, tax rates and parameters, each with a source |
 | `data/benchmarks/` | Others' projections, for comparison only |

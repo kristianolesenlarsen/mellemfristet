@@ -8,6 +8,7 @@ import pandas as pd
 from mellemfristet.config import Config
 from mellemfristet.gaps import potential
 from mellemfristet.historical import historical_balance
+from mellemfristet.labour_force import labour_force
 from mellemfristet.special_items import special_items
 from mellemfristet.store import Store
 from mellemfristet.structural import check_against_fm
@@ -33,8 +34,8 @@ def history(store: Store, config: Config) -> None:
 
 STEPS = [
     Step("history", "Historisk faktisk saldo", 3, history),
-    Step("population", "Befolkning og arbejdsstyrke", 10),
     Step("potential", "Produktionspotentiale og konjunkturgab", 7, potential),
+    Step("labour_force", "Befolkning og arbejdsstyrke", 10, labour_force),
     Step("special_items", "Strukturelle niveauer for særlige poster", 8, special_items),
     Step("historical", "Historisk strukturel saldo", 9, historical_balance),
     Step("macro", "Makroøkonomisk forløb", 11),

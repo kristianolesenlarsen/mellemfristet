@@ -1,6 +1,5 @@
 ---
-title: "Mellemfristet fremskrivning"
-subtitle: "Uafhængig vurdering af den faktiske og strukturelle saldo"
+pagetitle: "Dansk økonomi frem mod 2035 – uafhængig fremskrivning"
 ---
 
 ```{python}
@@ -13,7 +12,8 @@ import pandas as pd
 from IPython.display import HTML, Markdown
 
 from mellemfristet import figures, manual
-from mellemfristet.figures import number
+from mellemfristet.figures import NAMES, number
+from mellemfristet.layout import Report, flow, key_figures, table_html
 
 run_dir = Path(os.environ["MELLEMFRISTET_RUN"])
 manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -24,343 +24,568 @@ headline = results[results["scenario"] == manifest["headline_scenario"]]
 history = headline[headline["variable"] == "history.balance"].set_index("year")["value"]
 data = figures.Benchmarks(inputs, manifest["publications"])
 own = figures.Results(headline)
-page = figures.Page()
-fm, dors = data.latest("FM"), data.latest("DØRS")
+report = Report()
+fm, dors, nb = data.latest("FM"), data.latest("DØRS"), data.latest("NB")
+done = {s["name"]: s["done"] for s in manifest["steps"]}
+
+DST = "Danmarks Statistik"
 
 
-def source(*publications):
-    links = [f"[{p['title']}]({p['url']})" for p in publications]
-    return "Kilde: " + ", ".join(links)
+def source(*publications, own_work=True):
+    links = [f"[{NAMES[p['institution']]}, {p['title']}]({p['url']})" for p in publications]
+    first = [f"{DST} og egne beregninger"] if own_work else []
+    return "; ".join(first + links) + "."
 
 
-status = {"draft": "KLADDE – ikke godkendt", "approved": "Godkendt"}[manifest["status"]]
-run_at = datetime.fromisoformat(manifest["run_at"])
-projected = all(s["done"] for s in manifest["steps"] if s["name"] == "structural")
-notice = "" if projected else " Vores egen fremskrivning er endnu ikke færdig; vores tal dækker kun år med offentligt regnskab."
-Markdown(f"**{status}.** Kørt {run_at:%d.%m.%Y kl. %H:%M}.{notice}")
-```
+def direction(value, up="højere", down="lavere"):
+    return up if value > 0 else down
 
-# Overblik
 
-```{python}
-table = figures.overview(history, own, data)
-Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
-```
-
-Pct. af BNP. Den faktiske saldo i det første år er regnskabstal. Den strukturelle saldo er opgjort i pct. af strukturelt BNP. Nationalbankens analyse gengiver Finansministeriets skøn for den strukturelle saldo og er derfor kun med under den faktiske.
-
-# Faktisk saldo
-
-```{python}
 last = int(history.index[-1])
-Markdown(
-    f"**Overskuddet var {number(history.iloc[-1])} pct. af BNP i {last}. "
-    f"I 2035 venter Finansministeriet {number(data.get(fm, 'balance.actual')[2035])} "
-    f"og De Økonomiske Råd {number(data.get(dors, 'balance.actual')[2035])}**\n\n"
-    "Faktisk offentlig saldo, pct. af BNP"
+structural = own.get("own.step.structural")
+low, high = own.get("own.structural.low")[last], own.get("own.structural.high")[last]
+fm_structural = data.get(fm, "balance.structural")
+dors_structural = data.get(dors, "balance.structural")
+own_steps = {label: own.get(f"own.{key}")[last] for key, label in figures.STEPS.items()}
+difference_figure, difference_table = figures.difference_to_fm(own, data)
+difference = difference_table.loc[last]
+gap = own.get("gap.weighted")
+gap_year = int(gap.index[-1])
+fm_gap = figures.fm_gap(fm, data, "weighted")[gap_year]
+employment = own.get("labour.employment")
+job_start = int(own.get("labour.effect.population").index[0])
+horizon = int(employment.index[-1])
+jobs = employment[horizon] - employment[job_start]
+fm_jobs = data.get(fm, "employment.structural")
+fm_jobs = fm_jobs[horizon] - fm_jobs[job_start]
+effects = {
+    name: own.get(f"labour.effect.{name}")[horizon]
+    for name in ("population", "pension", "participation")
+}
+
+
+def thousand(value):
+    """Rounded to the nearest 5,000 people, as the estimates are no more precise."""
+    return f"{abs(5 * round(value / 5)):.0f}.000"
+
+
+status = {"draft": "Kladde, ikke godkendt", "approved": "Godkendt"}[manifest["status"]]
+run_at = datetime.fromisoformat(manifest["run_at"])
+HTML(
+    report.cover(
+        f"Dansk økonomi frem mod {manifest['horizon']}",
+        "En vurdering af den faktiske og strukturelle saldo, alene baseret på offentligt tilgængelige data",
+        f"{status} · Beregnet {run_at:%d.%m.%Y} · Ikke udgivet af eller for en offentlig myndighed",
+        structural,
+    )
+)
+```
+
+```{=html}
+<div class="bar"><div><span>Uafhængig fremskrivning</span><span class="now"></span></div></div>
+<div class="page">
+<nav class="contents" aria-label="Indhold"></nav>
+<main>
+```
+
+```{python}
+HTML(report.chapter("Sammenfatning", numbered=False))
+```
+
+```{python}
+HTML(
+    key_figures(
+        [
+            (
+                number(structural[last]),
+                f"Strukturel saldo i {last}",
+                f"Pct. af BNP, eget skøn. Varianter: {number(low)} til {number(high)}",
+            ),
+            (number(history[last]), f"Faktisk saldo i {last}", "Pct. af BNP, offentligt regnskab"),
+            (number(gap[gap_year]), f"Konjunkturgab i {gap_year}", "Pct., eget skøn"),
+            (
+                f"{'+' if jobs > 0 else '−'}{thousand(jobs)}",
+                f"Strukturel beskæftigelse {job_start}–{horizon}",
+                "Personer, egen fremskrivning",
+            ),
+        ]
+    )
 )
 ```
 
 ```{python}
-HTML(page.show(*figures.actual_balance(history, data), "faktisk-saldo"))
-```
-
-```{python}
+fm_gap_effect = difference["Konjunkturgab"]
 Markdown(
-    "Kilde: Egne beregninger baseret på tal fra [Danmarks Statistik](https://www.statistikbanken.dk/OFF3), "
-    + source(fm, dors, data.latest("NB")).removeprefix("Kilde: ")
+    f"- **De offentlige finanser var stærke i {last}, også når midlertidige forhold trækkes fra.** "
+    f"Vi skønner et strukturelt overskud på {number(structural[last])} pct. af BNP. Finansministeriet "
+    f"skønner {number(fm_structural[last])} og De Økonomiske Råd {number(dors_structural[last])}.\n"
+    f"- **Forskellen til Finansministeriet skyldes mest synet på konjunkturerne.** Vi vurderer, at "
+    f"økonomien var tættere på sit normale leje. Det forklarer {number(fm_gap_effect)} af de "
+    f"{number(difference['Forskel i alt'])} pct.-point.\n"
+    f"- **Skønnet er usikkert.** Når nye tal kommer til, er vores skøn for et givet år typisk blevet "
+    f"ændret med {number(figures.typical_revision(structural, own.get('own.structural.real_time')))} pct. af BNP.\n"
+    f"- **Beskæftigelsen kan fortsat vokse frem mod {horizon}, men langsommere.** Flere ældre trækker "
+    f"ned, mens en højere pensionsalder og større deltagelse trækker op.\n"
+    f"- **Andre venter, at overskuddet forsvinder.** Finansministeriet regner med en strukturel saldo på "
+    f"{number(fm_structural[2027])} pct. af BNP allerede i 2027. Vores egen fremskrivning af saldoen er på vej."
 )
 ```
 
-# Strukturel saldo
+```{python}
+HTML(
+    report.table(
+        figures.overview(history, own, data),
+        "De vigtigste tal",
+        "Pct. af BNP",
+        bold=("Eget skøn",),
+        note="Den strukturelle saldo er i pct. af strukturelt BNP. Nationalbanken gengiver "
+        "Finansministeriets strukturelle saldo og er derfor kun med under den faktiske. "
+        "En streg betyder, at der ikke er et skøn endnu.",
+        source=source(fm, dors, nb),
+    )
+)
+```
+
+```{python}
+HTML(
+    report.box(
+        "Sådan hænger beregningen sammen",
+        "Den faktiske saldo er forskellen mellem det offentliges indtægter og udgifter i et år. Den "
+        "svinger med konjunkturerne, aktiekurserne og enkeltstående begivenheder. Den *strukturelle* "
+        "saldo viser, hvad saldoen ville være uden de midlertidige udsving. Budgetloven "
+        "bruger den til at styre finanspolitikken: Underskuddet må højst være 1 pct. af BNP.",
+        "Vi bygger skønnet op i de trin, der er vist her. Hvert trin bruger resultatet af de foregående.",
+        flow(
+            [
+                ("Konjunktur", "Hvor langt er produktion og beskæftigelse fra det normale?", done["potential"]),
+                ("Strukturel saldo hidtil", "Regnskabstal renset for konjunktur, særlige poster og engangsforhold", done["historical"]),
+                ("Befolkning og arbejdsstyrke", f"Hvor mange kan være i arbejde frem mod {horizon}?", done["labour_force"]),
+                ("Økonomiens vækst", "Produktion, priser og lønninger", done["macro"]),
+                ("Indtægter og udgifter", "Skatter, forbrug, overførsler og renter", done["balance"]),
+                ("Strukturel saldo fremover", "Saldo og råderum ved forskellig politik", done["structural"]),
+            ]
+        ),
+    )
+)
+```
+
+```{python}
+HTML(report.chapter("Den strukturelle saldo i dag"))
+```
+
+```{python}
+lead = structural[last] - fm_structural[last]
+Markdown(
+    f"Det offentlige havde i {last} et overskud på {number(history[last])} pct. af BNP. Noget af det var "
+    f"midlertidigt. Renser vi for det, er der {number(structural[last])} pct. tilbage. Det er "
+    f"{number(abs(lead))} pct.-point {direction(lead)} end Finansministeriets skøn.\n\n"
+    "Set over hele perioden fortæller de to skøn stort set samme historie: overskud før "
+    "finanskrisen, en svækkelse derefter og en lang forbedring frem mod begyndelsen af 2020'erne. "
+    "Siden er den strukturelle saldo faldet."
+)
+```
 
 ```{python}
 own_figure, own_table = figures.own_structural(own, data)
-now = own_table.loc[last]
-fm_now = data.get(fm, "balance.structural").get(last)
-dors_now = data.get(dors, "balance.structural").get(last)
-others = [
-    f"{figures.NAMES[code]} skønner {number(v)}"
-    for code, v in (("FM", fm_now), ("DØRS", dors_now))
-    if v is not None
-]
-Markdown(
-    f"**Vi skønner den strukturelle saldo i {last} til {number(now['Eget skøn'])} pct. af BNP. "
-    f"{' og '.join(others)}**\n\n"
-    "Strukturel saldo, pct. af strukturelt BNP"
+share_note = (
+    " Aktieskatten for 2025 er lavere i vores datakilde end hos Finansministeriet og De Økonomiske "
+    "Råd. Med deres niveau bliver vores skøn ca. 0,2 pct.-point lavere."
+    if last == 2025
+    else ""
 )
-```
-
-```{python}
-HTML(page.show(own_figure, own_table, "egen-strukturel-saldo"))
-```
-
-```{python}
-Markdown(
-    "Varianterne ændrer metoden for konjunkturgabet, udjævningen af selskabs- og aktieskat eller "
-    "pensionsafkastet, én ad gangen. Spændet er ikke et sikkerhedsinterval. "
-    + (
-        "Aktieskatten for 2025 er lavere i vores datakilde end hos Finansministeriet og De "
-        "Økonomiske Råd. Med deres niveau bliver vores skøn ca. 0,2 pct.-point lavere."
-        if last == 2025
-        else ""
+HTML(
+    report.figure(
+        (own_figure, own_table),
+        f"Den strukturelle saldo er svækket siden 2022, men var fortsat positiv i {last}"
+        if structural[last] > 0 and structural[last] < structural[2022]
+        else "Strukturel saldo",
+        "Strukturel saldo, pct. af strukturelt BNP",
+        note="Varianterne ændrer metoden for konjunkturgabet, udjævningen af selskabs- og aktieskat "
+        "eller pensionsafkastet, én ad gangen. Spændet er ikke et sikkerhedsinterval." + share_note,
+        source=source(fm, dors),
     )
-    + "\n\n"
-    "Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, "
-    + source(fm, dors).removeprefix("Kilde: ")
 )
 ```
 
-## Hvorfor afviger vi fra Finansministeriet?
+```{python}
+HTML(report.section("Hvorfor afviger vi fra Finansministeriet?"))
+```
+
+De to skøn bruger samme regnskabstal og samme opskrift. Forskellen opstår, fordi det normale niveau for økonomien og for de enkelte skatter ikke kan observeres. Vi skønner det selv og bruger ikke ministeriets tal.
+
+Siden 2020 er forskellen især et spørgsmål om konjunkturgabet. Ministeriet vurderer, at konjunkturerne var stærkere, og regner derfor en større del af overskuddet som midlertidig. I 2012–2016 ligner de to skøn hinanden mere, end de burde: Vi så en dybere lavkonjunktur, men ministeriet regnede med højere strukturelle indtægter fra blandt andet Nordsøen og registreringsafgiften. De to forskelle opvejede næsten hinanden.
 
 ```{python}
-difference_figure, difference_table = figures.difference_to_fm(own, data)
-latest = difference_table.loc[last]
+HTML(
+    report.figure(
+        (difference_figure, difference_table),
+        f"Konjunkturgabet forklarer {number(difference['Konjunkturgab'])} af forskellen på "
+        f"{number(difference['Forskel i alt'])} pct.-point i {last}",
+        "Eget skøn minus Finansministeriets skøn, pct. af strukturelt BNP",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Hvor sikkert er skønnet for saldoen?"))
+```
+
+Den strukturelle saldo kan aldrig måles, heller ikke bagefter. Vi kan til gengæld undersøge, hvor meget skønnet flytter sig, når der kommer nye tal. Her har vi beregnet hvert år igen, som om vi ikke kendte årene efter.
+
+Skønnene var mest upålidelige omkring vendepunkterne. I 2006–2008 så saldoen stærkere ud, end den gør i dag, fordi opsvingets styrke først blev tydelig bagefter.
+
+```{python}
+revision = figures.typical_revision(structural, own.get("own.structural.real_time"))
+HTML(
+    report.figure(
+        figures.real_time_balance(own),
+        f"Nye tal ændrer typisk skønnet med {number(revision)} pct. af BNP",
+        "Strukturel saldo, pct. af strukturelt BNP",
+        note="Hvert punkt bruger kun tal til og med samme år, men i nutidens reviderede udgave. Den "
+        "reelle usikkerhed er derfor større.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.chapter("Fra faktisk til strukturel saldo"))
+```
+
+```{python}
+temporary = history[last] - structural[last]
 Markdown(
-    f"**Forskellige konjunkturgab forklarer {number(latest['Konjunkturgab'])} af de "
-    f"{number(latest['Forskel i alt'])} pct.-point i {last}**\n\n"
-    "Eget skøn minus Finansministeriets skøn for den strukturelle saldo, pct. af strukturelt BNP"
+    f"I {last} var {number(temporary)} pct.-point af overskuddet midlertidigt. Vi finder den del ved at "
+    "sammenligne de faktiske tal med et normalt niveau og trække forskellen fra. Det sker i tre led:\n\n"
+    "- **Konjunktur.** I gode tider er skatteindtægterne høje og udgifterne til dagpenge lave. "
+    "Konjunkturgabet omregnes til kroner med en fast faktor.\n"
+    "- **Særlige poster.** Nogle indtægter og udgifter følger ikke konjunkturen, men svinger af andre grunde. "
+    "De får hver deres normale niveau.\n"
+    "- **Engangsforhold.** Enkeltstående begivenheder, for eksempel kompensation under covid-19, tages ud."
 )
 ```
 
 ```{python}
-HTML(page.show(difference_figure, difference_table, "forskel-til-finansministeriet"))
-```
-
-```{python}
-Markdown(
-    "I 2011–2017 trækker de særlige poster den anden vej, blandt andet fordi Finansministeriet "
-    "regnede med højere strukturelle indtægter fra Nordsøen og registreringsafgiften.\n\n"
-    "Kilde: Egne beregninger, " + source(fm).removeprefix("Kilde: ")
+HTML(
+    report.figure(
+        figures.waterfall(own),
+        f"Korrektionerne trækker {number(temporary)} pct.-point fra overskuddet i {last}",
+        "Pct. af BNP. Hver søjle viser, hvad korrektionen gør ved saldoen",
+        note="Andre poster er registreringsafgift, nordsøindtægter, nettorenter, specielle budgetposter og "
+        "øvrige forhold.",
+        source=source(),
+    )
 )
-```
-
-## Hvor sikkert er skønnet for saldoen?
-
-```{python}
-revision = figures.typical_revision(
-    own.get("own.step.structural"), own.get("own.structural.real_time")
-)
-Markdown(
-    f"**Et skøn uden senere tal ændrer sig siden typisk med {number(revision)} pct. af BNP**\n\n"
-    "Strukturel saldo, pct. af strukturelt BNP"
-)
-```
-
-```{python}
-HTML(page.show(*figures.real_time_balance(own), "strukturel-saldo-i-realtid"))
-```
-
-Hvert punkt bruger kun tal til og med samme år, men i nutidens reviderede udgave. Den reelle usikkerhed er derfor større.
-
-## Andres fremskrivninger
-
-```{python}
-Markdown(
-    f"**I 2035 er den strukturelle saldo {number(data.get(fm, 'balance.structural')[2035])} hos "
-    f"Finansministeriet og {number(data.get(dors, 'balance.structural')[2035])} hos De Økonomiske Råd**\n\n"
-    "Strukturel saldo, pct. af strukturelt BNP"
-)
-```
-
-```{python}
-HTML(page.show(*figures.structural_balance(data), "strukturel-saldo"))
-```
-
-```{python}
-Markdown(
-    "Finansministeriet fastsætter det offentlige forbrug, så regeringens mål for 2035 "
-    "opfyldes. De Økonomiske Råd lader det følge befolkning og velstand efter loftårene.\n\n"
-    + source(fm, dors)
-)
-```
-
-# Konjunkturgab
-
-```{python}
-gap_figure, gap_table = figures.gaps(own, data)
-gap_year = int(gap_table.index[-1])
-gap_now = gap_table.loc[gap_year]
-Markdown(
-    f"**Vi skønner et vægtet konjunkturgab på {number(gap_now['Vægtet, eget skøn'])} pct. i "
-    f"{gap_year}. Finansministeriets skøn svarer til "
-    f"{number(gap_now['Vægtet, ' + figures.NAMES['FM']])} pct.**\n\n"
-    "Afvigelse fra det strukturelle niveau, pct. Vægtet: 60 pct. beskæftigelse og 40 pct. output"
-)
-```
-
-```{python}
-HTML(page.show(gap_figure, gap_table, "konjunkturgab"))
 ```
 
 ```{python}
 Markdown(
-    "Medicinalindustri og råstofudvinding indgår med et gab på nul.\n\n"
-    "Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, "
-    + source(fm).removeprefix("Kilde: ")
-)
-```
-
-## Hvor sikkert er skønnet?
-
-```{python}
-gap_revision = figures.typical_revision(
-    own.get("gap.weighted"), own.get("gap.weighted.real_time")
-)
-Markdown(
-    f"**Et skøn fra samme efterår ændrer sig siden typisk med "
-    f"{number(gap_revision)} pct.-point**\n\n"
-    "Vægtet konjunkturgab, pct."
+    f"De Økonomiske Råd offentliggør de samme led for {last}. Deres korrektion for konjunkturen er "
+    f"{number(data.get(dors, 'step.cyclical')[last])} mod vores {number(own_steps['Konjunktur'])}, så her "
+    "er vi stort set enige. Forskellen ligger i, hvor høj pensionsafkastskatten og aktieskatten normalt er."
 )
 ```
 
 ```{python}
-HTML(page.show(*figures.real_time_gaps(own), "gab-i-realtid"))
-```
-
-Hvert punkt bruger kun tal frem til 3. kvartal samme år. Testen bruger nutidens tal, så senere revisioner af nationalregnskabet er ikke med.
-
-## Strukturel vækst
-
-```{python}
-table = figures.structural_growth(own)
-Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
-```
-
-Gennemsnitlig vækst, pct. pr. år. Produktionen er ekskl. medicinalindustri og råstofudvinding.
-
-Kilde: Egne beregninger baseret på tal fra Danmarks Statistik.
-
-# Fra faktisk til strukturel saldo
-
-```{python}
-own_steps_figure, own_steps_table = figures.own_steps(own, data)
-ours = own_steps_table["Eget skøn"]
-largest = ours.abs().sort_values().index[-2:][::-1]
-Markdown(
-    f"**I {last} er den faktiske saldo {number(history.iloc[-1])} og vores strukturelle "
-    f"{number(now['Eget skøn'])} pct. af BNP. De største korrektioner er {largest[0].lower()} "
-    f"({number(ours[largest[0]])}) og {largest[1].lower()} ({number(ours[largest[1]])})**\n\n"
-    f"Midlertidige bidrag, der trækkes ud af den faktiske saldo i {last}, pct. af BNP"
+HTML(
+    report.figure(
+        figures.own_steps(own, data),
+        "Vi og De Økonomiske Råd er enige om konjunkturen, men ikke om skatterne",
+        f"Midlertidige bidrag, der trækkes ud af den faktiske saldo i {last}, pct. af BNP",
+        source=source(dors),
+    )
 )
 ```
 
 ```{python}
-HTML(page.show(own_steps_figure, own_steps_table, "egne-korrektioner"))
+HTML(report.section("De særlige poster"))
 ```
 
+Pensionsafkastskatten viser, hvorfor de særlige poster er nødvendige. Den følger afkastet på danskernes pensioner og har svinget mellem 0,1 og 2,8 pct. af BNP. Det normale niveau vokser derimod roligt i takt med pensionsformuen. Vælg en anden post i listen for at se dens udvikling.
+
 ```{python}
-Markdown(
-    "Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, "
-    + source(dors).removeprefix("Kilde: ")
+HTML(
+    report.figure(
+        figures.items(own),
+        "De særlige poster svinger mere end deres normale niveau",
+        "Faktisk og strukturelt niveau, pct. af BNP",
+        note="Normalniveauet er enten et gennemsnit over syv år, en glat trend eller, for "
+        "pensionsafkastskatten, et normalt afkast af formuen.",
+        source=source(),
+    )
 )
-```
-
-## Særlige poster
-
-Faktisk og strukturelt niveau, pct. af BNP. Vælg post i listen.
-
-```{python}
-HTML(page.show(*figures.items(own), "saerlige-poster"))
 ```
 
 ```{python}
 level_year, table = figures.item_levels(own, data)
-Markdown(
-    f"Strukturelt niveau i {level_year}, pct. af strukturelt BNP\n\n"
-    + table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True)
+HTML(
+    report.table(
+        table,
+        f"Normalt niveau for de særlige poster i {level_year}",
+        "Pct. af strukturelt BNP",
+        note="De Økonomiske Råds niveauer er beregnet som faktisk niveau minus korrektion, når begge "
+        "tal er offentliggjort.",
+        source=f"{DST}, Finansministeriet, De Økonomiske Råd og egne beregninger.",
+    )
 )
 ```
 
-De Økonomiske Råds niveauer er beregnet som faktisk niveau minus korrektion, når begge tal er offentliggjort.
+```{python}
+HTML(report.chapter("Konjunkturen"))
+```
 
-Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, Finansministeriet og De Økonomiske Råd.
+```{python}
+distance = gap[gap_year] - fm_gap
+Markdown(
+    "Konjunkturgabet viser, hvor langt økonomien er fra en normal situation. Er gabet positivt, er der flere "
+    "i arbejde og højere produktion, end økonomien kan holde til på længere sigt. Gabet er den "
+    "vigtigste enkeltforudsætning for den strukturelle saldo: 1 pct.-point ændrer den med omkring 0,7 pct. af BNP.\n\n"
+    f"I {gap_year} skønner vi et gab på {number(gap[gap_year])} pct. mod {number(fm_gap)} hos Finansministeriet"
+    + (
+        ". De to skøn er altså næsten ens i år, men vi vurderer, at presset på økonomien var mindre i årene før."
+        if abs(distance) < 0.3
+        else "."
+    )
+)
+```
 
-## Andres korrektioner
+```{python}
+gap_figure, gap_table = figures.gaps(own, data)
+HTML(
+    report.figure(
+        (gap_figure, gap_table),
+        f"Økonomien ligger {'lidt ' if abs(gap[gap_year]) < 1.5 else ''}"
+        f"{'over' if gap[gap_year] > 0 else 'under'} sit normale leje i {gap_year}",
+        "Afvigelse fra det normale niveau, pct.",
+        note="Det vægtede gab består af 60 pct. beskæftigelsesgab og 40 pct. outputgab. Medicinalindustri "
+        "og råstofudvinding indgår med et gab på nul, fordi deres produktion ikke afhænger af danske konjunkturer.",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+gap_revision = figures.typical_revision(gap, own.get("gap.weighted.real_time"))
+HTML(report.section("Gabet er svært at kende i tide"))
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.real_time_gaps(own),
+        f"Skønnet fra samme efterår ændrer sig siden typisk med {number(gap_revision)} pct.-point",
+        "Vægtet konjunkturgab, pct.",
+        note="Hvert punkt bruger kun tal frem til 3. kvartal samme år. Senere revisioner af "
+        "nationalregnskabet er ikke med.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Den underliggende vækst"))
+```
+
+Den normale produktion vokser, når flere er i arbejde, når de arbejder længere, eller når de producerer mere i timen. I de seneste år er det især beskæftigelsen, der har trukket væksten. Derfor er det afgørende for fremskrivningen, om arbejdsstyrken kan blive ved med at vokse. Det er emnet for næste kapitel.
+
+```{python}
+HTML(
+    report.table(
+        figures.structural_growth(own),
+        "Vækst i den normale produktion",
+        "Gennemsnit pr. år, pct.",
+        bold=("Strukturel produktion",),
+        note="Ekskl. medicinalindustri og råstofudvinding.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.chapter(f"Udsigterne frem mod {horizon}"))
+```
+
+```{python}
+Markdown(
+    "Kapitlet begynder med det, vi selv har fremskrevet: hvor mange der normalt vil være i arbejde. Derefter "
+    "viser vi andres fremskrivninger af saldoen. Vores egen kommer til, når økonomiens vækst og de "
+    "offentlige indtægter og udgifter er fremskrevet."
+)
+```
+
+```{python}
+HTML(report.section("Beskæftigelsen"))
+```
+
+```{python}
+test = own.get("labour.test.trend")
+test_error = (test**2).mean() ** 0.5
+Markdown(
+    f"Vi venter, at den strukturelle beskæftigelse stiger med omkring {thousand(jobs)} personer fra {job_start} "
+    f"til {horizon}. Finansministeriet venter en stigning på omkring {thousand(fm_jobs)}. Tempoet er meget lavere end i de "
+    f"foregående ti år, hvor beskæftigelsen voksede med omkring {thousand(employment[job_start] - employment[job_start - 10])}."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.employment(own, data),
+        f"Beskæftigelsen vokser langsommere efter {job_start}",
+        f"Strukturel beskæftigelse, ændring siden {job_start}, 1.000 personer",
+        note=f"Vi viser ændringer, fordi de to kilder tæller forskellige grupper med. En test på {DST}s tal viser, "
+        f"at metoden for personer under 60 år typisk har ramt {number(test_error)} pct. forkert efter fem år, og at "
+        "den oftest har skønnet for lavt.",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+Markdown(
+    f"Tre kræfter afgør udviklingen frem mod {horizon}:\n\n"
+    f"- **Befolkningen** trækker beskæftigelsen {direction(effects['population'], 'op', 'ned')} med omkring {thousand(effects['population'])} "
+    "personer. Store årgange når pensionsalderen, og indvandringen opvejer kun en del af det.\n"
+    f"- **Pensionsalderen** stiger til 68 år i 2030 og 69 år i 2035. Det giver omkring {thousand(effects['pension'])} flere. "
+    "Da alderen gik fra 65 til 67 år, flyttede beskæftigelsen blandt de ældste sig næsten lige så meget, og det regner vi med igen.\n"
+    f"- **Deltagelsen** under 60 år har været stigende, især blandt ikke-vestlige indvandrere og unge. Vi lader "
+    f"stigningen aftage gradvist. Det giver omkring {thousand(effects['participation'])} flere."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.employment_drivers(own),
+        "En højere pensionsalder opvejer, at befolkningen bliver ældre"
+        if effects["population"] < 0 < effects["pension"] + effects["population"]
+        else "Bidrag til udviklingen i beskæftigelsen",
+        f"Bidrag til ændringen i den strukturelle beskæftigelse siden {job_start}, 1.000 personer",
+        note="Befolkningsfremskrivningen er udarbejdet af Danmarks Statistik og DREAM.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Andres fremskrivninger af saldoen"))
+```
+
+Finansministeriet og De Økonomiske Råd venter begge, at det store overskud forsvinder på få år. Efter 2030 skilles vejene. Det skyldes ikke mindst, at de svarer på forskellige spørgsmål: Ministeriet fastsætter det offentlige forbrug, så regeringens mål for 2035 opfyldes. De Økonomiske Råd lader forbruget følge befolkning og velstand.
+
+```{python}
+HTML(
+    report.figure(
+        figures.structural_balance(data),
+        f"I 2035 er den strukturelle saldo {number(fm_structural[2035])} hos Finansministeriet og "
+        f"{number(dors_structural[2035])} hos De Økonomiske Råd",
+        "Strukturel saldo, pct. af strukturelt BNP",
+        source=source(fm, dors, own_work=False),
+    )
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.actual_balance(history, data),
+        "Også den faktiske saldo ventes at falde til omkring nul",
+        "Faktisk offentlig saldo, pct. af BNP",
+        source=source(fm, dors, nb),
+    )
+)
+```
 
 ```{python}
 steps_figure, steps_table = figures.steps(data)
 first_step = int(steps_table.columns[0].split()[-1])
-pal = data.get(fm, "step.pal")[first_step]
-gap = data.get(fm, "step.actual")[first_step] - data.get(fm, "step.structural")[first_step]
+step = {k: data.get(fm, f"step.{k}")[first_step] for k in ("pal", "actual", "structural")}
 Markdown(
-    f"**Pensionsafkastskatten forklarer {number(pal)} af de {number(gap)} pct.-point, der i "
-    f"{first_step} skiller faktisk og strukturel saldo hos Finansministeriet**\n\n"
-    "Midlertidige bidrag, der trækkes ud af den faktiske saldo, pct. af BNP"
+    f"I {first_step} er der stor afstand mellem de to saldi. Hos Finansministeriet er den "
+    f"{number(step['actual'] - step['structural'])} pct.-point, og pensionsafkastskatten alene står for "
+    f"{number(step['pal'])}. Vælg et andet år for at se, hvordan korrektionerne aftager."
 )
 ```
 
 ```{python}
-HTML(page.show(steps_figure, steps_table, "korrektioner"))
+HTML(
+    report.figure(
+        (steps_figure, steps_table),
+        f"Pensionsafkastskatten er den største korrektion i {first_step}",
+        "Midlertidige bidrag, der trækkes ud af den faktiske saldo, pct. af BNP",
+        source=source(fm, dors, own_work=False),
+    )
+)
 ```
 
 ```{python}
-Markdown(source(fm, dors))
+HTML(report.section("Finansministeriets skøn over tid"))
 ```
-
-# Ændrede skøn
 
 ```{python}
 fm_all = [p for p in data.publications if p["institution"] == "FM" and data.has(p, "balance.structural")]
 estimates = [data.get(p, "balance.structural")[2026] for p in fm_all]
 Markdown(
-    f"**Finansministeriets skøn for 2026 har ligget mellem {number(min(estimates))} og "
-    f"{number(max(estimates))}**\n\n"
-    "Strukturel saldo i Finansministeriets skiftende fremskrivninger, pct. af strukturelt BNP"
+    "Også ministeriets egne skøn flytter sig, både når der kommer nye tal, og når politikken ændres. Det er en "
+    "påmindelse om at læse enhver fremskrivning som et bud og ikke et facit."
 )
 ```
 
 ```{python}
-HTML(page.show(*figures.revisions(data), "aendrede-skoen"))
-```
-
-```{python}
-Markdown(
-    "Metoden blev ændret i maj 2025, så skøn fra før og efter er ikke fuldt sammenlignelige.\n\n"
-    + source(*fm_all)
-)
-```
-
-# Metode og datagrundlag
-
-## Beregningstrin
-
-```{python}
-Markdown(
-    pd.DataFrame(
-        [
-            {
-                "Beregningstrin": step["title"],
-                "Status": "Færdig" if step["done"] else "Mangler",
-            }
-            for step in manifest["steps"]
-        ]
-    ).to_markdown(index=False)
-)
-```
-
-## Kontrol af beregningen
-
-```{python}
-table = figures.calculation_check(headline, data)
-Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
-```
-
-Strukturel saldo, pct. af strukturelt BNP. Beregnet ud fra Finansministeriets egne, afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små forskelle skyldes afrunding.
-
-## Engangsforhold
-
-```{python}
-table = figures.one_off_table(manual.one_offs())
 HTML(
-    "<details><summary>Vis de engangsforhold, vi renser for</summary>"
-    f'<div style="overflow-x:auto">{table.to_html(index=False, border=0)}</div></details>'
+    report.figure(
+        figures.revisions(data),
+        f"Skønnet for 2026 har ligget mellem {number(min(estimates))} og {number(max(estimates))} pct.",
+        "Strukturel saldo i skiftende fremskrivninger, pct. af strukturelt BNP",
+        note="Metoden blev ændret i maj 2025, så skøn fra før og efter er ikke fuldt sammenlignelige.",
+        source=source(*fm_all, own_work=False),
+    )
 )
 ```
 
-Beløb i mia. kr., indtægter med plus og udgifter med minus. Covid-19-beløbene er før skat.
+```{python}
+HTML(report.chapter("Metode og datagrundlag"))
+```
 
-## Lånte skøn
+Vi følger den samme overordnede opskrift som Finansministeriet, så resultaterne kan sammenlignes led for led. Alle skøn er vores egne. Andres tal bruges kun til sammenligning, aldrig som input.
+
+```{python}
+HTML(report.section("Kontrol af beregningen"))
+```
+
+For at sikre, at forskellene skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på ministeriets egne tal.
+
+```{python}
+HTML(
+    report.table(
+        figures.calculation_check(headline, data),
+        "Vores beregning giver næsten samme resultat på ministeriets tal",
+        "Strukturel saldo, pct. af strukturelt BNP",
+        note="Beregnet ud fra afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små "
+        "forskelle skyldes afrunding.",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Engangsforhold"))
+```
+
+De beløb, vi renser for, er samlet i en liste med kilder. De fleste er egne skøn ud fra tal fra Danmarks Statistik.
+
+```{python}
+one_offs = figures.one_off_table(manual.one_offs()).set_index("År")
+HTML(
+    f"<details><summary>Vis listen</summary>{table_html(one_offs).replace('<table>', '<table class=text>')}"
+    "<p>Mia. kr., indtægter med plus og udgifter med minus. Covid-19-beløbene er før skat.</p></details>"
+)
+```
+
+```{python}
+HTML(report.section("Lånte skøn"))
+```
 
 ```{python}
 borrowed = manifest["borrowed"]
@@ -370,18 +595,28 @@ Markdown(
 )
 ```
 
-## Tabeller fra Danmarks Statistik
+```{python}
+HTML(report.section("Tabeller fra Danmarks Statistik"))
+```
 
 ```{python}
 sources = pd.DataFrame(manifest["sources"])
-table = pd.DataFrame(
+tables = pd.DataFrame(
     {
-        "Tabel": [f"[{s.table}]({s.source})" for s in sources.itertuples()],
         "Indhold": sources["title"],
         "Opdateret": pd.to_datetime(sources["updated"]).dt.strftime("%d.%m.%Y"),
     }
+).set_index(sources["table"])
+HTML(
+    f"<details><summary>Vis de {len(tables)} tabeller</summary>"
+    f"{table_html(tables).replace('<table>', '<table class=text>')}</details>"
+    '<p>Kilde: Danmarks Statistik, <a href="https://www.statistikbanken.dk">Statistikbanken</a>. '
+    "Beregninger og fremskrivninger er egne.</p>"
 )
-Markdown(table.to_markdown(index=False))
 ```
 
-Kilde: Danmarks Statistik, [Statistikbanken](https://www.statistikbanken.dk). Beregninger og fremskrivninger er egne.
+```{=html}
+</main>
+</div>
+<footer><div>Uafhængig fremskrivning. Rapporten er ikke udgivet af eller for Finansministeriet, De Økonomiske Råd, Nationalbanken eller Danmarks Statistik.</div></footer>
+```

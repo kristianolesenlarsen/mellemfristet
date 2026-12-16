@@ -33,6 +33,16 @@ def one_offs(folder: Path = MANUAL_DIR) -> pd.DataFrame:
     return frame
 
 
+def pension_ages(folder: Path = MANUAL_DIR) -> pd.DataFrame:
+    """The state pension age by first year of birth, oldest cohorts first."""
+    frame = _read("pension_age.csv", folder)
+    if not (
+        frame["first_birth_year"].is_monotonic_increasing and frame["age"].is_monotonic_increasing
+    ):
+        raise ValueError("pension_age.csv: both columns must rise from row to row")
+    return frame
+
+
 def load_inputs(folder: Path = MANUAL_DIR) -> pd.DataFrame:
     """Annual series in the common input format."""
     parameters = _read("parameters.csv", folder)

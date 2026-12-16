@@ -1,0 +1,23 @@
+<script>
+// Contents and running header, built from the chapter headings.
+document.addEventListener("DOMContentLoaded", () => {
+  const nav = document.querySelector(".contents");
+  const now = document.querySelector(".bar .now");
+  const chapters = [...document.querySelectorAll("h1.chapter")];
+  const links = chapters.map((heading) => {
+    const link = document.createElement("a");
+    link.href = "#" + heading.id;
+    link.textContent = heading.textContent;
+    nav.append(link);
+    return link;
+  });
+  const update = () => {
+    let current = 0;
+    chapters.forEach((h, i) => { if (h.getBoundingClientRect().top < 140) current = i; });
+    links.forEach((link, i) => link.classList.toggle("here", i === current));
+    now.textContent = chapters[current].textContent;
+  };
+  document.addEventListener("scroll", update, { passive: true });
+  update();
+});
+</script>

@@ -196,8 +196,52 @@ The gaps follow FM's closely in 2000–2026 (correlation 0.92 for output, 0.96 f
 | 2022–2026 | −0.9 / −0.7 | Excluding pharmaceuticals, output fell in 2022 and 2023. In 2026 the difference in the weighted gap is only 0.1 |
 
 - **Pharmaceuticals.** With total GVA instead, the 2026 output gap would be 2.5 rather than 1.6, and the 2021 gap −0.3 rather than 1.9. We do not know how FM treats this in its current estimates (Q8).
-- **Structural employment.** FM builds it from participation, demographics and reforms. We only use a smooth trend until task 10. This probably explains part of the employment difference, but we have not tested it.
+- **Structural employment.** FM builds it from participation, demographics and reforms. For the past we only use a smooth trend (section 3.3). This probably explains part of the employment difference, but we have not tested it.
 - **DØRS** does not state its gaps in the tables we hold, only the resulting cyclical correction: 0.3 pct. of GDP in 2025 and 0.6 in 2026. Our weighted gap times 0.70 gives 0.3 and 0.7. FM has 0.8 for 2026.
+
+### 3.3 Structural employment to 2035
+
+`labour_force.py` (task 10). FM builds employment from a register of the population by age, sex, origin and source of income, with education and reforms added from separate estimates. We use a simpler version with public tables:
+
+```
+employment = Σ people(age, sex, origin) × employment rate(age, sex, origin)
+structural employment(t) = level in 2026 from section 3.2 × employment(t) / employment(2026)
+```
+
+- **People:** the official projection FRDK126. Statistics Denmark makes it with DREAM, and it is labelled *data*.
+- **Rates:** employment at the end of November 2025, by single year of age (RAS210), scaled to the rate of each origin in its age group (RAS201).
+- **Pension age:** 67 today, 68 from 2030 (born 1963–66) and 69 from 2035 (born 1967–70). When a cohort's pension age rises by one year, rates at ages 61–70 move one year.
+- **Participation at ages 16–59:** the yearly change in each group's rate since 2019, corrected for our employment gap, continues but shrinks by a fifth each year. 2019 is used because 2020 was a pandemic year.
+- **Labour force:** structural employment divided by one minus structural unemployment, which stays at its latest level (3.1 pct., net).
+
+**Tests**
+
+| Assumption | Test | Result |
+|---|---|---|
+| Pension age moves rates one for one | Employment by age in 2025 (pension age 67) against 2018 (65) | The two-year rise moved rates at ages 65–68 by 1.8–2.5 years. At 65, 51 pct. worked in 2025, against 52 pct. of those aged 63 in 2018 |
+| Participation keeps rising for a while | Seven overlapping five-year forecasts ending in 2019–2025, ages 16–59, with the population known | Typical error 2.3 pct., against 2.7 with constant rates. Both were too low in every window, by 1.9 and 2.5 pct. on average |
+
+The second test is weak evidence: the windows overlap, there is a jump in the statistics in 2021, and 2022 brought many refugees from Ukraine. An error of 2 pct. equals about 65,000 people, as much as the whole projected rise.
+
+**Results, change from 2026 in thousands**
+
+| | 2030 | 2035 |
+|---|---|---|
+| Population size and age | −28 | −52 |
+| Higher pension age | +30 | +74 |
+| Higher participation | +26 | +38 |
+| **Ours** | **+28** | **+60** |
+| FM, October 2026 | +38 | +61 |
+| Variants: constant participation / half pension effect / slower fading | +2 / +13 / +38 | +22 / +26 / +86 |
+
+**Compared with FM**
+
+- **The rise to 2035 is almost the same.** We had seen FM's figures before choosing. The choice between constant and rising participation was made on the test above, but with constant rates we would have been 39,000 below FM.
+- **The content differs.** FM names reforms, education, the pension age and foreign labour, and finds the population effect neutral. We have no separate effect of education or of reforms other than the pension age.
+- **FM rises faster at first** (+16 in 2027, ours +6). The official projection has a fall in the population during 2027, which holds us back.
+- **The level differs by about 4 pct.** Ours is 3.26 million in 2026, FM's 3.13. The actual figures differ by as much, so it is a matter of who is counted. Only changes are compared.
+
+**Not done:** the gaps in section 3.2 still use a smooth trend for employment and not the population by age. Employment by single year of age is only published from 2008.
 
 ## 4. Lines 3–9: special items
 
@@ -410,6 +454,7 @@ FM says a review of its methods was under way in May 2025 as part of the move to
 | [F26] | FM, [2035 projection, October 2026](https://fm.dk/media/35vcq2v4/opdateret-2035-forloeb-grundlag-for-udgiftslofter-2030-oktober-2026-a.pdf), appendix 1.A |
 | [R25] | [*Økonomisk Redegørelse*, May 2025](https://oem.dk/media/hhtliyt0/oekonomisk-redegoerelse-maj-2025_web-a.pdf), box 2.1 (p. 35) and appendix A2 |
 | [S22] | Statistics Denmark, [analysis 2022:10](https://www.dst.dk/da/Statistik/nyheder-analyser-publ/Analyser/visanalyse?cid=49837) on public spending during Covid-19 |
+| [PA] | Pension ages: [borger.dk](https://www.borger.dk/pension-og-efterloen/folkepension-oversigt/foer-du-gaar-paa-folkepension) and [Ældre Sagen](https://www.aeldresagen.dk/viden-og-raadgivning/vaerd-at-vide/a/alder-for-tilbagetraekning) |
 | [G20] | FM, [Beregning af gab og strukturelle niveauer](https://fm.dk/media/sgkmrk1d/finansministeriets-beregning-af-gab-og-strukturelle-niveauer_november-2020.pdf), November 2020 |
 | [T19a] | FM, [Strukturelt provenu fra øvrig selskabsskat](https://fm.dk/media/ydclovhj/opdateret_strukturelt_provenu_fra_oevrig_selskabsskat_2019_a.pdf), 2019 |
 | [T19b] | FM and Ministry of Taxation, [Strukturelt provenu fra registreringsafgiften](https://fm.dk/media/jaqj0gj1/strukturelt_provenu_fra_registreringsafgiften_2019_2035_a.pdf), 2019 |
