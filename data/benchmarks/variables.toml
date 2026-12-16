@@ -18,6 +18,7 @@ employment = "1.000 personer"
 unemployment = "1.000 personer"
 labour_force = "1.000 personer"
 gdp = "Mia. kr."
+space = "Mia. kr., 2027-priser"   # public consumption compared with 2027
 oil = "USD/tønde"
 
 [series]

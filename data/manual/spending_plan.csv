@@ -1,0 +1,14 @@
+variable;year;value;unit;price_year;source
+consumption_growth;2027;5.8;real growth, pct.;0;Finansministeriet, Økonomisk Redegørelse, december 2026, tabel 2A.6 og 2A.8: https://svmn.dk/media/ihzbxhmf/oekonomisk-redegoerelse-december-2026_v2.pdf
+consumption_growth;2028;1.4;real growth, pct.;0;Finansministeriet, Økonomisk Redegørelse, december 2026, tabel 2A.6 og 2A.8: https://svmn.dk/media/ihzbxhmf/oekonomisk-redegoerelse-december-2026_v2.pdf
+consumption_growth;2029;1.9;real growth, pct.;0;Finansministeriet, Opdateret 2035-forløb, oktober 2026 (råderum og investeringer bag udgiftslofterne)
+consumption_growth;2030;1.7;real growth, pct.;0;Finansministeriet, Opdateret 2035-forløb, oktober 2026 (råderum og investeringer bag udgiftslofterne)
+investment;2027;120.0;DKK bn;2027;Finansministeriet, Økonomisk Redegørelse, december 2026, tabel 2A.6 og 2A.8: https://svmn.dk/media/ihzbxhmf/oekonomisk-redegoerelse-december-2026_v2.pdf
+investment;2028;126.1;DKK bn;2028;Finansministeriet, Økonomisk Redegørelse, december 2026, tabel 2A.6 og 2A.8: https://svmn.dk/media/ihzbxhmf/oekonomisk-redegoerelse-december-2026_v2.pdf
+investment;2029;125.7;DKK bn;2027;Finansministeriet, Opdateret 2035-forløb, oktober 2026 (råderum og investeringer bag udgiftslofterne)
+investment;2030;123.6;DKK bn;2027;Finansministeriet, Opdateret 2035-forløb, oktober 2026 (råderum og investeringer bag udgiftslofterne)
+ukraine;2026;11.1;DKK bn;2026;Udenrigsministeriet, Dansk støtte til Ukraine, 13. november 2026: https://um.dk/media/bujbouop/dansk-stoette-til-ukraine-v131126.pdf
+ukraine;2027;7.0;DKK bn;2026;Udenrigsministeriet, Dansk støtte til Ukraine (Ukrainefonden): https://um.dk/udenrigspolitik/dansk-stoette-til-ukraine/
+ukraine;2028;1.0;DKK bn;2026;Udenrigsministeriet, Dansk støtte til Ukraine (Ukrainefonden): https://um.dk/udenrigspolitik/dansk-stoette-til-ukraine/
+structural_target;2030;-0.5;pct. of structural GDP;0;Finansministeriet, Opdateret 2035-forløb, oktober 2026: regeringens mål for den strukturelle saldo
+structural_target;2035;-0.6;pct. of structural GDP;0;Finansministeriet, Opdateret 2035-forløb, oktober 2026: regeringens mål for den strukturelle saldo

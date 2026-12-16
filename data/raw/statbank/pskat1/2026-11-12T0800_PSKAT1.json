@@ -3,11 +3,11 @@
  "title": "Skatteydernes indkomster og skatter",
  "unit": "Mio. kr.",
  "updated": "2026-11-12T08:00:00",
- "retrieved": "2026-12-16T13:17:05+00:00",
+ "retrieved": "2026-12-16T14:38:59+00:00",
  "source": "https://www.statistikbanken.dk/PSKAT1",
  "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
  "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
- "sha256": "b7416b6cc6406158107755d76acb28d90c2eb0195073d168e4ee65c237eda019",
+ "sha256": "a7975f21f853cc5663b9467e4c8c713adb1ded35484efacd69aefa4e02767b46",
  "query": {
   "table": "PSKAT1",
   "format": "BULK",
@@ -17,6 +17,13 @@
    {
     "code": "TYPE",
     "values": [
+     "D31",
+     "D32",
+     "E1",
+     "E11",
+     "E114",
+     "E116",
+     "E14",
      "E18"
     ]
    },

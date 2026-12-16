@@ -2,7 +2,7 @@
 
 This note documents how the Ministry of Finance (FM) and the Economic Councils (DØRS) calculate the structural balance, and what we do for each line. It follows the lines of FM's table 1.A.1 (October 2026). Reviewed 16 December 2026.
 
-Source codes such as [M17] are listed at the end. Uncertain points are numbered Q1–Q15 and collected in section 7. "Our choice" is a proposal until the task in question is done.
+Source codes such as [M17] are listed at the end. Uncertain points are numbered Q1–Q16 and collected in section 7. "Our choice" is a proposal until the task in question is done.
 
 ## 1. Summary
 
@@ -10,6 +10,7 @@ Source codes such as [M17] are listed at the end. Uncertain points are numbered 
 - **The 2017 note is superseded** for corporate tax and share tax (2019, then 2025), registration tax (2019, then yearly estimates) and the gap models (2020).
 - **The calculation itself can be reproduced.** With one term that is easy to miss (section 2), it agrees with every line of FM's four latest tables, apart from rounding.
 - **Our own structural balance** for 2001–2025 is in section 4a: 2.2 pct. of GDP in 2025, against 1.3 at FM and 1.8 at DØRS.
+- **Our projection** to 2035 is in sections 3.3–3.9.
 - **The main unknowns** are the gaps (section 3.2) and the smoothing parameter for corporate and share tax (Q1).
 
 | Line | Structural level at FM | Status | Our data |
@@ -76,7 +77,7 @@ The errors in the structural balance come from adding up some 17 rounded inputs.
 | Weight on employment gap (heads) | 0.60 | [M15], [M17] |
 | Weight on output gap (real GVA) | 0.40 | [M15], [M17] |
 | Budget factor, 2015 estimate | 0.77 | [M15] |
-| Budget factor, recent tables | 0.73 (2025), 0.70 (2026–29), 0.71 (2030, 2035) | [F25], [F26] |
+| Budget factor, recent tables | 0.71 (2025, December 2026 estimate), 0.70 (2026–29), 0.71 (2030, 2035) | [F25], [F26], Økonomisk Redegørelse December 2026 |
 
 **Origin.** FM simulated two stylised business cycles over 24 years in the ADAM model and regressed the cyclical budget effect on the two gaps. The coefficients were 0.30 (output) and 0.47 (employment). Their sum is the budget factor and their shares are the weights.
 
@@ -305,6 +306,118 @@ The choices were made on the tests and averages above, but we had seen FM's figu
 
 **Consensus test.** In the two first years our growth is replaced by the average of FM's and Nationalbanken's. The extra growth is treated as permanent productivity, since neither institution expects larger gaps than ours. It raises the level of GDP by 3.4 pct. in 2035. The step is a comparison step, so nothing in the projection can read it.
 
+### 3.5 Assumed policy
+
+Two files in `data/manual` hold all policy assumptions. A person edits them and runs `uv run mellemfristet run`; no code changes are needed. Each run keeps a copy.
+
+**`policy_measures.csv`**: one row per measure, effect on the balance in DKK million (plus improves the balance).
+
+| Column | Meaning |
+|---|---|
+| `active` | `yes` or `no`. Set to `no` to drop a measure but keep the row |
+| `item` | Tax or expenditure item. Unknown names stop the run |
+| `handling` | `add`: added to the rule for the item. `in_plan`: public consumption that is already part of the spending plan; shown but not added |
+| `price_year` | Price level of the amounts |
+| years | Effect per year. The last year is carried on as a constant share of GDP |
+
+Only changes compared with the latest observed year are added, so a measure already visible in the accounts is not counted twice (`policy.effect`).
+
+**`spending_plan.csv`**: real growth in public consumption and public investment to 2030, donations to Ukraine, and the targets for the structural balance.
+
+Included now: the tax reform of November 2026, the budgets for 2026 and 2027, the last step of the 2023 income tax reform and the agreed frame for lower VAT on food from 2028. Sources are in the files.
+
+**Independence.** The spending plan for 2027–2030 comes from the Ministry of Finance, because it is the government's own plan. It carries the label *policy*. The figures for 2029–2030 are derived from the fiscal space FM publishes, so in those two years the headline scenario partly reflects FM's own view of what there is room for. Scenario C uses the investment figures but solves consumption itself, and scenario B uses neither.
+
+**Limits.** The effects are the authorities' own, after clawback and behaviour where the agreement says so. We have not tested them, and no effect on labour supply is added. The benefit increases in the 2027 budget are entered as stated in the agreement, and our model then also taxes them.
+
+### 3.6 Public expenditure
+
+`expenditure.py` (task 13). The latest accounts are moved to the current year with the published quarters. Afterwards:
+
+| Item | Rule |
+|---|---|
+| Transfers, 10 groups | People in the relevant ages (pension age included) × wages two years earlier × a yearly drift for three groups |
+| Other transfers, subsidies, transfers abroad | Constant share of GDP, plus agreed measures |
+| Investment | Spending plan to 2030 (A and C), then a constant share of GDP |
+| Ukraine | Spending plan |
+| Special budget items | Average share of the latest three years, plus known one-offs |
+| Public consumption | Set by the scenario (section 3.9) |
+
+The drift is the 2015–2025 average: early retirement −16, students −2.5 and child benefits −1.2 pct. a year.
+
+**Demographic pull.** Each service gets a profile of use by age (hospitals, doctors, care, day care, education), weighted with public consumption by function. With unchanged use at each age, the need rises by 2.7 pct. from 2026 to 2035. We do not assume that people become healthier with age, so the pull may be too high.
+
+**Test.** Typical error one year ahead, pct.: pensions 1.8, disability 3.7, civil servants 1.7, early retirement 9.8, unemployment 5.6, cash benefits 4.9, sickness 5.1, students 4.4, children 2.2, housing 1.6.
+
+### 3.7 Public revenue
+
+`revenue.py` (task 12).
+
+| Item | Base |
+|---|---|
+| Personal tax | Wages after labour market contribution, taxable transfers and private pensions |
+| Labour market contribution | Wages |
+| VAT | Private consumption |
+| Excise duties | Constant in DKK, since most are set per unit |
+| Corporate and share tax | Return to the normal level; 70 pct. of the distance is left after a year |
+| Pension yield tax | Normal return on pension wealth (section 4, line 6), also in the current year |
+| Registration, land, other taxes and revenue | Constant share of GDP |
+| North Sea | Constant share of mining output |
+
+For personal tax, labour market contribution and VAT, the current year is the average of the rule and the published quarters.
+
+**Quarterly figures we do not use.** In OFF12K, the quarters for corporate tax, pension yield tax, land tax and social contributions are an assumed yearly figure split evenly. They are somebody's forecast rather than an observation.
+
+**Test since 2006.** Typical error in pct. of GDP when the base is known, against a constant share of GDP:
+
+| | Rule, 1 year | Share, 1 year | Rule, 5 years | Share, 5 years |
+|---|---|---|---|---|
+| Personal tax | 0.36 | 0.48 | 1.00 | 0.72 |
+| Labour market contribution | 0.06 | 0.12 | 0.10 | 0.17 |
+| VAT | 0.19 | 0.18 | 0.42 | 0.43 |
+| Excise duties | 0.13 | 0.17 | 0.28 | 0.58 |
+| Corporate tax | 0.39 | 0.45 | 0.60 | 0.81 |
+| Share tax | 0.16 | 0.18 | 0.30 | 0.35 |
+
+The rule for personal tax is worse than the simple alternative five years ahead. Past tax reforms are part of the error.
+
+**Open problem (Q16).** FM and DØRS expect primary revenue to rise by about 2 pct. of GDP from 2027 to 2035, while ours falls by 0.5. Personal tax, VAT, corporate tax and pension yield tax explain 0.9 of the 2.4 points between us and FM. The rest is in items FM does not publish separately. This is the main reason our fiscal space is smaller than FM's.
+
+### 3.8 Interest, debt and wealth
+
+`balance.py` (task 14). Interest is calculated on the stocks at the beginning of the year.
+
+- **Debt:** EMU debt rises with the deficit and with new lending. An eighth of it gets the current bond yield each year.
+- **Loans** grow with GDP and are financed with debt. **Shares** keep their share of GDP through higher prices. **Deposits and bonds** are constant in DKK.
+- **Net wealth** changes with the balance and with gains on shares.
+
+Tests check in every year that revenue minus expenditure plus net interest equals the balance, and that debt and wealth follow from it.
+
+### 3.9 Scenarios and fiscal space
+
+`outlook.py` (task 15).
+
+| Scenario | Public consumption |
+|---|---|
+| A `planned` (headline) | Spending plan to 2030, then the demographic pull and wages |
+| B `neutral` | The demographic pull and wages from 2027; no plan for investment either |
+| C `target` | As A to 2027, then solved so the structural balance is −0.5 pct. in 2030 and −0.6 in 2035, with straight lines between |
+
+**Fiscal space** is the growth in public consumption since 2027 in scenario C, in 2027 prices, which is FM's definition.
+
+**Sensitivity.** The model is run again for each assumption, with the target path kept fixed. Effect in 2035, DKK billion:
+
+| Change | Effect |
+|---|---|
+| Target 0.1 pct. of GDP weaker | +3.0 |
+| Productivity +0.1 points a year | +3.4 |
+| 10,000 more in employment | +3.4 |
+| Tax cut of DKK 1 billion a year | −1.0 |
+| Public investment +0.1 pct. of GDP | −3.4 |
+| Bond yield +0.5 points | −2.6 |
+
+The report scales and adds these effects. With five large changes at the same time this is about DKK 1 billion from a full run (tested).
+
 ## 4. Lines 3–9: special items
 
 Our rules are in `special_items.py`. Actual levels are in pct. of actual GDP and structural levels in pct. of structural GDP. The series start in 2001, when the pension yield tax got its present form. In all rules except the one for pension yield tax, the level for a year depends on later years:
@@ -490,6 +603,7 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q12 | Frequency of growth rates in the Phillips curve | None | Our gap model has no wage equation |
 | Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | None | Not used in our model |
 | Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
+| Q16 | Why FM and DØRS expect revenue to rise by about 2 pct. of GDP to 2035 | Up to 1.5 in 2035 | Reported openly; first point to examine (section 3.7) |
 | Q15 | Whether DØRS also treats pandemic spending differently from FM | History only | Not checked in a primary source |
 
 FM says a review of its methods was under way in May 2025 as part of the move to MAKRO [R25]. New method notes may follow, so this note should be checked at each annual update.

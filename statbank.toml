@@ -156,9 +156,10 @@ select = { "KØN" = ["TOT"] }
 # --- Special items in the structural balance (task 8) ---
 
 # Share tax: residents' final tax, and dividends to foreign owners of Danish shares.
+# Also the bases for the personal taxes (task 12): E1 final tax, D31 the state's tax base.
 [pskat1]
 table = "PSKAT1"
-select = { TYPE = ["E18"] }
+select = { TYPE = ["D31", "D32", "E1", "E11", "E114", "E116", "E14", "E18"] }
 
 [dnvpdku]
 table = "DNVPDKU"
@@ -187,3 +188,41 @@ select = { BOPKOM = ["000"] }
 [mpk3]
 table = "MPK3"
 select = { TYPE = ["5500701004"] }
+
+# --- Public revenue and expenditure (tasks 12 and 13) ---
+
+# Taxes and transfers by quarter: the first half of the current year.
+[off12k]
+table = "OFF12K"
+select = { "SÆSON" = ["N"] }
+
+[off10k]
+table = "OFF10K"
+select = { "SÆSON" = ["N"] }
+
+# Private pensions by age. Averages over everybody in the age group, current prices.
+[indkp201]
+table = "INDKP201"
+select = { INDKOMSTTYPE = ["205"], KOEN = ["MOK"], POPU = ["5000"], PRISENHED = ["006"], ENHED = ["0050", "105"] }
+
+# Public consumption by purpose (pay, purchases and social benefits in kind) ...
+[off25]
+table = "OFF25"
+select = { FUNKTION = ["TOTAL", "7", "7.1", "7.2", "7.3", "9", "9.1", "9.2", "9.3", "10", "10.1", "10.2", "10.4", "2", "2.3"], UDTYPE = ["1.1", "1.2", "1.4", "1.7.4", "1.9", "1.14.4"] }
+
+# ... and who uses it: hospital stays, doctors' fees and home care by age.
+[sbr01]
+table = "SBR01"
+select = { KOMMUNEDK = ["000"], "OPHOLD_PÅ_SYGEHUS" = ["200100", "200220", "200230"], "KØN" = ["00"] }
+
+[sygus1]
+table = "SYGUS1"
+select = { "OMRÅDE" = ["000"], "KØN" = ["TOT"] }
+
+[aed022]
+table = "AED022"
+select = { "OMRÅDE" = ["000"], YDELSESTYPE = ["450"], KOEN = ["100"] }
+
+[aed07]
+table = "AED07"
+select = { "OMRÅDE" = ["000"], KON = ["100"] }

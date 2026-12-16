@@ -2,7 +2,7 @@
 
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
-The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–11 are done. The report shows our own structural balance for 2001–2025 and the steps behind it, next to the Ministry of Finance's and the Economic Councils' figures. Of our own projection, employment, growth, wages and prices to 2035 are done. Revenue and expenditure are next.
+The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–15 are done: the projection runs to 2035 in three scenarios, with revenue, expenditure, debt, structural balance and fiscal space. See [CHECKPOINT.md](CHECKPOINT.md) for what is missing.
 
 ## Use
 
@@ -32,6 +32,11 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `src/mellemfristet/manual.py` | Reading of tax rates, parameters and one-offs kept by hand |
 | `src/mellemfristet/labour_force.py` | Structural employment and labour force to 2035 |
 | `src/mellemfristet/macro.py` | GDP, wages, prices, interest rates and consumption to 2035 |
+| `src/mellemfristet/policy.py` | Agreed measures and the spending plan |
+| `src/mellemfristet/expenditure.py` | Public expenditure and the demographic pull |
+| `src/mellemfristet/revenue.py` | Public revenue by tax |
+| `src/mellemfristet/balance.py` | Interest, debt, wealth and the actual balance |
+| `src/mellemfristet/outlook.py` | Scenarios, projected structural balance and fiscal space |
 | `src/mellemfristet/special_items.py` | Actual and structural level of taxes and other special items |
 | `src/mellemfristet/historical.py` | Our structural balance for past years, with variants and real-time test |
 | `src/mellemfristet/structural.py` | From actual to structural balance |
@@ -43,7 +48,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `src/mellemfristet/runs.py` | Saving a run |
 | `report/` | The Danish report: text (`index.qmd`) and style sheet (`report.css`) |
 | `data/raw/` | Dated copies of downloaded data |
-| `data/manual/` | Hand-kept one-offs, tax rates and parameters, each with a source |
+| `data/manual/` | Hand-kept policy measures, spending plan, one-offs, tax rates and parameters, each with a source |
 | `data/benchmarks/` | Others' projections, for comparison only |
 | `data/local/` | Original files from others, not under version control |
 | `cache/` | Slow intermediate results, rebuilt when needed (about one minute) |
@@ -54,6 +59,14 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 `fetch` only downloads tables that have been updated, and keeps the older copies. `run` never goes online; it uses the newest stored copies. Do not edit files in `data/raw/`: a changed file is detected and rejected. Download rules and terms of use are in [PROJECT.md](PROJECT.md), section 4.4.
 
 Source: Statistics Denmark, [StatBank](https://www.statistikbanken.dk), used under its terms of free use with attribution.
+
+### Changing the assumed policy
+
+1. Open `data/manual/policy_measures.csv`. Change an amount, set `active` to `no`, or add a row. Amounts are DKK million, and plus improves the balance.
+2. Growth in public consumption, investment and the government's targets are in `data/manual/spending_plan.csv`.
+3. Run `uv run mellemfristet run`. A spelling mistake stops the run with an explanation.
+
+Columns and allowed values are explained in [docs/method.md](docs/method.md), section 3.5. To try out changes without a new run, use the sliders under the fiscal space figure in the report.
 
 ### Adding a new projection
 

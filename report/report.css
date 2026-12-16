@@ -74,6 +74,18 @@ details p { margin: .6rem 0 0; }
 .key-figures span { display: block; font-size: .9rem; font-weight: 700; line-height: 1.35; margin-top: .3rem; }
 .key-figures small { display: block; font-size: .8rem; color: var(--muted); line-height: 1.4; margin-top: .2rem; }
 
+/* Figure with changeable assumptions */
+.tool .answer { margin: .4rem 0 1rem; font-size: .95rem; min-height: 3.2em; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .9rem 1.8rem; font-size: .86rem; line-height: 1.35; }
+.sliders label { display: grid; grid-template-columns: 1fr auto; gap: .1rem .6rem; align-items: end; }
+.sliders output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sliders input { grid-column: 1 / -1; width: 100%; height: 1.6rem; margin: 0; accent-color: #0f5a5c; }
+.boxes { margin: 1rem 0; padding: 0; border: 0; font-size: .86rem; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.boxes legend { padding: 0; margin-bottom: .4rem; font-weight: 700; }
+.boxes input { accent-color: #0f5a5c; margin: 0 .45rem 0 0; width: 1rem; height: 1rem; vertical-align: -2px; }
+.tool button { font: inherit; font-size: .86rem; padding: .4rem .9rem; background: #fff; color: var(--dark); border: 1px solid var(--dark); cursor: pointer; }
+.tool button:hover { background: var(--dark); color: #fff; }
+
 /* How the calculation fits together */
 .flow { list-style: none; counter-reset: step; margin: .4rem 0 .3rem !important; padding: 0 !important; }
 .flow li { counter-increment: step; position: relative; display: grid; grid-template-columns: 2.2rem 11rem 1fr 4rem; gap: 0 .6rem; align-items: baseline; margin: 0; padding: .55rem 0; border-bottom: 1px solid #dcded9; line-height: 1.4; }
@@ -101,7 +113,7 @@ footer div { max-width: 1120px; margin: 0 auto; padding: 2rem; }
 @media print {
   @page { size: A4; margin: 18mm 20mm; }
   body { font-size: 10pt; }
-  .bar, .contents, details { display: none; }
+  .bar, .contents, details, .tool button { display: none; }
   .page { display: block; padding: 0; max-width: none; }
   .cover { break-after: page; }
   h1.chapter { break-before: page; margin-top: 0; }

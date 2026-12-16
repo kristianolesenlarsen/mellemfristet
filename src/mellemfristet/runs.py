@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from mellemfristet import benchmarks, manual, statbank
+from mellemfristet import benchmarks, manual, policy, statbank
 from mellemfristet.checks import run_checks
 from mellemfristet.config import ROOT, Config, load_config
+from mellemfristet.manual import MANUAL_DIR
 from mellemfristet.pipeline import STEPS, run_steps
 
 
@@ -49,7 +50,9 @@ def create_run(runs_dir: Path = ROOT / "runs") -> Path:
     run_dir.mkdir(parents=True)
     inputs.to_csv(run_dir / "inputs.csv", index=False, lineterminator="\n")
     results.to_csv(run_dir / "results.csv", index=False, lineterminator="\n")
-    shutil.copy(ROOT / "config.toml", run_dir / "config.toml")
+    assumed = (ROOT / "config.toml", MANUAL_DIR / policy.MEASURES, MANUAL_DIR / policy.PLAN)
+    for path in assumed:  # what a person can change, kept with the results
+        shutil.copy(path, run_dir / path.name)
 
     status = _git("status", "--porcelain")
     manifest = {
@@ -76,7 +79,8 @@ def create_run(runs_dir: Path = ROOT / "runs") -> Path:
         ],
         "checks": checks.to_dict("records"),
         "sha256": {
-            name: _sha256(run_dir / name) for name in ("inputs.csv", "results.csv", "config.toml")
+            name: _sha256(run_dir / name)
+            for name in ("inputs.csv", "results.csv", *(path.name for path in assumed))
         },
     }
     (run_dir / "manifest.json").write_text(

@@ -4,6 +4,7 @@ All inputs share one table format: variable, year, value, unit, label, source.
 See PROJECT.md section 3.2 for the meaning of the labels.
 """
 
+from copy import copy
 from enum import StrEnum
 
 import pandas as pd
@@ -59,6 +60,7 @@ class Store:
     def __init__(self, inputs: pd.DataFrame, scenario: str, borrowed: dict[str, str]):
         self.scenario = scenario
         self._allowed = borrowed
+        self.options: dict = {}  # changed assumptions, see outlook.py
         self._series: dict[str, pd.Series] = {}
         self._meta: dict[str, dict] = {}
         self._results: list[str] = []
@@ -73,6 +75,14 @@ class Store:
                 "unit": rows["unit"].iloc[0],
                 "borrowed": frozenset(),
             }
+
+    def fork(self, options: dict | None = None) -> "Store":
+        """A copy in the same state, to run the remaining steps with other assumptions."""
+        other = copy(self)
+        for name in ("_series", "_meta", "_results"):
+            setattr(other, name, copy(getattr(self, name)))
+        other.options = self.options | (options or {})
+        return other
 
     def begin_step(self, *, comparison: bool) -> None:
         self._comparison = comparison

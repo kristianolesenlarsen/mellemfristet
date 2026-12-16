@@ -20,7 +20,7 @@ def test_page_is_self_contained():
     data = figures.Benchmarks(load_benchmarks(), listed)
     page = layout.Report()
     page.chapter("Test")
-    first = page.figure(figures.structural_balance(data), "A", "Pct.")
+    first = page.figure(figures.revisions(data), "A", "Pct.")
     second = page.figure(figures.revisions(data), "B", "Pct.", source="[x](https://dst.dk)")
     assert "cdn.plot.ly" not in first.split("<details>")[0][:900]
     assert len(second) < 200_000 < len(first)  # the library is included only once

@@ -138,5 +138,6 @@ def smallest_rounding(row):
 @pytest.mark.parametrize("name", comparable_publications())
 def test_every_published_line_agrees_apart_from_rounding(name):
     table = pd.read_csv(BENCHMARK_DIR / "transcribed" / f"{name}.csv", index_col="variable").T
+    table = table.dropna(subset="step.structural")  # some figures cover more years
     for year, row in table.iterrows():
         assert smallest_rounding(row) <= 0.05 + 1e-6, year

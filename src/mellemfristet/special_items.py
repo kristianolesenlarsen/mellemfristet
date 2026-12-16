@@ -76,7 +76,7 @@ def source_data() -> dict[str, pd.Series]:
     cars = _annual("bil5", 1e-3)
     return {
         **tax,
-        "share_residents": _annual("pskat1", 1e-3),
+        "share_residents": _annual("pskat1", 1e-3, TYPE="E18"),
         "foreign_dividends": dividends,
         "pension_wealth": pd.concat([older, wealth]),
         "cars": cars,

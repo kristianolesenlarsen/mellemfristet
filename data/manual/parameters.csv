@@ -14,4 +14,5 @@ rate.foreign_dividend;2000;12;Pct.;parameter;Finansministeriet, Strukturelt prov
 budget_factor;1990;0.77;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Opdatering af metoden til beregning af strukturel saldo (2015)
 budget_factor;2020;0.75;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Økonomisk Redegørelse, august 2021, bilagstabel 8.3
 budget_factor;2021;0.74;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Økonomisk Redegørelse, august 2021, bilagstabel 8.3
-budget_factor;2025;0.73;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Opdateret 2030-forløb, august 2025, bilagstabel 1.A.1
+budget_factor;2025;0.71;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Økonomisk Redegørelse, december 2026, bilagstabel 2A.3
+budget_factor;2026;0.70;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Økonomisk Redegørelse, december 2026, bilagstabel 2A.3

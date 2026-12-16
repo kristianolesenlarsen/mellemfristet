@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1–4 and 6–10 done. We have our own structural balance for 2001–2025 (2.2 pct. of GDP in 2025) and a projection of structural employment to 2035. The report has its own layout; text and order are improved along the way. Source facts and figures checked 16 December 2026.
+Status: tasks 1–4 and 6–15 done, task 5 partly. The first complete projection to 2035 runs in three scenarios, with fiscal space. Where we are, what is missing and what to improve is in [CHECKPOINT.md](CHECKPOINT.md). Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -195,7 +195,7 @@ Fetch all StatBank tables in 4.1, store dated copies, and handle changing table 
 Collect FM, DØRS and Nationalbanken projections in one common format with publication dates, including older FM projections. Transcribe the correction tables.
 *Done when:* the table in section 2 can be reproduced from stored data.
 
-**Task 5. Other external data and policy inputs (M)** · needs 1 · *partly done: pension wealth, corporate and pension tax rates, one-offs*
+**Task 5. Other external data and policy inputs (M)** · needs 1 · *partly done: pension wealth, corporate and pension tax rates, one-offs, agreed policy and spending plan*
 Oil and gas, interest rates, exchange rates, foreign growth, pension wealth, ceilings, tax rates, and the list of one-offs. Confirm the sources marked *to be confirmed*.
 *Done when:* each input has a source, label, licence check and update instruction.
 
@@ -226,19 +226,19 @@ Project labour force and employment from the population projection, by age, sex 
 Short-term forecast for the first two years, then gradual closing of gaps towards potential. Includes prices, wages, interest rates, private consumption and nominal GDP.
 *Done when:* a consistent path to 2035 exists and is compared with FM's. The short-term forecast must be our own in the main projection, with a consensus forecast as a sensitivity test.
 
-**Task 12. Public revenue (L)** · needs 8, 11
+**Task 12. Public revenue (L)** · needs 8, 11 · **done**, see docs/method.md section 3.7
 Project each main tax from its tax base and adopted rules: personal taxes, VAT, excise duties, corporate tax, PAL, share income tax, North Sea, registration tax.
 *Done when:* each item has a documented rule and a check against its historical behaviour.
 
-**Task 13. Public expenditure (L)** · needs 5, 10, 11
+**Task 13. Public expenditure (L)** · needs 5, 10, 11 · **done**, see docs/method.md section 3.6
 Project consumption, investment, transfers by recipient group, subsidies and other spending for scenarios A and B. Includes the demographic pull on spending and the defence build-up.
 *Done when:* both scenarios run and are compared item by item with FM and DØRS.
 
-**Task 14. Interest, debt and actual balance (M)** · needs 12, 13
+**Task 14. Interest, debt and actual balance (M)** · needs 12, 13 · **done**, see docs/method.md section 3.8
 Combine the items, project interest income and expenditure, and roll debt and assets forward.
 *Done when:* balance, debt and assets are consistent in every year.
 
-**Task 15. Projected structural balance and fiscal space (M)** · needs 6, 14
+**Task 15. Projected structural balance and fiscal space (M)** · needs 6, 14 · **done**, see docs/method.md section 3.9
 Apply the calculator to all projection years and solve scenario C.
 *Done when:* all three scenarios give actual and structural balance to 2035. **First complete projection.**
 
@@ -268,7 +268,7 @@ Run on the June 2027 data.
 
 ### Suggested shortcut to an early result
 
-Done: tasks 1–4 and 6–9 give our own structural balance up to the latest year with public accounts (2025). An estimate for the current year needs tasks 11, 12 and 14.
+Done with task 15: the first complete projection to 2035.
 
 ## 7. Main risks
 
@@ -304,7 +304,9 @@ Done: tasks 1–4 and 6–9 give our own structural balance up to the latest yea
 | Report format | Auto-updated interactive web report in the style of a PDF report |
 | Report language and style | Danish; most important results first, figures and tables with short text that explains how the parts fit together |
 | Report layout | Own design in the style of a Danish government report, with own colours, no logos and a clear statement that it is independent |
-| Figure style | One shared style in `figures.py`. Petrol green is always our own estimate, each institution keeps its colour |
+| Figure style | One shared style in `figures.py`. Petrol green is always our own estimate. Finansministeriet is navy and De Økonomiske Råd red, after their own publications |
+| Headline scenario | A, planned policy |
+| Policy assumptions | Two files a person can edit, `policy_measures.csv` and `spending_plan.csv`, see docs/method.md section 3.5 |
 | Names of authorities | Always the full name, e.g. "Finansministeriet" |
 | Level of interactivity | Basic: hover values, scenario switching, data downloads. More only where it serves a clear purpose |
 | Code and documentation language | English, with Danish terms for official concepts |
@@ -313,7 +315,6 @@ Done: tasks 1–4 and 6–9 give our own structural balance up to the latest yea
 
 | Decision | Proposal | Needed before |
 |---|---|---|
-| Headline scenario | A, planned policy | Task 15 |
 | Horizon | 2035, following the official planning horizon when it moves | Task 10 |
 | FM's and DØRS's figures in the public version | Show only the few figures needed for comparison, with source and link, and leave out stored copies of their tables | Going public |
 

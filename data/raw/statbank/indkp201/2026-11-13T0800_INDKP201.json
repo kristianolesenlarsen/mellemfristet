@@ -1,0 +1,196 @@
+{
+ "table": "INDKP201",
+ "title": "Hovedtabel personindkomster",
+ "unit": "-",
+ "updated": "2026-11-13T08:00:00",
+ "retrieved": "2026-12-16T14:42:18+00:00",
+ "source": "https://www.statistikbanken.dk/INDKP201",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "8fe4e08edf99844ef0567f511facdf190618f0468a07761217c1c3a8818479ac",
+ "query": {
+  "table": "INDKP201",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "INDKOMSTTYPE",
+    "values": [
+     "205"
+    ]
+   },
+   {
+    "code": "KOEN",
+    "values": [
+     "MOK"
+    ]
+   },
+   {
+    "code": "ALDER",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "POPU",
+    "values": [
+     "5000"
+    ]
+   },
+   {
+    "code": "PRISENHED",
+    "values": [
+     "006"
+    ]
+   },
+   {
+    "code": "ENHED",
+    "values": [
+     "0050",
+     "105"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": null,
+ "variables": {
+  "INDKOMSTTYPE": {
+   "text": "indkomsttype",
+   "values": {
+    "100": "1 Disponibel indkomst (2+30-31-32-35)",
+    "105": "2 Indkomst i alt, før skatter mv. (3+7+22+26+29)",
+    "110": "3 Erhvervsindkomst (4+5+6)",
+    "115": "4 Løn",
+    "120": "5 Virksomhedsoverskud",
+    "125": "6 AMB.pligtige honorarer",
+    "130": "7 Offentlige overførsler (8+14+19)",
+    "135": "8 Dagpenge og kontanthjælp i alt (9+10+11+12+13)",
+    "140": "9 Arbejdsløshedsdagpenge mv.",
+    "145": "10 Øvrige dagpenge fra A-kasser",
+    "150": "11 Kontanthjælp",
+    "155": "12 Aktiverings-, ledigheds- og revalideringsydelse mv.",
+    "160": "13 Syge og barselsdagpenge, ekskl. refusion til arbejdsgiver",
+    "165": "14 Øvrige overførsler(15+16+17+18)",
+    "170": "15 Statens uddannelsesstøtte",
+    "175": "16 Boligstøtte",
+    "180": "17 Børnefamilieydelser",
+    "185": "18 Grøn check",
+    "190": "19 Offentlige pensioner(20+21)",
+    "195": "20 Efterløn, fleksydelse",
+    "200": "21 Folke- og førtidspension",
+    "205": "22 Private pensioner(23+24+25)",
+    "210": "23 Tjenestemandspension",
+    "215": "24 ATP pension",
+    "220": "25 Arbejdsmarkeds- og privatpensioner (Rate og Livrente)",
+    "225": "26 Formueindkomst, brutto (27+28)",
+    "230": "27 Renteindtægt",
+    "235": "28 Øvrig formueindkomst (Aktieindkomst mv.)",
+    "240": "29 Anden personlig indkomst",
+    "245": "30 Lejeværdi af egen bolig",
+    "250": "31 Renteudgifter",
+    "255": "32 Skat mv. (33+34)",
+    "260": "33 Indkomstskat",
+    "265": "34 Arbejdsmarkedsbidrag og særlig pensionsopsparing",
+    "270": "35 Betalt underholdsbidrag",
+    "275": "Ækvivaleret disponibel indkomst",
+    "280": "Ejendomsskat (grundskyld), boligejere",
+    "285": "Ejendomsskat (grundskyld), lejere",
+    "290": "Skattepligtig indkomst"
+   }
+  },
+  "KOEN": {
+   "text": "køn",
+   "values": {
+    "MOK": "Køn i alt",
+    "M": "Mænd",
+    "K": "Kvinder"
+   }
+  },
+  "ALDER": {
+   "text": "alder",
+   "values": {
+    "14TOT": "I alt, 15 år og derover",
+    "15-19": "15-19 år",
+    "20-24": "20-24 år",
+    "25-29": "25-29 år",
+    "30-34": "30-34 år",
+    "35-39": "35-39 år",
+    "40-44": "40-44 år",
+    "45-49": "45-49 år",
+    "50-54": "50-54 år",
+    "55-59": "55-59 år",
+    "60-64": "60-64 år",
+    "65-69": "65-69 år",
+    "70-74": "70-74 år",
+    "75-79": "75-79 år",
+    "80-00": "80 år og derover"
+   }
+  },
+  "POPU": {
+   "text": "population",
+   "values": {
+    "5000": "Alle uanset om de har indkomstypen",
+    "5020": "Kun personer med indkomsttypen"
+   }
+  },
+  "PRISENHED": {
+   "text": "prisenhed",
+   "values": {
+    "005": "Faste priser (seneste dataårs prisniveau)",
+    "006": "Nominelle priser"
+   }
+  },
+  "ENHED": {
+   "text": "enhed",
+   "values": {
+    "0050": "Gennemsnit (kr.)",
+    "0055": "Median (kr.)",
+    "0060": "Nederste kvartilgræsnse (kr.)",
+    "0065": "Øverste kvartilgrænse (kr.)",
+    "105": "Personer (antal)"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "1996": "1996",
+    "1997": "1997",
+    "1998": "1998",
+    "1999": "1999",
+    "2000": "2000",
+    "2001": "2001",
+    "2002": "2002",
+    "2003": "2003",
+    "2004": "2004",
+    "2005": "2005",
+    "2006": "2006",
+    "2007": "2007",
+    "2008": "2008",
+    "2009": "2009",
+    "2010": "2010",
+    "2011": "2011",
+    "2012": "2012",
+    "2013": "2013",
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018",
+    "2019": "2019",
+    "2020": "2020",
+    "2021": "2021",
+    "2022": "2022",
+    "2023": "2023",
+    "2024": "2024",
+    "2025": "2025"
+   }
+  }
+ }
+}

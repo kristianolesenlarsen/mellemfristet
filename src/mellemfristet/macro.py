@@ -334,12 +334,15 @@ def rate_path(horizon: int) -> pd.Series:
 
 def macro(store: Store, config: Config) -> None:
     """The headline path and the variants, starting from structural employment."""
-    path = project(store.get("labour.employment"), config.horizon, Assumptions())
     base = int(accounts().index[-1].year)
+    people = store.get("labour.employment")
+    people.loc[base + 2 :] += store.options.get("employment", 0.0)
+    assumed = Assumptions(productivity=store.options.get("productivity", 0.0))
+    path = project(people, config.horizon, assumed)
     # GDP in the official annual accounts and the quarterly ones are the same figures
     for name, column in path.loc[FIRST_YEAR:].items():
         store.put(f"macro.{name}", column.dropna(), UNITS.get(name, "Pct."))
-    for variant, assumptions in VARIANTS.items():
+    for variant, assumptions in ({} if store.options else VARIANTS).items():
         other = project(store.get(assumptions.employment), config.horizon, assumptions)
         for name in COMPARED:
             series = other[name].loc[base:]
@@ -348,7 +351,9 @@ def macro(store: Store, config: Config) -> None:
     gap = path["gap.unemployment"].loc[unemployment.index[0] :]
     level = unemployment.reindex(gap.index).ffill() + gap
     store.put("macro.unemployment", level, "Pct. af arbejdsstyrken")
-    store.put("macro.rate.bond", rate_path(config.horizon), "Pct.")
+    bond = rate_path(config.horizon)
+    bond.loc[base + 2 :] += store.options.get("bond", 0.0)
+    store.put("macro.rate.bond", bond, "Pct.")
     store.put("macro.base_year", pd.Series({base: 1.0}), "Seneste år med regnskabstal")
 
     forecasts = all_estimates()["real_time"]

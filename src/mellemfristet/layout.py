@@ -7,6 +7,7 @@ independent. The style sheet is report/report.css. Text shown to readers is in D
 
 import base64
 import html
+import json
 import re
 
 import pandas as pd
@@ -111,6 +112,35 @@ class Report:
             "Figur", title, unit, self._chart(fig) + numbers(table, _slug(title)), note, source
         )
 
+    def tool(self, drawn: tuple, settings: dict, title: str, unit: str, *, note="", source=""):
+        """A figure with sliders and boxes. The calculation is in report/report.js.html.
+
+        `settings` has a list of sliders, a list of boxes and the effect of one step of
+        each, in the order of the years in the figure.
+        """
+        fig, table = drawn
+        name = _slug(title)
+        sliders = "".join(
+            f"<label><span>{html.escape(s['name'])}</span><output></output>"
+            f'<input type="range" min="{s["low"]}" max="{s["high"]}" step="{s["step"]}" '
+            f'value="{s["start"]}"></label>'
+            for s in settings["sliders"]
+        )
+        boxes = "".join(
+            f'<label><input type="checkbox" checked>{html.escape(box["name"])}</label>'
+            for box in settings["boxes"]
+        )
+        # No text can end the script element early
+        values = json.dumps(settings, ensure_ascii=False).replace("<", "\\u003c")
+        body = (
+            f'<div class="tool" data-chart="{name}">{self._chart(fig, name)}'
+            f'<p class="answer" aria-live="polite"></p><div class="sliders">{sliders}</div>'
+            f'<fieldset class="boxes"><legend>Aftaler, der er regnet med</legend>{boxes}</fieldset>'
+            '<button type="button">Nulstil</button>'
+            f'<script type="application/json">{values}</script></div>'
+        )
+        return self._exhibit("Figur", title, unit, body + numbers(table, name), note, source)
+
     def table(self, table: pd.DataFrame, title: str, unit="", *, bold=(), note="", source=""):
         return self._exhibit("Tabel", title, unit, table_html(table, bold), note, source)
 
@@ -119,8 +149,9 @@ class Report:
         body = "".join(p if p.startswith("<") else f"<p>{_inline(p)}</p>" for p in paragraphs)
         return self._exhibit("Boks", title, "", body, "", "")
 
-    def _chart(self, fig: go.Figure) -> str:
+    def _chart(self, fig: go.Figure, name: str | None = None) -> str:
         chart = fig.to_html(
+            div_id=name,
             full_html=False,
             include_plotlyjs=self._library,
             config={"displayModeBar": False, "responsive": True},

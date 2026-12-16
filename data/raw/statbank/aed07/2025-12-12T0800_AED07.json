@@ -1,0 +1,204 @@
+{
+ "table": "AED07",
+ "title": "Hjemmehjælp i plejebolig/plejehjem, visiterede personer",
+ "unit": "Antal",
+ "updated": "2025-12-12T08:00:00",
+ "retrieved": "2026-12-16T14:39:34+00:00",
+ "source": "https://www.statistikbanken.dk/AED07",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "489b1c3cd03569de7168b95d80753297e32332bb41b82ad7bc2c31b24fc2eddf",
+ "query": {
+  "table": "AED07",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "OMRÅDE",
+    "values": [
+     "000"
+    ]
+   },
+   {
+    "code": "ALDER",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "KON",
+    "values": [
+     "100"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": {
+  "text": "Grundlaget for opgørelsen er baseret på et månedligt gennemsnit beregnet ud fra de første seks måneders indberettede data af 2025. Statistikken dækker de kommuner der har godkendt deres data.",
+  "mandatory": false
+ },
+ "variables": {
+  "OMRÅDE": {
+   "text": "område",
+   "values": {
+    "000": "Hele landet",
+    "084": "Region Hovedstaden",
+    "101": "København",
+    "147": "Frederiksberg",
+    "155": "Dragør",
+    "185": "Tårnby",
+    "165": "Albertslund",
+    "151": "Ballerup",
+    "153": "Brøndby",
+    "157": "Gentofte",
+    "159": "Gladsaxe",
+    "161": "Glostrup",
+    "163": "Herlev",
+    "167": "Hvidovre",
+    "169": "Høje-Taastrup",
+    "183": "Ishøj",
+    "173": "Lyngby-Taarbæk",
+    "175": "Rødovre",
+    "187": "Vallensbæk",
+    "201": "Allerød",
+    "240": "Egedal",
+    "210": "Fredensborg",
+    "250": "Frederikssund",
+    "190": "Furesø",
+    "270": "Gribskov",
+    "260": "Halsnæs",
+    "217": "Helsingør",
+    "219": "Hillerød",
+    "223": "Hørsholm",
+    "230": "Rudersdal",
+    "400": "Bornholm",
+    "085": "Region Sjælland",
+    "253": "Greve",
+    "259": "Køge",
+    "350": "Lejre",
+    "265": "Roskilde",
+    "269": "Solrød",
+    "320": "Faxe",
+    "376": "Guldborgsund",
+    "316": "Holbæk",
+    "326": "Kalundborg",
+    "360": "Lolland",
+    "370": "Næstved",
+    "306": "Odsherred",
+    "329": "Ringsted",
+    "330": "Slagelse",
+    "340": "Sorø",
+    "336": "Stevns",
+    "390": "Vordingborg",
+    "083": "Region Syddanmark",
+    "420": "Assens",
+    "430": "Faaborg-Midtfyn",
+    "440": "Kerteminde",
+    "482": "Langeland",
+    "410": "Middelfart",
+    "480": "Nordfyns",
+    "450": "Nyborg",
+    "461": "Odense",
+    "479": "Svendborg",
+    "492": "Ærø",
+    "530": "Billund",
+    "561": "Esbjerg",
+    "563": "Fanø",
+    "607": "Fredericia",
+    "510": "Haderslev",
+    "621": "Kolding",
+    "540": "Sønderborg",
+    "550": "Tønder",
+    "573": "Varde",
+    "575": "Vejen",
+    "630": "Vejle",
+    "580": "Aabenraa",
+    "082": "Region Midtjylland",
+    "710": "Favrskov",
+    "766": "Hedensted",
+    "615": "Horsens",
+    "707": "Norddjurs",
+    "727": "Odder",
+    "730": "Randers",
+    "741": "Samsø",
+    "740": "Silkeborg",
+    "746": "Skanderborg",
+    "706": "Syddjurs",
+    "751": "Aarhus",
+    "657": "Herning",
+    "661": "Holstebro",
+    "756": "Ikast-Brande",
+    "665": "Lemvig",
+    "760": "Ringkøbing-Skjern",
+    "779": "Skive",
+    "671": "Struer",
+    "791": "Viborg",
+    "081": "Region Nordjylland",
+    "810": "Brønderslev",
+    "813": "Frederikshavn",
+    "860": "Hjørring",
+    "849": "Jammerbugt",
+    "825": "Læsø",
+    "846": "Mariagerfjord",
+    "773": "Morsø",
+    "840": "Rebild",
+    "787": "Thisted",
+    "820": "Vesthimmerlands",
+    "851": "Aalborg"
+   }
+  },
+  "ALDER": {
+   "text": "alder",
+   "values": {
+    "050": "Alder i alt",
+    "100": "Under 65 år",
+    "200": "65-66 år",
+    "300": "67-69 år",
+    "850": "67 år og derover",
+    "400": "70-74 år",
+    "500": "75-79 år",
+    "600": "80-84 år",
+    "700": "85-89 år",
+    "800": "90 år og derover"
+   }
+  },
+  "KON": {
+   "text": "køn",
+   "values": {
+    "100": "Køn i alt",
+    "200": "Mænd",
+    "300": "Kvinder"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "2008": "2008",
+    "2009": "2009",
+    "2010": "2010",
+    "2011": "2011",
+    "2012": "2012",
+    "2013": "2013",
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018",
+    "2019": "2019",
+    "2020": "2020",
+    "2021": "2021",
+    "2022": "2022",
+    "2023": "2023",
+    "2024": "2024",
+    "2025": "2025"
+   }
+  }
+ }
+}
