@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from mellemfristet.config import Config
+from mellemfristet.gaps import potential
 from mellemfristet.store import Store
 from mellemfristet.structural import check_against_fm
 
@@ -31,7 +32,7 @@ def history(store: Store, config: Config) -> None:
 STEPS = [
     Step("history", "Historisk faktisk saldo", 3, history),
     Step("population", "Befolkning og arbejdsstyrke", 10),
-    Step("potential", "Produktionspotentiale og konjunkturgab", 7),
+    Step("potential", "Produktionspotentiale og konjunkturgab", 7, potential),
     Step("macro", "Makroøkonomisk forløb", 11),
     Step("revenue", "Offentlige indtægter", 12),
     Step("expenditure", "Offentlige udgifter", 13),

@@ -15,6 +15,7 @@ dependencies = [
     "tabulate>=0.9",
     "openpyxl>=3.1.5",
     "defusedxml>=0.7.1",
+    "statsmodels>=0.15.0",
 ]
 
 [project.scripts]

@@ -14,7 +14,7 @@ Source codes such as [M17] are listed at the end. Uncertain points are numbered 
 | Line | Structural level at FM | Status | Our data |
 |---|---|---|---|
 | 1 Actual balance | – | – | OFF3 |
-| 2 Cyclical correction | Budget factor × weighted gap, plus conversion to structural GDP | Documented; parameters from 2015 | Gaps from task 7 |
+| 2 Cyclical correction | Budget factor × weighted gap, plus conversion to structural GDP | Documented; parameters from 2015 | Own gaps (section 3.2) |
 | 3 Corporate tax excl. North Sea | HP trend on history and projection | Principle only | SKAT 1.2.1 |
 | 4 Registration tax | Estimate from car sales and tax rules | Result only | SKAT 5.3.2 |
 | 5 Share tax | HP trend on history and projection | Principle only | **Incomplete** (Q2) |
@@ -147,7 +147,56 @@ Cyclical variation in working hours is not modelled and ends up in the TFP gap.
 
 **DØRS** calculates its own gaps in a different way, which it calls a main reason for getting a different structural balance than FM [D16].
 
-**Our choice (task 7):** estimate a simplified version ourselves and compare it with an HP-based alternative. FM's coefficients serve as a check, not as input. Capacity utilisation, wages and unemployment need several StatBank tables chained together (section 6). The 2020 models predate the merchanting and processing boom, so GVA needs separate treatment (Q8).
+**Our choice (task 7), in `gaps.py`:** a simpler model with the same idea, estimated on quarterly data from 1990. FM's coefficients and gaps are not inputs.
+
+```
+series(t) = smooth trend(t) + loading × common cycle + short-term noise
+```
+
+- **Five series:** output, employment (heads), hours per person, net unemployment and capacity utilisation in manufacturing. They share one AR(2) cycle. Employment and unemployment may respond two quarters later. The gap is the actual value minus the trend.
+- **Output** is real GVA excluding mining and pharmaceuticals. Pharmaceuticals rose from 1.5 pct. of GVA in 2000 to about 10 pct. in 2025 with only 1.5 pct. of hours worked. Both industries get a gap of zero, so the output gap for the whole economy is the core gap times the core's share of GVA (88 pct. in 2026). Pharmaceutical GVA is only published annually. The production index gives the movement within the year and after the last annual figure.
+- **Not separated:** merchanting and processing in other industries, because no quarterly figures are published by industry.
+- **Trends** can only change their growth rate gradually. The size of those changes is our choice, see below.
+- **The pandemic** (2020Q1–2021Q2) is left out when parameters are estimated, but the gaps are calculated for it.
+- **Second method:** a Hodrick-Prescott filter on each series (λ = 25,600, equal to 100 on annual data; and 1,600).
+
+**Parameters.** The cycle has coefficients 1.83 and −0.85 (FM: 1.67 and −0.73 for unemployment). A 1 pct. higher cycle raises employment by 1.0 pct. and lowers unemployment by 0.6 points, mostly two quarters later. Hours per person show no link to the cycle.
+
+**How smooth the trends should be is a judgement.** The three settings fit almost equally well (log-likelihood −742.8, −744.9 and −742.4 for medium, stiff and loose). Letting the data decide fits a little better (−736.8 with four more parameters), but gives an almost straight employment trend and an employment gap of −4 to −5 pct. in 2012–2015. We use the middle setting and show the others as a range. We had seen FM's gaps when choosing. The loose setting comes closer to FM in the 2010s, so closeness to FM was not the criterion.
+
+#### Results (data of November 2026)
+
+| Weighted gap, pct. | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|
+| Ours | −0.2 | −2.7 | −0.2 | 0.9 | 0.2 | 0.1 | 0.4 | 1.0 |
+| FM, October 2026 | 0.0 | −1.5 | 0.9 | 1.7 | 1.4 | 1.3 | 1.2 | 1.1 |
+
+**Real-time test.** The model is estimated again for every year from 2005 with data to the third quarter only. The table shows the typical (RMS) change from that estimate to today's, 2005–2023:
+
+| Pct. points | Our model | HP filter |
+|---|---|---|
+| Output gap | 1.0 | 1.6 |
+| Employment gap | 0.7 | 1.7 |
+| Weighted gap | 0.8 | 1.5 |
+
+With a budget factor of 0.70, 0.8 in the weighted gap is about **0.5 pct. of GDP in the structural balance**. The largest change is 1.4 points (2010). The test uses today's data, so it leaves out revisions of the national accounts and understates the uncertainty. FM's own gaps have also changed: its weighted estimate for 2023 was 1.4 points higher in August 2023 than in October 2026.
+
+**Independent check on wages.** The model does not use wages. In 1992–2019, a 1 pct. higher employment gap went with 0.3 points higher growth in hourly wage costs (t = 3.4). Over 2000–2019 the correlation with wage growth is the same as for FM's employment gap (0.7).
+
+#### Why we differ from FM and DØRS
+
+The gaps follow FM's closely in 2000–2026 (correlation 0.92 for output, 0.96 for employment) but are on average 0.3 points lower.
+
+| Period | Difference, output / employment | Explanation |
+|---|---|---|
+| 2000–2008 | +0.3 / +0.3 | Small |
+| 2013–2018 | −0.9 / −0.6 | Our trends are smooth through the crisis, so more of the weakness counts as cyclical. The HP filter gives gaps *above* FM's in the same years, so the level depends on method |
+| 2019–2021 | −0.2 / −1.3 | Our structural employment rises by 65,000 in 2018–2020, FM's by 16,000 |
+| 2022–2026 | −0.9 / −0.7 | Excluding pharmaceuticals, output fell in 2022 and 2023. In 2026 the difference in the weighted gap is only 0.1 |
+
+- **Pharmaceuticals.** With total GVA instead, the 2026 output gap would be 2.5 rather than 1.6, and the 2021 gap −0.3 rather than 1.9. We do not know how FM treats this in its current estimates (Q8).
+- **Structural employment.** FM builds it from participation, demographics and reforms. We only use a smooth trend until task 10. This probably explains part of the employment difference, but we have not tested it.
+- **DØRS** does not state its gaps in the tables we hold, only the resulting cyclical correction: 0.3 pct. of GDP in 2025 and 0.6 in 2026. Our weighted gap times 0.70 gives 0.3 and 0.7. FM has 0.8 for 2026.
 
 ## 4. Lines 3–9: special items
 
@@ -248,10 +297,10 @@ Aircraft and air defence are not one-offs: FM spreads the investment with a seve
 
 | Need | Candidate | Note |
 |---|---|---|
-| Capacity utilisation, industry | BARO4X (1990–2008), KBI4 (2005–25), KBI04 (2015–) | Chain three tables; the first two are discontinued |
-| Capacity utilisation, services | KBS3 (2011–25), KBS03 (2015–) | FM uses services from 2013 |
-| Net unemployment, long series | AULAAR (1979–, annual) | AUS07 starts in 2007 |
-| Wages | SBLON10 (2016–), ILON12 (2005–25) | Earlier years to be found; FM uses DA's statistics |
+| Capacity utilisation, industry | BARO4X (1990–2008), KBI4 (2005–25), KBI04 (2015–) | Done. The tables agree where they overlap |
+| Capacity utilisation, services | KBS3 (2011–25), KBS03 (2015–) | FM uses services from 2013. Not used by us so far |
+| Net unemployment, long series | AB611X, AB612, AUS01 (1988–2006), AULAAR (1979–, annual) | Done. The older tables are 0–9 pct. higher and are scaled to the annual series |
+| Wages | Compensation per hour from NKBP10 and NKBB10 (1990–) | Done; used as a check only |
 | Total share tax revenue | Ministry of Taxation | Q2 |
 | Hydrocarbon tax, pipeline duty, Nordsøfonden | Ministry of Taxation, Danish Energy Agency | Q7 |
 | Pension wealth before 2014 | To be found | Only matters for history |
@@ -272,13 +321,13 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q5 | Which pension wealth and taxable share FM uses | About 0.1 | PENFOR20, which fits FM's level |
 | Q6 | FM's calculation of structural registration tax | Below 0.1 | Own estimate |
 | Q7 | Full North Sea series and FM's sustainability adjustment | Below 0.1 | Plain average |
-| Q8 | Are the 2020 gap models still current, and how do they treat foreign production? | Up to 0.5 | Own gaps in task 7 |
+| Q8 | Are the 2020 gap models still current, and how do they treat foreign production? | Up to 0.5 | Own gaps. Pharmaceuticals and mining get a gap of zero (section 3.2) |
 | Q9 | How FM averages after the last ceiling year and at the 2035 horizon | Below 0.1 | Project to 2038 |
 | Q10 | Complete list of special budget items | Up to 0.2 | Own mapping, checked against FM's level |
 | Q11 | One-off amounts in kroner | Below 0.1 | Public sources in task 5 |
-| Q12 | Frequency of growth rates in the Phillips curve | Task 7 only | Read as annual growth, since α₁/(1 − α₂) gives FM's stated 1.2 pct. a year |
-| Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | Task 7 only | Follow the equation |
-| Q14 | Smoothing parameter for the activation gap | Below 0.1 | Own choice in task 7 |
+| Q12 | Frequency of growth rates in the Phillips curve | None | Our model has no wage equation |
+| Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | None | Not used in our model |
+| Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
 | Q15 | Whether DØRS also treats pandemic spending differently from FM | History only | Not checked in a primary source |
 
 FM says a review of its methods was under way in May 2025 as part of the move to MAKRO [R25]. New method notes may follow, so this note should be checked at each annual update.

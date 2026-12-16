@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1–4 and 6 done (project setup, method review, Statistics Denmark data, benchmarks, structural balance calculator). The report shows history and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
+Status: tasks 1–4, 6 and 7 done (project setup, method review, Statistics Denmark data, benchmarks, structural balance calculator, output and employment gaps). The report shows history, our own gaps and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -111,7 +111,9 @@ Statistics Denmark's StatBank has a free API that needs no key. The tables below
 | EMU debt and deficit | EDP1 |
 | GDP and demand components | NAN1; NKN1 (quarterly) |
 | Employment and hours by industry | NABB10 |
-| Unemployment, labour market status | AUS07, RAS201 |
+| Unemployment, labour market status | AUS07, RAS201; before 2007 AB611X, AB612, AUS01, AULAAR |
+| Output, hours and employment by industry | NKBP10, NKBB10 (quarterly); NABP36, NABB36 (annual) |
+| Pharmaceutical production, capacity utilisation | IPOP21, IPOP2021; KBI04, KBI4, BARO4X |
 | Population projection by age and origin | FRDK126; assumptions in FRDK326, FRDK426, FRDK526 |
 | Pension wealth | PENFOR20 (from 2014; longer history to be found) |
 | Share income tax | PSKAT1 covers residents' assessed tax only; total revenue *to be found* |
@@ -201,7 +203,7 @@ Oil and gas, interest rates, exchange rates, foreign growth, pension wealth, cei
 Build the calculation in section 3.3 and test it on *FM's own* actual levels and gaps.
 *Done when:* it reproduces FM's published structural balance within rounding. This separates errors in our calculation from genuine disagreements later.
 
-**Task 7. Potential output and gaps (L)** · needs 2, 3
+**Task 7. Potential output and gaps (L)** · needs 2, 3 · **done**, see docs/method.md section 3.2
 Estimate structural employment, trend hours and trend productivity, and from these the output and employment gaps. Compare at least two methods and test how much estimates change as new data arrive. Treat foreign-based production (merchanting and processing, notably pharmaceuticals) separately, since it raises GDP without matching domestic employment or tax.
 *Done when:* gaps exist from about 1990, their real-time reliability is measured, and deviations from FM and DØRS are explained.
 
@@ -264,7 +266,7 @@ Run on the June 2027 data.
 
 ### Suggested shortcut to an early result
 
-Tasks 1–4 and 6 give a working structural balance calculator that is checked against FM. Adding a simple first version of 7 and 8 gives our own current-year estimate (task 9) before any projection work begins.
+Tasks 1–4, 6 and 7 give our own gaps and a structural balance calculator that is checked against FM. Adding a simple first version of 8 gives our own current-year estimate (task 9) before any projection work begins.
 
 ## 7. Main risks
 

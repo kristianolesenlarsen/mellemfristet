@@ -1,0 +1,110 @@
+{
+ "table": "KBI04",
+ "title": "Kapacitetsudnyttelse i industrien",
+ "unit": "Pct.",
+ "updated": "2026-10-23T08:00:00",
+ "retrieved": "2026-12-16T12:50:33+00:00",
+ "source": "https://www.statistikbanken.dk/KBI04",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "eede8de36491e6d41e099483922a19a8adec2d916a1e5a684c323ae2a3041a44",
+ "query": {
+  "table": "KBI04",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "BRANCHEDB25UDVALG",
+    "values": [
+     "C"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": {
+  "text": "En fejl i tilbageregningen har medført revidering pr. 19. marts 2026.",
+  "mandatory": true
+ },
+ "variables": {
+  "BRANCHEDB25UDVALG": {
+   "text": "branche (DB25 udvalgte brancher)",
+   "values": {
+    "B": "B Råstofindvinding",
+    "C": "C Industri",
+    "C10-C12": "C10-C12 Fødevare-, drikkevare- og tobaksindustri",
+    "C13-C15": "C13-C15 Tekstil-, beklædnings- og læderindustri",
+    "C16-C18": "C16-C18 Træ- og papirindustri samt trykning",
+    "C19": "C19 Mineralolieindustri",
+    "C20": "C20 Kemisk industri",
+    "C21": "C21 Medicinalindustri",
+    "C22-C23": "C22-C23 Gummi-, plast-, glas- og betonindustri",
+    "C24-C25": "C24-C25 Metal- og metalvareindustri",
+    "C26": "C26 Elektronikindustri",
+    "C27": "C27 Fremstilling af elektrisk udstyr",
+    "C28": "C28 Maskinindustri",
+    "C29-C30": "C29-C30 Transportmiddelindustri",
+    "C31-C33": "C31-C33 Møbelindustri og anden industri"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "2015K1": "2015K1",
+    "2015K2": "2015K2",
+    "2015K3": "2015K3",
+    "2015K4": "2015K4",
+    "2016K1": "2016K1",
+    "2016K2": "2016K2",
+    "2016K3": "2016K3",
+    "2016K4": "2016K4",
+    "2017K1": "2017K1",
+    "2017K2": "2017K2",
+    "2017K3": "2017K3",
+    "2017K4": "2017K4",
+    "2018K1": "2018K1",
+    "2018K2": "2018K2",
+    "2018K3": "2018K3",
+    "2018K4": "2018K4",
+    "2019K1": "2019K1",
+    "2019K2": "2019K2",
+    "2019K3": "2019K3",
+    "2019K4": "2019K4",
+    "2020K1": "2020K1",
+    "2020K2": "2020K2",
+    "2020K3": "2020K3",
+    "2020K4": "2020K4",
+    "2021K1": "2021K1",
+    "2021K2": "2021K2",
+    "2021K3": "2021K3",
+    "2021K4": "2021K4",
+    "2022K1": "2022K1",
+    "2022K2": "2022K2",
+    "2022K3": "2022K3",
+    "2022K4": "2022K4",
+    "2023K1": "2023K1",
+    "2023K2": "2023K2",
+    "2023K3": "2023K3",
+    "2023K4": "2023K4",
+    "2024K1": "2024K1",
+    "2024K2": "2024K2",
+    "2024K3": "2024K3",
+    "2024K4": "2024K4",
+    "2025K1": "2025K1",
+    "2025K2": "2025K2",
+    "2025K3": "2025K3",
+    "2025K4": "2025K4",
+    "2026K1": "2026K1",
+    "2026K2": "2026K2",
+    "2026K3": "2026K3",
+    "2026K4": "2026K4"
+   }
+  }
+ }
+}

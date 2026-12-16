@@ -1,0 +1,126 @@
+{
+ "table": "AB612",
+ "title": "Sæsonkorrigeret ledighed",
+ "unit": "-",
+ "updated": "2007-03-29T09:30:00",
+ "retrieved": "2026-12-16T12:50:38+00:00",
+ "source": "https://www.statistikbanken.dk/AB612",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "94ffabb46eadb32060813cdbdca3e4867361fa7a47ec258167c017e2103152fd",
+ "query": {
+  "table": "AB612",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "OMRÅDE",
+    "values": [
+     "000"
+    ]
+   },
+   {
+    "code": "PERPCT",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": {
+  "text": "For mere information, se www.dst.dk/ledighed. Her kan du bl.a. læse mere om nedsættelse f folkepensionsalderen.",
+  "mandatory": false
+ },
+ "variables": {
+  "OMRÅDE": {
+   "text": "område",
+   "values": {
+    "000": "Hele landet",
+    "L1": "Hovedstadsregionen",
+    "101": "København",
+    "147": "Frederiksberg",
+    "150": "Københavns Amt",
+    "200": "Frederiksborg Amt",
+    "250": "Roskilde Amt",
+    "300": "Vestsjællands Amt",
+    "350": "Storstrøms Amt",
+    "400": "Bornholm (excl. Christiansø)",
+    "420": "Fyns Amt",
+    "500": "Sønderjyllands Amt",
+    "550": "Ribe Amt",
+    "600": "Vejle Amt",
+    "650": "Ringkøbing Amt",
+    "700": "Århus Amt",
+    "760": "Viborg Amt",
+    "800": "Nordjyllands Amt"
+   }
+  },
+  "PERPCT": {
+   "text": "personer/pct.",
+   "values": {
+    "L10": "Procent af arbejdsstyrken",
+    "L9": "Ledige (1000 personer)"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "1996M01": "1996M01",
+    "1996M02": "1996M02",
+    "1996M03": "1996M03",
+    "1996M04": "1996M04",
+    "1996M05": "1996M05",
+    "1996M06": "1996M06",
+    "1996M07": "1996M07",
+    "1996M08": "1996M08",
+    "1996M09": "1996M09",
+    "1996M10": "1996M10",
+    "1996M11": "1996M11",
+    "1996M12": "1996M12",
+    "1997M01": "1997M01",
+    "1997M02": "1997M02",
+    "1997M03": "1997M03",
+    "1997M04": "1997M04",
+    "1997M05": "1997M05",
+    "1997M06": "1997M06",
+    "1997M07": "1997M07",
+    "1997M08": "1997M08",
+    "1997M09": "1997M09",
+    "1997M10": "1997M10",
+    "1997M11": "1997M11",
+    "1997M12": "1997M12",
+    "1998M01": "1998M01",
+    "1998M02": "1998M02",
+    "1998M03": "1998M03",
+    "1998M04": "1998M04",
+    "1998M05": "1998M05",
+    "1998M06": "1998M06",
+    "1998M07": "1998M07",
+    "1998M08": "1998M08",
+    "1998M09": "1998M09",
+    "1998M10": "1998M10",
+    "1998M11": "1998M11",
+    "1998M12": "1998M12",
+    "1999M01": "1999M01",
+    "1999M02": "1999M02",
+    "1999M03": "1999M03",
+    "1999M04": "1999M04",
+    "1999M05": "1999M05",
+    "1999M06": "1999M06",
+    "1999M07": "1999M07",
+    "1999M08": "1999M08",
+    "1999M09": "1999M09",
+    "1999M10": "1999M10",
+    "1999M11": "1999M11",
+    "1999M12": "1999M12"
+   }
+  }
+ }
+}

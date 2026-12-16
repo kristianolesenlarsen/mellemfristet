@@ -23,6 +23,7 @@ inputs = pd.read_csv(run_dir / "inputs.csv")
 headline = results[results["scenario"] == manifest["headline_scenario"]]
 history = headline[headline["variable"] == "history.balance"].set_index("year")["value"]
 data = figures.Benchmarks(inputs, manifest["publications"])
+own = figures.Results(headline)
 page = figures.Page()
 fm, dors = data.latest("FM"), data.latest("DØRS")
 
@@ -92,6 +93,59 @@ Markdown(
     + source(fm, dors)
 )
 ```
+
+# Konjunkturgab
+
+```{python}
+gap_figure, gap_table = figures.gaps(own, data)
+gap_year = int(gap_table.index[-1])
+gap_now = gap_table.loc[gap_year]
+Markdown(
+    f"**Vi skønner et vægtet konjunkturgab på {number(gap_now['Vægtet, eget skøn'])} pct. i "
+    f"{gap_year}. Finansministeriets skøn svarer til "
+    f"{number(gap_now['Vægtet, ' + figures.NAMES['FM']])} pct.**\n\n"
+    "Afvigelse fra det strukturelle niveau, pct. Vægtet: 60 pct. beskæftigelse og 40 pct. output"
+)
+```
+
+```{python}
+HTML(page.show(gap_figure, gap_table, "konjunkturgab"))
+```
+
+```{python}
+Markdown(
+    "Medicinalindustri og råstofudvinding indgår med et gab på nul.\n\n"
+    "Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, "
+    + source(fm).removeprefix("Kilde: ")
+)
+```
+
+## Hvor sikkert er skønnet?
+
+```{python}
+Markdown(
+    f"**Et skøn fra samme efterår ændrer sig siden typisk med "
+    f"{number(figures.typical_revision(own))} pct.-point**\n\n"
+    "Vægtet konjunkturgab, pct."
+)
+```
+
+```{python}
+HTML(page.show(*figures.real_time_gaps(own), "gab-i-realtid"))
+```
+
+Hvert punkt bruger kun tal frem til 3. kvartal samme år. Testen bruger nutidens tal, så senere revisioner af nationalregnskabet er ikke med.
+
+## Strukturel vækst
+
+```{python}
+table = figures.structural_growth(own)
+Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
+```
+
+Gennemsnitlig vækst, pct. pr. år. Produktionen er ekskl. medicinalindustri og råstofudvinding.
+
+Kilde: Egne beregninger baseret på tal fra Danmarks Statistik.
 
 # Fra faktisk til strukturel saldo
 

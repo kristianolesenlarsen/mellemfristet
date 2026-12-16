@@ -1,0 +1,166 @@
+{
+ "table": "IPOP21",
+ "title": "Industriens produktionsindeks",
+ "unit": "Indeks",
+ "updated": "2026-12-08T08:00:00",
+ "retrieved": "2026-12-16T12:50:23+00:00",
+ "source": "https://www.statistikbanken.dk/IPOP21",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "3efe40ef75718514a9af0f0ca0e029a10ece9c0d87114ba634e6f425cc760d71",
+ "query": {
+  "table": "IPOP21",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "SÆSON",
+    "values": [
+     "SÆSON"
+    ]
+   },
+   {
+    "code": "BRANCHEDB25UDVALG",
+    "values": [
+     "C",
+     "C21"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": null,
+ "variables": {
+  "SÆSON": {
+   "text": "sæsonkorrigering",
+   "values": {
+    "EJSÆSON": "Ikke sæsonkorrigeret",
+    "SÆSON": "Sæsonkorrigeret"
+   }
+  },
+  "BRANCHEDB25UDVALG": {
+   "text": "branche (DB25 udvalgte brancher)",
+   "values": {
+    "BCD": "BCD Råstofindvinding, industri og energiforsyning",
+    "BC": "BC Råstofindvinding og industri",
+    "B": "B Råstofindvinding",
+    "C": "C Industri",
+    "CXC21": "CXC21 Industri (undtagen medicinalindustri)",
+    "C10-C12": "C10-C12 Fødevare-, drikkevare- og tobaksindustri",
+    "C10001": "C10001 Kødindustri",
+    "C10002": "C10002 Fiskeiindustri",
+    "C10003": "C10003 Mejerier",
+    "C10004": "C10004 Bagerier og brødfabrikker",
+    "C10005": "C10005 Anden fødevareindustri",
+    "C11": "C11 Drikkevareindustri",
+    "C12": "C12 Tobaksindustri",
+    "C13-C15": "C13-C15 Tekstil-, beklædnings- og læderindustri",
+    "C16-C18": "C16-C18 Træ- og papirindustri samt trykning",
+    "C19-C20": "C19-C20 Mineralolie- og kemisk industri",
+    "C21": "C21 Medicinalindustri",
+    "C22-C23": "C22-C23 Gummi-, plast-, glas- og betonindustri",
+    "C22": "C22 Gummi- og plastindustri",
+    "C23001": "C23001 Glas- og keramisk industri",
+    "C23002": "C23002 Cement- og betonindustri mv.",
+    "C24-C25": "C24-C25 Metal- og metalvareindustri",
+    "C26": "C26 Elektronikindustri",
+    "C27": "C27 Fremstilling af elektrisk udstyr",
+    "C28": "C28 Maskinindustri",
+    "C28001": "C28001 Fremstilling af motorer, vindmøller og pumper",
+    "C28002": "C28002 Fremstilling af andre maskiner",
+    "C29-C30": "C29-C30 Transportmiddelindustri",
+    "C29": "C29 Fremstilling af motorkøretøjer mv.",
+    "C30": "C30 Fremstilling af andre transportmidler",
+    "C31-C33": "C31-C33 Møbelindustri og anden industri",
+    "D": "D Energiforsyning",
+    "MIG_CAG": "MIG_CAG Investeringsgodeindustri",
+    "MIG_ING": "MIG_ING Mellemproduktindustri",
+    "MIG_DCOG": "MIG_DCOG Fremstilling af varige forbrugsgoder",
+    "MIG_NDCOG": "MIG_NDCOG Fremstilling af ikke-varige forbrugsgoder",
+    "MIG_NDCOGXC21": "MIG_NDCOGXC21 Fremstilling af ikke-varige forbrugsgoder (undtagen medicinalindustri)",
+    "MIG_NRG": "MIG_NRG Fremstilling af energiprodukter og energiforsyning"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "2021M01": "2021M01",
+    "2021M02": "2021M02",
+    "2021M03": "2021M03",
+    "2021M04": "2021M04",
+    "2021M05": "2021M05",
+    "2021M06": "2021M06",
+    "2021M07": "2021M07",
+    "2021M08": "2021M08",
+    "2021M09": "2021M09",
+    "2021M10": "2021M10",
+    "2021M11": "2021M11",
+    "2021M12": "2021M12",
+    "2022M01": "2022M01",
+    "2022M02": "2022M02",
+    "2022M03": "2022M03",
+    "2022M04": "2022M04",
+    "2022M05": "2022M05",
+    "2022M06": "2022M06",
+    "2022M07": "2022M07",
+    "2022M08": "2022M08",
+    "2022M09": "2022M09",
+    "2022M10": "2022M10",
+    "2022M11": "2022M11",
+    "2022M12": "2022M12",
+    "2023M01": "2023M01",
+    "2023M02": "2023M02",
+    "2023M03": "2023M03",
+    "2023M04": "2023M04",
+    "2023M05": "2023M05",
+    "2023M06": "2023M06",
+    "2023M07": "2023M07",
+    "2023M08": "2023M08",
+    "2023M09": "2023M09",
+    "2023M10": "2023M10",
+    "2023M11": "2023M11",
+    "2023M12": "2023M12",
+    "2024M01": "2024M01",
+    "2024M02": "2024M02",
+    "2024M03": "2024M03",
+    "2024M04": "2024M04",
+    "2024M05": "2024M05",
+    "2024M06": "2024M06",
+    "2024M07": "2024M07",
+    "2024M08": "2024M08",
+    "2024M09": "2024M09",
+    "2024M10": "2024M10",
+    "2024M11": "2024M11",
+    "2024M12": "2024M12",
+    "2025M01": "2025M01",
+    "2025M02": "2025M02",
+    "2025M03": "2025M03",
+    "2025M04": "2025M04",
+    "2025M05": "2025M05",
+    "2025M06": "2025M06",
+    "2025M07": "2025M07",
+    "2025M08": "2025M08",
+    "2025M09": "2025M09",
+    "2025M10": "2025M10",
+    "2025M11": "2025M11",
+    "2025M12": "2025M12",
+    "2026M01": "2026M01",
+    "2026M02": "2026M02",
+    "2026M03": "2026M03",
+    "2026M04": "2026M04",
+    "2026M05": "2026M05",
+    "2026M06": "2026M06",
+    "2026M07": "2026M07",
+    "2026M08": "2026M08",
+    "2026M09": "2026M09",
+    "2026M10": "2026M10"
+   }
+  }
+ }
+}

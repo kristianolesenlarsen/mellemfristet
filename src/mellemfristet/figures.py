@@ -6,6 +6,8 @@ import html
 import pandas as pd
 import plotly.graph_objects as go
 
+from mellemfristet.structural import EMPLOYMENT_WEIGHT
+
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 # A colour belongs to an institution and never changes between figures
 COLOURS = {"FM": "#257de0", "DØRS": "#f47230", "NB": "#00b894"}
@@ -22,6 +24,7 @@ STEPS = {
     "step.special": "Specielle budgetposter",
     "step.other": "Øvrige forhold",
 }
+GAPS = {"weighted": "Vægtet", "output": "Output", "employment": "Beskæftigelse"}
 LIMIT = -1.0  # Budget Law limit for the structural balance, pct. of GDP
 MONTHS = ("jan feb mar apr maj jun jul aug sep okt nov dec").split()
 
@@ -103,6 +106,23 @@ def _limit(fig: go.Figure) -> None:
     )
 
 
+def _buttons(buttons: list[dict], y: float = 1.12) -> list[dict]:
+    return [
+        {
+            "type": "buttons",
+            "direction": "right",
+            "buttons": buttons,
+            "x": 0,
+            "y": y,
+            "xanchor": "left",
+            "yanchor": "bottom",
+            "bgcolor": "white",
+            "bordercolor": AXIS,
+            "font": {"color": INK},
+        }
+    ]
+
+
 def actual_balance(history: pd.Series, data: Benchmarks, first: int = 1990):
     """History from the public accounts, followed by each institution's projection."""
     history = history[history.index >= first]
@@ -180,26 +200,120 @@ def steps(data: Benchmarks):
         hovermode="y unified",
         margin={"t": 92},
         legend={"traceorder": "reversed"},
-        updatemenus=[
-            {
-                "type": "buttons",
-                "direction": "right",
-                "buttons": buttons,
-                "x": 0,
-                "y": 1.12,
-                "xanchor": "left",
-                "yanchor": "bottom",
-                "bgcolor": "white",
-                "bordercolor": AXIS,
-                "font": {"color": INK},
-            }
-        ],
+        updatemenus=_buttons(buttons),
     )
     fig.update_xaxes(range=[low - 0.2, high + 0.2], showgrid=True, gridcolor=GRID)
     fig.update_yaxes(showgrid=False)
     table = pd.concat({NAMES[code]: frame.loc[years].T for code, frame in values.items()}, axis=1)
     table.columns = [f"{name} {year}" for name, year in table.columns]
     return fig, table
+
+
+class Results:
+    """Our own results for one scenario."""
+
+    def __init__(self, rows: pd.DataFrame):
+        self._wide = rows.pivot(index="year", columns="variable", values="value")
+
+    def get(self, variable: str) -> pd.Series:
+        return self._wide[variable].dropna()
+
+    def variants(self, variable: str) -> pd.DataFrame:
+        """The headline estimate and the alternatives, but not the real-time test."""
+        names = [c for c in self._wide if c == variable or c.startswith(f"{variable}.")]
+        return self._wide[[c for c in names if ".real_time" not in c]].dropna()
+
+
+def fm_gap(publication: dict, data: Benchmarks, gap: str) -> pd.Series:
+    if gap != "weighted":
+        return data.get(publication, f"gap.{gap}")
+    employment, output = (data.get(publication, f"gap.{g}") for g in ("employment", "output"))
+    return EMPLOYMENT_WEIGHT * employment + (1 - EMPLOYMENT_WEIGHT) * output
+
+
+def gaps(own: Results, data: Benchmarks):
+    """Our gaps with the range of the alternatives, next to the ministry's."""
+    fig, table = go.Figure(), {}
+    publication = data.latest("FM")
+    label = f"{NAMES['FM']} ({month(publication)})"
+    for gap, title in GAPS.items():
+        every = own.variants(f"gap.{gap}")
+        series = every[f"gap.{gap}"]
+        ministry = fm_gap(publication, data, gap).loc[: series.index[-1]]
+        low, high = every.min(axis=1), every.max(axis=1)
+        for edge, fill in ((low, None), (high, "tonexty")):
+            fig.add_trace(
+                go.Scatter(
+                    x=edge.index,
+                    y=edge,
+                    mode="lines",
+                    line={"width": 0},
+                    fill=fill,
+                    fillcolor="rgba(25,25,25,0.13)",
+                    name="Spænd for fem varianter",
+                    showlegend=fill is not None,
+                    hoverinfo="skip",
+                )
+            )
+        fig.add_trace(_line(series, "Eget skøn", INK))
+        fig.add_trace(_line(ministry, label, COLOURS["FM"]))
+        for name, values in {
+            "eget skøn": series,
+            "laveste variant": low,
+            "højeste variant": high,
+            NAMES["FM"]: ministry,
+        }.items():
+            table[f"{title}, {name}"] = values
+    count = len(fig.data) // len(GAPS)
+    for i, trace in enumerate(fig.data):
+        trace.visible = i < count
+    buttons = [
+        {
+            "label": title,
+            "method": "restyle",
+            "args": [{"visible": [i // count == chosen for i in range(len(fig.data))]}],
+        }
+        for chosen, title in enumerate(GAPS.values())
+    ]
+    _layout(fig, 440).update_layout(margin={"t": 92}, updatemenus=_buttons(buttons, 1.13))
+    return fig, pd.DataFrame(table).rename_axis("year")
+
+
+def real_time_gaps(own: Results):
+    """The weighted gap as estimated the same autumn and as estimated today."""
+    today, then = own.get("gap.weighted"), own.get("gap.weighted.real_time")
+    today = today.loc[then.index[0] :]
+    fig = go.Figure([_line(today, "Skøn i dag", INK), _line(then, "Skøn samme efterår", MUTED)])
+    fig.data[1].update(mode="lines+markers", line={"dash": "dot"}, marker={"size": 8})
+    return _layout(fig, 360), pd.DataFrame({"Skøn i dag": today, "Skøn samme efterår": then})
+
+
+def typical_revision(own: Results, gap: str = "weighted", method: str = "real_time") -> float:
+    """Typical size (RMS) of the change since the same autumn, in pct.
+
+    The last three years are left out: their estimates have had no time to change.
+    """
+    today = own.get(f"gap.{gap}" + (".hp" if method == "real_time_hp" else ""))
+    change = (own.get(f"gap.{gap}.{method}") - today).dropna().iloc[:-3]
+    return float((change**2).mean() ** 0.5)
+
+
+def structural_growth(own: Results, starts=(1991, 2000, 2010, 2019)) -> pd.DataFrame:
+    """Average yearly growth in structural output and what it consists of."""
+    names = {
+        "productivity": "Timeproduktivitet",
+        "employment": "Beskæftigelse",
+        "hours": "Arbejdstid pr. beskæftiget",
+        "output_core": "Strukturel produktion",
+    }
+    levels = pd.DataFrame({title: own.get(f"structural.{k}") for k, title in names.items()})
+    levels = levels.dropna()
+    ends = [*starts[1:], int(levels.index[-1])]
+    columns = {
+        f"{a}–{b}": 100 * ((levels.loc[b] / levels.loc[a]) ** (1 / (b - a)) - 1)
+        for a, b in zip(starts, ends, strict=True)
+    }
+    return pd.DataFrame(columns).map(number)
 
 
 def revisions(data: Benchmarks, first: int = 2019):

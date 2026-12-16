@@ -94,3 +94,61 @@ select = { PRISENHED = ["V_M", "L_V"] }
 [vnabb10]
 table = "VNABB10"
 select = { ERHVERV = ["V", "VMEMO"] }
+
+# --- Output and employment gaps (task 7). Quarterly and monthly tables. ---
+
+[nkbp10]
+table = "NKBP10"
+select = { TRANSAKT = ["B1GD", "D1D"], BRANCHE = ["V", "VB", "VC"], "PRISENHED" = ["V", "LKV"], "SÆSON" = ["Y"] }
+
+[nkbb10]
+table = "NKBB10"
+select = { BRANCHE = ["V", "VB", "VC"], "SÆSON" = ["Y"] }
+
+# Pharmaceuticals are only published annually in the national accounts ...
+[nabp36]
+table = "NABP36"
+select = { TRANSAKT = ["B1GD"], BRANCHE = ["V", "VB", "VCF"] }
+
+[nabb36]
+table = "NABB36"
+select = { BRANCHE = ["V", "VB", "VCF"] }
+
+# ... but the production index shows them every month, also in the current year.
+[ipop21]
+table = "IPOP21"
+select = { BRANCHEDB25UDVALG = ["C", "C21"], "SÆSON" = ["SÆSON"] }
+
+[ipop2021]
+table = "IPOP2021"
+select = { BRANCHE07 = ["C", "CF"], "SÆSON" = ["SÆSON"] }
+
+# Capacity utilisation in manufacturing, in three overlapping tables.
+[baro4x]
+table = "BARO4X"
+select = { ERHVERV = ["2"] }
+
+[kbi4]
+table = "KBI4"
+select = { BRANCHE07 = ["C"] }
+
+[kbi04]
+table = "KBI04"
+select = { BRANCHEDB25UDVALG = ["C"] }
+
+# Net unemployment before 2007, seasonally adjusted, and the annual series that ties it together.
+[ab611x]
+table = "AB611X"
+select = { KAL = ["L3"] }
+
+[ab612]
+table = "AB612"
+select = { "OMRÅDE" = ["000"] }
+
+[aus01]
+table = "AUS01"
+select = { KAL = ["TOT"] }
+
+[aulaar]
+table = "AULAAR"
+select = { "KØN" = ["TOT"] }
