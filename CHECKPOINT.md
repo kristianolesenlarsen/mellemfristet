@@ -68,42 +68,11 @@ Also in place:
 
 The stored tables from FM, DØRS and Nationalbanken are not in the public repository. Others can run the projection, but not build the report, without adding them.
 
-## 5. How we can improve it
+## 5. Next steps
 
-Ordered by how much we expect each point to matter.
+The plan, with priorities and how we decide on new rules, is in [STATUS.md](STATUS.md).
 
-### First
-
-**Act on the back-test.** Run from the years 2010–2020, the method was on average 1.1 pct. of GDP too pessimistic about the balance five years ahead, mostly from the oldest starting years. The rules for corporate tax (−0.8) and share tax (−0.5) were too low every time and did worse than a constant share of GDP. Other personal taxes and subsidies were too high every time, because they have been nearly constant in DKK. Private consumption was also too high every time. Property tax was not too low. Each rule change should be tested the same way before it is used. Details are in docs/method.md section 3.10.
-
-1. **Continue with revenue.** The difference to FM in the change from 2027 to 2035 is now 1.9 pct. of GDP, of which 0.4 is depreciation and has no effect on the balance. On 16 December 2026 we corrected the wage share, added the phase-in of the registration tax on electric cars and other adopted duties, and used the published land tax for 2026. Still open:
-   - **Property taxes:** project them from property values and the rules from 2024.
-   - **Share tax:** tie it to household share wealth. DØRS has a constant share of GDP, as we do.
-   - **Wage share:** FM and DØRS expect it to rise, while our own data put it at its normal level.
-   - **Personal tax rule:** worse than a simple constant share five years ahead. Correct the test for past tax reforms, then revise the rule.
-2. **Estimate this year's pension yield tax.** We assume a normal return, which puts 2026 about 1.2 pct. of GDP below FM's October figure. Public data on returns could give an own estimate. This affects the actual balance, not the structural.
-3. **Improve growth in the short run.** We expect 0.1 pct. in 2027 against FM's 1.8. Our method is no better for output than a ten-year average, so the first two years need better indicators.
-
-### Next
-
-4. **Add uncertainty (task 16).** The back-test gives typical errors that the ranges can be built on. A single line to 2035 suggests more precision than we have. Our own structural balance for a known year typically moves by 0.8 pct. of GDP when later data arrive.
-5. **Add a variant with healthier ageing.** Care for old people now comes from the municipal accounts, which raised the pull in 2035 from DKK 17 to 27 billion. We still assume unchanged use at each age.
-6. **Treat agreements more carefully.** Check which amounts are before and after tax, and add effects on labour supply as a separate, optional assumption.
-7. **Reduce dependence on FM's plan for 2029–2030.** Consumption and investment in those years come from FM's projection. They could be replaced with the adopted expenditure ceilings.
-8. **Review the gaps.** They explain 0.6 of the 0.9 points between our structural balance and FM's in 2025. The treatment of pharmaceuticals matters most.
-
-### Operation and presentation
-
-9. **Explain changes between runs.** Split each update into new data, new policy and new method. Task 20 needs this anyway.
-10. **Store FM's December 2026 survey as a benchmark.** It covers only a few years and is mentioned in a note now.
-11. **Shorten the report.** It has nine chapters, and the method chapter is now long. A two-page version with the main results would suit most readers.
-12. **Back up the files that are not on GitHub.** The others' projections (`data/benchmarks/`) and the original files (`data/local/`) exist only on one computer.
-
-## 6. Suggested next step
-
-Revise the rules that the back-test points to (corporate and share tax, other personal taxes and subsidies), then tasks 16 and 19, so everything is ready for the June 2027 data. Long-term projections (fiscal sustainability) have been discussed and are postponed.
-
-## 7. Decisions for you
+## 6. Decisions for you
 
 | Question | Our suggestion |
 |---|---|
