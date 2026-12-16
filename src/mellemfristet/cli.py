@@ -60,6 +60,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     print(f"Run saved in {run_dir} ({done} of {len(STEPS)} steps implemented)")
     if not benchmarks.available():
         print("No report: it compares with projections that are not in the public repository.")
-        print("README.md explains how to add them.")
+        print("docs/usage.md explains how to add them.")
     elif not args.no_report:
         print(f"Report (draft): {build_report(run_dir)}")

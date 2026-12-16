@@ -145,7 +145,7 @@ def load_benchmarks(folder: Path = BENCHMARK_DIR) -> pd.DataFrame:
     if not available(folder):
         raise BenchmarkError(
             "Others' projections are not part of the public repository. "
-            "README.md explains how to add them."
+            "docs/usage.md explains how to add them."
         )
     tables = []
     for name, meta in publications(folder).items():
