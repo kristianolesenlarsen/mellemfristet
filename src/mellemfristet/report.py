@@ -19,7 +19,16 @@ def build_report(run_dir: Path) -> Path:
         "QUARTO_PYTHON": sys.executable,
     }
     subprocess.run(
-        [quarto, "render", str(ROOT / "report"), "--output-dir", str(output)], env=env, check=True
+        [
+            quarto,
+            "render",
+            str(ROOT / "report"),
+            "--output-dir",
+            str(output),
+            "--no-execute-daemon",
+        ],
+        env=env,
+        check=True,
     )
     page = output / "index.html"
     if not page.exists():

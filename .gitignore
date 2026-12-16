@@ -7,3 +7,5 @@ __pycache__/
 /report/_site/
 /report/**/*_files/
 /report/**/*.quarto_ipynb
+# Others' original files: kept on this computer only, not redistributed
+/data/local/

@@ -1,0 +1,92 @@
+# Others' projections, used for comparison only. See PROJECT.md section 4.4 for terms.
+#
+# published    Date on the publication page, or on the background note for DØRS.
+# transcribed  Tables typed in from the PDF into transcribed/<id>.csv.
+# sha256       Fingerprints of the original files. The files themselves are kept in
+#              data/local/, which is not part of the repository.
+
+[fm-2023-08]
+institution = "FM"
+title = "2030-planforløb: Grundlag for udgiftslofter 2027"
+published = 2023-08-31
+url = "https://fm.dk/udgivelser/2023/august/2030-planforloeb-grundlag-for-udgiftslofter-2027/"
+[fm-2023-08.sha256]
+"fm-2023-08.pdf" = "e8a57a52604ea9a1457962a621d1201b5255c063d4d5a976480fa9de24f3ab82"
+"fm-2023-08.xlsx" = "f88c9c0183f1d2c8d0da9375024685ce4113d03f2b3724ce169f5748e41f0539"
+
+[fm-2024-08]
+institution = "FM"
+title = "Opdateret 2030-forløb: Grundlag for udgiftslofter 2028"
+published = 2024-08-30
+url = "https://fm.dk/udgivelser/2024/august/opdateret-2030-forloeb-grundlag-for-udgiftslofter-2028/"
+[fm-2024-08.sha256]
+"fm-2024-08.pdf" = "65bd8748cb2d40dd1fd79158f3f6ab1939d0b3428c04f658a17098832dcd7f1c"
+"fm-2024-08.xlsx" = "e7bf9ae785e60132a00393ee3fbf6cd4d8ad5843204f87bccba93c46427c593f"
+
+[fm-2025-08]
+institution = "FM"
+title = "Opdateret 2030-forløb: Grundlag for udgiftslofter 2029"
+published = 2025-08-29
+url = "https://fm.dk/udgivelser/2025/august/opdateret-2030-forloeb-grundlag-for-udgiftslofter-2029/"
+transcribed = "Bilagstabel 1.A.1, s. 35-36"
+[fm-2025-08.sha256]
+"fm-2025-08.pdf" = "ae1ebe3278b05ff52e7f60ac0386c1f2e066c0e7e1102a42324207f0efa69b75"
+"fm-2025-08.xlsx" = "0ecdb7af53694fb5cc7035d00709506fe7b5b087023d261442ece6b31be6ac70"
+
+[fm-2026-02]
+institution = "FM"
+title = "DK2035 – Et stærkt Danmark i en usikker verden"
+published = 2026-02-24
+url = "https://fm.dk/udgivelser/2026/februar/dk2035-et-staerkt-danmark-i-en-usikker-verden/"
+[fm-2026-02.sha256]
+"fm-2026-02.pdf" = "dfbf271ad7dddd3f00fe43bc79f26bb4f6781b7d6697d9f6d88951ff7baaba08"
+"fm-2026-02.xlsx" = "ab20615789419aa60052a9628b555e46d704bde3a1e9f9bd252abc9754ee4a15"
+
+[fm-2026-08]
+institution = "FM"
+title = "Opdateret 2035-forløb: Grundlag for udgiftslofter 2030 (august)"
+published = 2026-08-28
+url = "https://fm.dk/udgivelser/2026/august/opdateret-2035-forloeb-grundlag-for-udgiftslofter-2030/"
+transcribed = "Bilagstabel 1.A.1, s. 37-38"
+[fm-2026-08.sha256]
+"fm-2026-08.pdf" = "934f635cf9d45918fcd9a4433327a9ce06f7a17312167de72503e5deeeff2318"
+"fm-2026-08.xlsx" = "9df1d5be17bb89d60a8012f04999f7151a4984d15316f290ac7bfc797d433901"
+
+[fm-2026-10]
+institution = "FM"
+title = "Opdateret 2035-forløb: Grundlag for udgiftslofter 2030 (oktober)"
+published = 2026-10-09
+url = "https://fm.dk/udgivelser/2026/oktober/opdateret-2035-forloeb-grundlag-for-udgiftslofter-2030/"
+transcribed = "Bilagstabel 1.A.1, s. 33-34"
+[fm-2026-10.sha256]
+"fm-2026-10.pdf" = "d65cf07ebcbb770708c270d95392ae8bbdd75316f3cbd610e10b0395c14056cb"
+"fm-2026-10.xlsx" = "7183df4b52c2c2cbc648723c20004066915b3f82c5b21792031acad28b8db7af"
+
+[dors-2026-05]
+institution = "DØRS"
+title = "Dansk Økonomi, forår 2026"
+published = 2026-05-25
+url = "https://dors.dk/vismandsrapporter/dansk-oekonomi-foraar-2026"
+transcribed = "Baggrundsnotat om offentlige finanser, tabel 1; kapitel II, tabel II.2"
+[dors-2026-05.sha256]
+"dors-2026-05-kap2.pdf" = "fe99bc645f2ab02605d9ac11f6bbad66372f5ba754c2189a05a8d99de97a7af8"
+"dors-2026-05.pdf" = "bb2bf3bfde63bc704dbce2dbd67e7f58e2e4c961dbb131760def711df12cc00b"
+
+[dors-2026-10]
+institution = "DØRS"
+title = "Dansk Økonomi, efterår 2026"
+published = 2026-10-02
+url = "https://dors.dk/vismandsrapporter/dansk-oekonomi-efteraar-2026"
+transcribed = "Baggrundsnotat om offentlige finanser, tabel 1 og 4"
+[dors-2026-10.sha256]
+"dors-2026-10.pdf" = "351e185436498afefefa938c85b19121549790fc6236369852bf09787ac96b18"
+
+[nb-2026-09]
+institution = "NB"
+title = "Dansk økonomi trodser global uro"
+published = 2026-09-23
+url = "https://www.nationalbanken.dk/da/viden-og-nyheder/publikationer-og-taler/analyse/2026/dansk-oekonomi-trodser-global-uro"
+transcribed = "Tabel 3, s. 56"
+[nb-2026-09.sha256]
+"nb-2026-09.pdf" = "201078f41565b33183c63ed86661ee430b121ba8e65c0a1749304ad9f9f7849d"
+"nb-2026-09.xlsx" = "98a4f1469b3d6889e9146abb84ebd29e0241dc3218eae23a6416a1b7976825f3"

@@ -20,7 +20,15 @@ class Step:
     comparison: bool = False  # comparison steps may read benchmarks
 
 
+def history(store: Store, config: Config) -> None:
+    """Actual balance in pct. of GDP, calculated from the public accounts."""
+    balance = store.get("off3.2.19") / 1000  # DKK million to billion
+    gdp = store.get("nan1.B1GQK.V_M")
+    store.put("history.balance", (balance / gdp * 100).dropna(), "Pct. af BNP")
+
+
 STEPS = [
+    Step("history", "Historisk faktisk saldo", 3, history),
     Step("population", "Befolkning og arbejdsstyrke", 10),
     Step("potential", "Produktionspotentiale og konjunkturgab", 7),
     Step("macro", "Makroøkonomisk forløb", 11),
@@ -29,7 +37,7 @@ STEPS = [
     Step("balance", "Renter, gæld og faktisk saldo", 14),
     Step("special_items", "Strukturelle niveauer for særlige poster", 8),
     Step("structural", "Strukturel saldo og råderum", 15),
-    Step("comparison", "Sammenligning med andre fremskrivninger", 4, comparison=True),
+    Step("comparison", "Sammenligning med andre fremskrivninger", 15, comparison=True),
 ]
 
 

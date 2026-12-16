@@ -3,8 +3,9 @@
 import argparse
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
-from mellemfristet import statbank
+from mellemfristet import benchmarks, statbank
 from mellemfristet.pipeline import STEPS
 from mellemfristet.report import build_report
 from mellemfristet.runs import create_run
@@ -30,12 +31,23 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="mellemfristet", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("fetch", help="download updated tables from Statistics Denmark")
+    sheet = commands.add_parser(
+        "import-fm", help="import a data sheet you have downloaded from the Ministry of Finance"
+    )
+    sheet.add_argument("publication", help="name in publications.toml, e.g. fm-2026-10")
+    sheet.add_argument("file", type=Path)
     run = commands.add_parser("run", help="run the projection and build the report")
     run.add_argument("--no-report", action="store_true", help="skip the report")
     args = parser.parse_args(argv)
 
     if args.command == "fetch":
         fetch_all()
+        return
+    if args.command == "import-fm":
+        try:
+            print(benchmarks.import_fm(args.publication, args.file))
+        except (benchmarks.BenchmarkError, OSError) as error:
+            sys.exit(f"Import failed: {error}")
         return
 
     run_dir = create_run()

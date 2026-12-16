@@ -2,7 +2,7 @@
 
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
-The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** project setup and data from Statistics Denmark are done (tasks 1 and 3). There are no results yet.
+The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1, 3 and 4 are done. The report shows the historical balance and others' projections. Our own projection has not started.
 
 ## Use
 
@@ -26,6 +26,8 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `config.toml` | Horizon, scenarios and declared exceptions |
 | `statbank.toml` | Tables fetched from Statistics Denmark |
 | `src/mellemfristet/statbank.py` | Download, stored copies and reading of tables |
+| `src/mellemfristet/benchmarks.py` | Import and checks of others' projections |
+| `src/mellemfristet/figures.py` | Figures and tables for the report |
 | `src/mellemfristet/checks.py` | Accounting checks; a failed check stops the run |
 | `src/mellemfristet/store.py` | Labelled series and the independence rule |
 | `src/mellemfristet/pipeline.py` | The calculation steps in order |
@@ -34,6 +36,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `data/raw/` | Dated copies of downloaded data |
 | `data/manual/` | Hand-entered inputs, such as one-offs and PDF tables |
 | `data/benchmarks/` | Others' projections, for comparison only |
+| `data/local/` | Original files from others, not under version control |
 | `runs/` | Output, not under version control |
 
 ## Data
@@ -41,6 +44,15 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 `fetch` only downloads tables that have been updated, and keeps the older copies. `run` never goes online; it uses the newest stored copies. Do not edit files in `data/raw/`: a changed file is detected and rejected. Download rules and terms of use are in [PROJECT.md](PROJECT.md), section 4.4.
 
 Source: Statistics Denmark, [StatBank](https://www.statistikbanken.dk), used under its terms of free use with attribution.
+
+### Adding a new projection
+
+1. Download the file yourself from the publication page and save it in `data/local/`.
+2. Add the publication to `data/benchmarks/publications.toml`.
+3. Ministry of Finance: `uv run mellemfristet import-fm fm-2027-08 data/local/<file>.xlsx`.
+4. Type tables that only exist in PDF into `data/benchmarks/transcribed/<id>.csv`. Read them from the page itself, since copying the text scrambles the rows.
+
+The figures are checked for consistency on every run, and a typing error normally stops it. The report always uses the newest publication from each institution.
 
 ## Independence rule
 

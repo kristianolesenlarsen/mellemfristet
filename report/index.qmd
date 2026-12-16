@@ -10,19 +10,134 @@ from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
-from IPython.display import Markdown
+from IPython.display import HTML, Markdown
+
+from mellemfristet import figures
+from mellemfristet.figures import number
 
 run_dir = Path(os.environ["MELLEMFRISTET_RUN"])
 manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
 results = pd.read_csv(run_dir / "results.csv")
+inputs = pd.read_csv(run_dir / "inputs.csv")
+
+headline = results[results["scenario"] == manifest["headline_scenario"]]
+history = headline[headline["variable"] == "history.balance"].set_index("year")["value"]
+data = figures.Benchmarks(inputs, manifest["publications"])
+page = figures.Page()
+fm, dors = data.latest("FM"), data.latest("DØRS")
+
+
+def source(*publications):
+    links = [f"[{p['title']}]({p['url']})" for p in publications]
+    return "Kilde: " + ", ".join(links)
+
 
 status = {"draft": "KLADDE – ikke godkendt", "approved": "Godkendt"}[manifest["status"]]
 run_at = datetime.fromisoformat(manifest["run_at"])
-notice = "" if len(results) else " Der er endnu ingen resultater."
+projected = all(s["done"] for s in manifest["steps"] if s["name"] == "structural")
+notice = "" if projected else " Vores egen fremskrivning er endnu ikke færdig; figurerne viser historiske tal og andres fremskrivninger."
 Markdown(f"**{status}.** Kørt {run_at:%d.%m.%Y kl. %H:%M}.{notice}")
 ```
 
-# Status for beregningen
+# Overblik
+
+```{python}
+table = figures.overview(history, data)
+Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
+```
+
+Pct. af BNP. Den strukturelle saldo er opgjort i pct. af strukturelt BNP. Nationalbankens analyse gengiver Finansministeriets skøn for den strukturelle saldo og er derfor kun med under den faktiske.
+
+# Faktisk saldo
+
+```{python}
+last = int(history.index[-1])
+Markdown(
+    f"**Overskuddet var {number(history.iloc[-1])} pct. af BNP i {last}. "
+    f"I 2035 venter Finansministeriet {number(data.get(fm, 'balance.actual')[2035])} "
+    f"og De Økonomiske Råd {number(data.get(dors, 'balance.actual')[2035])}**\n\n"
+    "Faktisk offentlig saldo, pct. af BNP"
+)
+```
+
+```{python}
+HTML(page.show(*figures.actual_balance(history, data), "faktisk-saldo"))
+```
+
+```{python}
+Markdown(
+    "Kilde: Egne beregninger baseret på tal fra [Danmarks Statistik](https://www.statistikbanken.dk/OFF3), "
+    + source(fm, dors, data.latest("NB")).removeprefix("Kilde: ")
+)
+```
+
+# Strukturel saldo
+
+```{python}
+Markdown(
+    f"**I 2035 er den strukturelle saldo {number(data.get(fm, 'balance.structural')[2035])} hos "
+    f"Finansministeriet og {number(data.get(dors, 'balance.structural')[2035])} hos De Økonomiske Råd**\n\n"
+    "Strukturel saldo, pct. af strukturelt BNP"
+)
+```
+
+```{python}
+HTML(page.show(*figures.structural_balance(data), "strukturel-saldo"))
+```
+
+```{python}
+Markdown(
+    "Finansministeriet fastsætter det offentlige forbrug, så regeringens mål for 2035 "
+    "opfyldes. De Økonomiske Råd lader det følge befolkning og velstand efter loftårene.\n\n"
+    + source(fm, dors)
+)
+```
+
+# Fra faktisk til strukturel saldo
+
+```{python}
+steps_figure, steps_table = figures.steps(data)
+first_step = int(steps_table.columns[0].split()[-1])
+pal = data.get(fm, "step.pal")[first_step]
+gap = data.get(fm, "step.actual")[first_step] - data.get(fm, "step.structural")[first_step]
+Markdown(
+    f"**Pensionsafkastskatten forklarer {number(pal)} af de {number(gap)} pct.-point, der i "
+    f"{first_step} skiller faktisk og strukturel saldo hos Finansministeriet**\n\n"
+    "Midlertidige bidrag, der trækkes ud af den faktiske saldo, pct. af BNP"
+)
+```
+
+```{python}
+HTML(page.show(steps_figure, steps_table, "korrektioner"))
+```
+
+```{python}
+Markdown(source(fm, dors))
+```
+
+# Ændrede skøn
+
+```{python}
+fm_all = [p for p in data.publications if p["institution"] == "FM"]
+estimates = [data.get(p, "balance.structural")[2026] for p in fm_all]
+Markdown(
+    f"**Finansministeriets skøn for 2026 har ligget mellem {number(min(estimates))} og "
+    f"{number(max(estimates))}**\n\n"
+    "Strukturel saldo i Finansministeriets skiftende fremskrivninger, pct. af strukturelt BNP"
+)
+```
+
+```{python}
+HTML(page.show(*figures.revisions(data), "aendrede-skoen"))
+```
+
+```{python}
+Markdown(source(*fm_all))
+```
+
+# Metode og datagrundlag
+
+## Beregningstrin
 
 ```{python}
 Markdown(
@@ -31,7 +146,6 @@ Markdown(
             {
                 "Beregningstrin": step["title"],
                 "Status": "Færdig" if step["done"] else "Mangler",
-                "Opgave": step["task"],
             }
             for step in manifest["steps"]
         ]
@@ -39,17 +153,17 @@ Markdown(
 )
 ```
 
-# Lånte skøn
+## Lånte skøn
 
 ```{python}
 borrowed = manifest["borrowed"]
 Markdown(
     "\n".join(f"- `{name}`: {reason}" for name, reason in borrowed.items())
-    or "Ingen. Fremskrivningen bruger ikke andres skøn."
+    or "Ingen. Andres skøn bruges kun til sammenligning."
 )
 ```
 
-# Datagrundlag
+## Tabeller fra Danmarks Statistik
 
 ```{python}
 sources = pd.DataFrame(manifest["sources"])

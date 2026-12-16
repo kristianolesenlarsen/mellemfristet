@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1 and 3 done (project setup, Statistics Denmark data); no results yet. Source facts and figures checked 16 December 2026.
+Status: tasks 1, 3 and 4 done (project setup, Statistics Denmark data, benchmarks). The report shows history and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -153,7 +153,8 @@ These apply to every source, and each new source is checked against them before 
 | Source | Terms | Status |
 |---|---|---|
 | Statistics Denmark | [Free use with attribution](https://www.dst.dk/da/presse/kildeangivelse), equivalent to CC BY 4.0. The API is open and needs no key. The logo may not be used, and own calculations must be marked as such | Checked 16 December 2026 |
-| FM, DØRS, Nationalbanken | Not yet checked | Task 4 |
+| Danmarks Nationalbank | [Copying is allowed if the bank is named as source and the content is not altered](https://www.nationalbanken.dk/da/juridiske-oplysninger/ophavsret) | Checked 16 December 2026 |
+| Ministry of Finance, DØRS | No terms of reuse found on either site; robots.txt allows the pages used. **Never fetched by the program.** A person downloads the file, and only the figures needed for comparison are stored. Original files stay in `data/local/`, outside the repository | Checked 16 December 2026. **Ask both for permission before the project becomes public** |
 | Other external sources | Not yet checked | Task 5 |
 
 ## 5. Annual update cycle
@@ -184,7 +185,7 @@ Collect FM's and DØRS's current method papers. For every line in section 3.3, w
 Fetch all StatBank tables in 4.1, store dated copies, and handle changing table names.
 *Done when:* a repeated run gives identical data, and revenue minus expenditure equals the published balance for every year.
 
-**Task 4. Benchmark data (M)** · needs 1
+**Task 4. Benchmark data (M)** · needs 1 · done 16 December 2026
 Collect FM, DØRS and Nationalbanken projections in one common format with publication dates, including older FM projections. Transcribe the correction tables.
 *Done when:* the table in section 2 can be reproduced from stored data.
 

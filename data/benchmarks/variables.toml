@@ -1,0 +1,53 @@
+# Series read from the Ministry of Finance's data sheets, and units for all benchmarks.
+# fm = [section in the sheet, label, alternative label ...]; footnote numbers are ignored.
+
+[units]          # by first part of the name; exceptions are listed in [series]
+balance = "Pct. af BNP"
+revenue = "Pct. af BNP"
+expenditure = "Pct. af BNP"
+debt = "Pct. af BNP"
+wealth = "Pct. af BNP"
+net_interest = "Pct. af BNP"
+step = "Pct. af BNP"
+level = "Pct. af BNP"
+gap = "Pct."
+budget_factor = "Pct. af BNP pr. pct. gab"
+growth = "Pct."
+rate = "Pct."
+employment = "1.000 personer"
+unemployment = "1.000 personer"
+labour_force = "1.000 personer"
+gdp = "Mia. kr."
+oil = "USD/tønde"
+
+[series]
+"balance.actual" = ["Pct. af BNP", "Offentlig saldo"]
+"balance.primary" = ["Pct. af BNP", "Primær offentlig saldo"]
+"balance.structural" = ["Pct. af BNP", "Strukturel saldo"]
+"net_interest" = ["Pct. af BNP", "Nettorenteindtægter"]
+"revenue.primary" = ["Pct. af BNP", "Primære indtægter"]
+"revenue.personal" = ["Pct. af BNP", "Personskatter og arbejdsmarkedsbidrag mv."]
+"revenue.pal" = ["Pct. af BNP", "Pensionsafkastskat"]
+"revenue.corporate" = ["Pct. af BNP", "Selskabsskat"]            # incl. North Sea
+"revenue.north_sea" = ["Pct. af BNP", "Nordsøindtægter (memopost)"]
+"revenue.vat" = ["Pct. af BNP", "Moms"]
+"revenue.registration" = ["Pct. af BNP", "Registreringsafgift"]
+"expenditure.primary" = ["Pct. af BNP", "Primære udgifter"]
+"expenditure.consumption" = ["Pct. af BNP", "Offentligt forbrug (ekskl. afskrivninger)"]
+"expenditure.investment" = ["Pct. af BNP", "Offentlige investeringer"]
+"expenditure.transfers" = ["Pct. af BNP", "Indkomstoverførsler"]
+"debt.emu" = ["Pct. af BNP", "ØMU-gæld"]
+"debt.net" = ["Pct. af BNP", "Offentlig nettogæld"]
+"gap.output" = ["Pct.", "Outputgap", "Outputgap (både målt på BNP og BVT)"]
+"gap.employment" = ["Pct.", "Beskæftigelsegab"]
+"growth.gdp" = ["Realvækst i pct.", "BNP"]
+"growth.productivity" = ["Realvækst i pct.", "Timeproduktivitet"]
+"growth.wages" = ["Vækst i pct.", "Timelønninger"]
+"rate.bond" = ["Pct.", "Obligationsrenten"]
+"gdp.nominal" = ["Mia. kr.", "BNP"]
+"gdp.structural" = ["Mia. kr.", "Strukturel BNP (løbende priser)"]
+"employment.actual" = ["1.000 personer", "Samlet beskæftigelse, ekskl. orlovspersoner"]
+"employment.structural" = ["1.000 personer", "Strukturel beskæftigelse"]
+"labour_force.structural" = ["1.000 personer", "Strukturel arbejdsstyrke"]
+"unemployment.gross" = ["1.000 personer", "Bruttoledige"]
+"oil.price" = ["Pct. af BNP", "Oliepris (USD/tønde)", "Oliepris"]   # listed under this heading

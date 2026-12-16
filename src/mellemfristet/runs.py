@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from mellemfristet import statbank
+from mellemfristet import benchmarks, statbank
 from mellemfristet.checks import run_checks
 from mellemfristet.config import ROOT, Config, load_config
 from mellemfristet.pipeline import STEPS, run_steps
@@ -26,8 +26,11 @@ def _sha256(path: Path) -> str:
 
 
 def load_inputs() -> pd.DataFrame:
-    """Collect all inputs from stored copies. Tasks 4 and 5 add more sources."""
-    return statbank.load_inputs(statbank.load_specs())
+    """Collect all inputs from stored copies. Task 5 adds more sources."""
+    return pd.concat(
+        [statbank.load_inputs(statbank.load_specs()), benchmarks.load_benchmarks()],
+        ignore_index=True,
+    )
 
 
 def create_run(runs_dir: Path = ROOT / "runs") -> Path:
@@ -62,6 +65,10 @@ def create_run(runs_dir: Path = ROOT / "runs") -> Path:
         "sources": [
             {k: meta[k] for k in ("table", "title", "updated", "source", "licence", "sha256")}
             for meta in (statbank.latest(spec.key) for spec in statbank.load_specs())
+        ],
+        "publications": [
+            {"id": name} | {k: str(m[k]) for k in ("institution", "title", "published", "url")}
+            for name, m in benchmarks.publications().items()
         ],
         "checks": checks.to_dict("records"),
         "sha256": {
