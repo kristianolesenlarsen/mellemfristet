@@ -48,3 +48,19 @@ Markdown(
     or "Ingen. Fremskrivningen bruger ikke andres skøn."
 )
 ```
+
+# Datagrundlag
+
+```{python}
+sources = pd.DataFrame(manifest["sources"])
+table = pd.DataFrame(
+    {
+        "Tabel": [f"[{s.table}]({s.source})" for s in sources.itertuples()],
+        "Indhold": sources["title"],
+        "Opdateret": pd.to_datetime(sources["updated"]).dt.strftime("%d.%m.%Y"),
+    }
+)
+Markdown(table.to_markdown(index=False))
+```
+
+Kilde: Danmarks Statistik, [Statistikbanken](https://www.statistikbanken.dk). Beregninger og fremskrivninger er egne.

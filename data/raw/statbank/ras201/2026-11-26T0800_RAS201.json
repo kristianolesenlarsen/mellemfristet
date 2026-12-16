@@ -1,0 +1,245 @@
+{
+ "table": "RAS201",
+ "title": "Befolkningen (ultimo november)",
+ "unit": "Antal",
+ "updated": "2026-11-26T08:00:00",
+ "retrieved": "2026-12-16T11:44:13+00:00",
+ "source": "https://www.statistikbanken.dk/RAS201",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "746fc98d33f671ba2b533918eaf59e75563b2875f2a59cf2542e43c0c0fc10bc",
+ "query": {
+  "table": "RAS201",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "OMRÅDE",
+    "values": [
+     "000"
+    ]
+   },
+   {
+    "code": "SOCIO",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "HERKOMST",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "ALDER",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "KØN",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": null,
+ "variables": {
+  "OMRÅDE": {
+   "text": "område",
+   "values": {
+    "000": "Hele landet",
+    "084": "Region Hovedstaden",
+    "01": "Landsdel Byen København",
+    "101": "København",
+    "147": "Frederiksberg",
+    "155": "Dragør",
+    "185": "Tårnby",
+    "02": "Landsdel Københavns omegn",
+    "165": "Albertslund",
+    "151": "Ballerup",
+    "153": "Brøndby",
+    "157": "Gentofte",
+    "159": "Gladsaxe",
+    "161": "Glostrup",
+    "163": "Herlev",
+    "167": "Hvidovre",
+    "169": "Høje-Taastrup",
+    "183": "Ishøj",
+    "173": "Lyngby-Taarbæk",
+    "175": "Rødovre",
+    "187": "Vallensbæk",
+    "03": "Landsdel Nordsjælland",
+    "201": "Allerød",
+    "240": "Egedal",
+    "210": "Fredensborg",
+    "250": "Frederikssund",
+    "190": "Furesø",
+    "270": "Gribskov",
+    "260": "Halsnæs",
+    "217": "Helsingør",
+    "219": "Hillerød",
+    "223": "Hørsholm",
+    "230": "Rudersdal",
+    "04": "Landsdel Bornholm",
+    "400": "Bornholm",
+    "411": "Christiansø",
+    "085": "Region Sjælland",
+    "05": "Landsdel Østsjælland",
+    "253": "Greve",
+    "259": "Køge",
+    "350": "Lejre",
+    "265": "Roskilde",
+    "269": "Solrød",
+    "06": "Landsdel Vest- og Sydsjælland",
+    "320": "Faxe",
+    "376": "Guldborgsund",
+    "316": "Holbæk",
+    "326": "Kalundborg",
+    "360": "Lolland",
+    "370": "Næstved",
+    "306": "Odsherred",
+    "329": "Ringsted",
+    "330": "Slagelse",
+    "340": "Sorø",
+    "336": "Stevns",
+    "390": "Vordingborg",
+    "083": "Region Syddanmark",
+    "07": "Landsdel Fyn",
+    "420": "Assens",
+    "430": "Faaborg-Midtfyn",
+    "440": "Kerteminde",
+    "482": "Langeland",
+    "410": "Middelfart",
+    "480": "Nordfyns",
+    "450": "Nyborg",
+    "461": "Odense",
+    "479": "Svendborg",
+    "492": "Ærø",
+    "08": "Landsdel Sydjylland",
+    "530": "Billund",
+    "561": "Esbjerg",
+    "563": "Fanø",
+    "607": "Fredericia",
+    "510": "Haderslev",
+    "621": "Kolding",
+    "540": "Sønderborg",
+    "550": "Tønder",
+    "573": "Varde",
+    "575": "Vejen",
+    "630": "Vejle",
+    "580": "Aabenraa",
+    "082": "Region Midtjylland",
+    "09": "Landsdel Østjylland",
+    "710": "Favrskov",
+    "766": "Hedensted",
+    "615": "Horsens",
+    "707": "Norddjurs",
+    "727": "Odder",
+    "730": "Randers",
+    "741": "Samsø",
+    "740": "Silkeborg",
+    "746": "Skanderborg",
+    "706": "Syddjurs",
+    "751": "Aarhus",
+    "10": "Landsdel Vestjylland",
+    "657": "Herning",
+    "661": "Holstebro",
+    "756": "Ikast-Brande",
+    "665": "Lemvig",
+    "760": "Ringkøbing-Skjern",
+    "779": "Skive",
+    "671": "Struer",
+    "791": "Viborg",
+    "081": "Region Nordjylland",
+    "11": "Landsdel Nordjylland",
+    "810": "Brønderslev",
+    "813": "Frederikshavn",
+    "860": "Hjørring",
+    "849": "Jammerbugt",
+    "825": "Læsø",
+    "846": "Mariagerfjord",
+    "773": "Morsø",
+    "840": "Rebild",
+    "787": "Thisted",
+    "820": "Vesthimmerlands",
+    "851": "Aalborg"
+   }
+  },
+  "SOCIO": {
+   "text": "socioøkonomisk status",
+   "values": {
+    "00": "Beskæftigede",
+    "50": "Arbejdsløse",
+    "55": "Uden for arbejdsstyrken"
+   }
+  },
+  "HERKOMST": {
+   "text": "herkomst",
+   "values": {
+    "999": "Personer med dansk oprindelse",
+    "24": "Indvandrere fra vestlige lande",
+    "25": "Indvandrere fra ikke-vestlige lande",
+    "34": "Efterkommere fra vestlige lande",
+    "35": "Efterkommere fra ikke-vestlige lande"
+   }
+  },
+  "ALDER": {
+   "text": "alder",
+   "values": {
+    "-15": "Under 16 år",
+    "16-19": "16-19 år",
+    "20-24": "20-24 år",
+    "25-29": "25-29 år",
+    "30-34": "30-34 år",
+    "35-39": "35-39 år",
+    "40-44": "40-44 år",
+    "45-49": "45-49 år",
+    "50-54": "50-54 år",
+    "55-59": "55-59 år",
+    "60-64": "60-64 år",
+    "65-66": "65-66 år",
+    "67-": "67 år og derover"
+   }
+  },
+  "KØN": {
+   "text": "køn",
+   "values": {
+    "M": "Mænd",
+    "K": "Kvinder"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "2008": "2008",
+    "2009": "2009",
+    "2010": "2010",
+    "2011": "2011",
+    "2012": "2012",
+    "2013": "2013",
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018",
+    "2019": "2019",
+    "2020": "2020",
+    "2021": "2021",
+    "2022": "2022",
+    "2023": "2023",
+    "2024": "2024",
+    "2025": "2025"
+   }
+  }
+ }
+}

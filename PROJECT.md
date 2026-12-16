@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: task 1 (project setup) done; no results yet. Source facts and figures checked 16 December 2026.
+Status: tasks 1 and 3 done (project setup, Statistics Denmark data); no results yet. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -53,7 +53,7 @@ Every input carries one of four labels, stored with the data:
 
 | Label | Meaning | Allowed in the main projection? |
 |---|---|---|
-| **Data** | Observed statistics | Yes |
+| **Data** | Observed statistics, and the official population projection from Statistics Denmark and DREAM | Yes |
 | **Parameter** | Published method choice, e.g. FM's budget factor | Yes, if documented and sensitivity-tested |
 | **Policy** | Adopted or proposed policy, e.g. expenditure ceilings, tax rates | Yes, by scenario |
 | **Benchmark** | Others' *forecasts or estimates*, e.g. FM's gaps or balances | **No**, comparison only |
@@ -138,6 +138,24 @@ Statistics Denmark's StatBank has a free API that needs no key. The tables below
 - **ADAM's databank is subscription-based**, so it is not used.
 - **National accounts are revised every year**, sometimes fundamentally. Every run must store the data it used.
 
+### 4.4 Rules for downloading
+
+These apply to every source, and each new source is checked against them before any code is written.
+
+1. **Read the terms first.** Record the licence or terms with the source. If automated access or reuse is not clearly allowed, fetch by hand or ask the owner.
+2. **Prefer official APIs and published data files** over reading web pages.
+3. **Respect refusals.** Follow robots.txt, and never work around a block, login or rate limit. A site that refuses automated access is handled manually.
+4. **Be light on the server.** One request at a time with a pause, few retries, and no download of anything we already have.
+5. **Be honest and private.** No imitation of a browser, and no personal details in requests.
+6. **Treat downloads as untrusted.** Fixed addresses over https, size limits, strict content checks, and nothing downloaded is ever executed.
+7. **Credit the source** in the report. Check redistribution rights before the project becomes public, since stored copies are part of the repository.
+
+| Source | Terms | Status |
+|---|---|---|
+| Statistics Denmark | [Free use with attribution](https://www.dst.dk/da/presse/kildeangivelse), equivalent to CC BY 4.0. The API is open and needs no key. The logo may not be used, and own calculations must be marked as such | Checked 16 December 2026 |
+| FM, DØRS, Nationalbanken | Not yet checked | Task 4 |
+| Other external sources | Not yet checked | Task 5 |
+
 ## 5. Annual update cycle
 
 | When | What | Our action |
@@ -162,7 +180,7 @@ Choose tools and create the folder structure, version control, configuration and
 Collect FM's and DØRS's current method papers. For every line in section 3.3, write down the exact formula, parameters, source and any open question. Establish the post-2017 changes, including corporate and share income tax.
 *Done when:* a method note covers every line of table 1.A.1, with each remaining uncertainty listed.
 
-**Task 3. Statistics Denmark data (M)** · needs 1
+**Task 3. Statistics Denmark data (M)** · needs 1 · done 16 December 2026
 Fetch all StatBank tables in 4.1, store dated copies, and handle changing table names.
 *Done when:* a repeated run gives identical data, and revenue minus expenditure equals the published balance for every year.
 

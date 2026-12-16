@@ -1,0 +1,124 @@
+{
+ "table": "OFF10",
+ "title": "Offentlig forvaltning og service, indkomstoverførsler (til husholdninger)",
+ "unit": "Mio. kr.",
+ "updated": "2026-06-03T08:00:00",
+ "retrieved": "2026-12-16T11:43:45+00:00",
+ "source": "https://www.statistikbanken.dk/OFF10",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "c49ab188ee66ff3c8230034315c14a2aca8a461e405d1550b38e31247b8fe3d3",
+ "query": {
+  "table": "OFF10",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "INDKOMSTTYPE",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": null,
+ "variables": {
+  "INDKOMSTTYPE": {
+   "text": "indkomsttype",
+   "values": {
+    "TOTAL": "Indkomstoverførsler i alt",
+    "1": "1. Sociale ydelser undtagen overførsler i naturalier i alt",
+    "1.1": "1.1. Tjenestemandspensioner",
+    "1.2": "1.2. Pensioner",
+    "1.2.1": "1.2.1. Folkepension",
+    "1.2.2": "1.2.2. Førtidspension",
+    "1.2.3": "1.2.3. Personlige tillæg",
+    "1.2.4": "1.2.4. Øvrige pensioner",
+    "1.3": "1.3. Efterløn, fleksydelse og overgangsydelse",
+    "1.4": "1.4. Arbejdsløshedsdagpenge",
+    "1.4.1": "1.4.1. Arbejdsløshedsdagpenge, ikke aktiverede",
+    "1.4.2": "1.4.2. Arbejdsløshedsdagpenge, aktiverede",
+    "1.5": "1.5. Øvrige ydelser til medlemmer af a-kasser",
+    "1.6": "1.6. Kontanthjælp",
+    "1.6.1": "1.6.1. Kontanthjælp, ikke aktiverede",
+    "1.6.2": "1.6.2. Kontanthjælp, aktiverede",
+    "1.7": "1.7. Øvrige kontantydelser",
+    "1.8": "1.8. Ledighedsydelse",
+    "1.9": "1.9. Ressourceforløbsydelse",
+    "1.10": "1.10. Bruttorevalideringsydelse",
+    "1.11": "1.11. Sygedagpenge",
+    "1.11.1": "1.11.1. Sygedagpenge med faktiske bidrag",
+    "1.11.2": "1.11.2. Sygedagpenge uden faktiske bidrag",
+    "1.12": "1.12. Barselsdagpenge",
+    "1.13": "1.13. Feriedagpenge",
+    "1.14": "1.14. Orlovsydelse til forældre til børnepasning",
+    "1.15": "1.15. Uddannelsesstøtte",
+    "1.15.1": "1.15.1. Statens uddannelsesstøtte",
+    "1.15.2": "1.15.2. Stipendier og uddannelsesstøtte",
+    "1.16": "1.16. Børnetilskud",
+    "1.17": "1.17. Børne- og ungeydelse",
+    "1.18": "1.18. Tilskud til friplads i daginstitution",
+    "1.19": "1.19. Boligsikring og boligydelse",
+    "1.20": "1.20. Lønmodtagernes Garantifond",
+    "1.21": "1.21. Diverse erstatninger",
+    "1.22": "1.22. Begravelseshjælp",
+    "1.23": "1.23. Grøn check",
+    "1.24": "1.24. Øvrige sociale overførsler",
+    "2": "2. Andre løbende overførelser i alt",
+    "2.1": "2.1. Befordring",
+    "2.2": "2.2. Indekstillæg",
+    "2.3": "2.3. Fri proces og advokathjælp",
+    "2.4": "2.4. Øvrige overførsler"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "1989": "1989",
+    "1990": "1990",
+    "1991": "1991",
+    "1992": "1992",
+    "1993": "1993",
+    "1994": "1994",
+    "1995": "1995",
+    "1996": "1996",
+    "1997": "1997",
+    "1998": "1998",
+    "1999": "1999",
+    "2000": "2000",
+    "2001": "2001",
+    "2002": "2002",
+    "2003": "2003",
+    "2004": "2004",
+    "2005": "2005",
+    "2006": "2006",
+    "2007": "2007",
+    "2008": "2008",
+    "2009": "2009",
+    "2010": "2010",
+    "2011": "2011",
+    "2012": "2012",
+    "2013": "2013",
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018",
+    "2019": "2019",
+    "2020": "2020",
+    "2021": "2021",
+    "2022": "2022",
+    "2023": "2023",
+    "2024": "2024",
+    "2025": "2025"
+   }
+  }
+ }
+}

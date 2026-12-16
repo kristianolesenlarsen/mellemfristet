@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from mellemfristet import statbank
+from mellemfristet.checks import run_checks
 from mellemfristet.config import ROOT, Config, load_config
 from mellemfristet.pipeline import STEPS, run_steps
-from mellemfristet.store import empty_inputs
 
 
 def _git(*args: str) -> str | None:
@@ -25,14 +26,15 @@ def _sha256(path: Path) -> str:
 
 
 def load_inputs() -> pd.DataFrame:
-    """Collect all inputs. Sources are added in tasks 3, 4 and 5."""
-    return empty_inputs()
+    """Collect all inputs from stored copies. Tasks 4 and 5 add more sources."""
+    return statbank.load_inputs(statbank.load_specs())
 
 
 def create_run(runs_dir: Path = ROOT / "runs") -> Path:
     """Run the projection and save inputs, results, settings and a manifest."""
     config: Config = load_config()
     inputs = load_inputs()
+    checks = run_checks(inputs)
     results = run_steps(inputs, config)
 
     now = datetime.now().astimezone()
@@ -57,6 +59,11 @@ def create_run(runs_dir: Path = ROOT / "runs") -> Path:
             {"name": s.name, "title": s.title, "task": s.task, "done": s.run is not None}
             for s in STEPS
         ],
+        "sources": [
+            {k: meta[k] for k in ("table", "title", "updated", "source", "licence", "sha256")}
+            for meta in (statbank.latest(spec.key) for spec in statbank.load_specs())
+        ],
+        "checks": checks.to_dict("records"),
         "sha256": {
             name: _sha256(run_dir / name) for name in ("inputs.csv", "results.csv", "config.toml")
         },

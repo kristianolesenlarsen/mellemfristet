@@ -1,0 +1,96 @@
+# Tables fetched from Statistics Denmark (StatBank).
+#
+# table    Table code, or `pattern` for tables that get a new code every year.
+# select   Codes to fetch per variable. Variables not listed are fetched in full.
+# inputs   true: annual series are loaded as inputs named <key>.<code>.<code>...
+#          Variables with only one selected code are left out of the name.
+# first_year  Earlier years are left out of the inputs.
+
+[off3]
+table = "OFF3"
+select = { SEKTOR = ["TOTAL"] }
+inputs = true
+
+[off3k]
+table = "OFF3K"
+
+[off12]
+table = "OFF12"
+inputs = true
+
+[off10]
+table = "OFF10"
+inputs = true
+
+[off26]
+table = "OFF26"
+select = { SEKTOR = ["TOTAL"] }
+inputs = true
+
+# 1980 is incomplete: neither income nor expenditure matches OFF3.
+[off18]
+table = "OFF18"
+inputs = true
+first_year = 1981
+
+[off13]
+table = "OFF13"
+select = { SEKTOR = ["S13"], MODSEKNAT = ["MO"] }
+
+[skat]
+table = "SKAT"
+
+[edp1]
+table = "EDP1"
+select = { LAND = ["DK"], ENHED = ["DKK", "PCT"] }
+
+[nan1]
+table = "NAN1"
+inputs = true
+
+[nkn1]
+table = "NKN1"
+
+[nabb10]
+table = "NABB10"
+inputs = true
+
+[aus07]
+table = "AUS07"
+
+[ras201]
+table = "RAS201"
+select = { "OMRÅDE" = ["000"] }
+
+[penfor20]
+table = "PENFOR20"
+select = { ENHED = ["SUMOPS"] }
+
+# Official population projection. The codes end in the year of publication.
+[frdk1]
+pattern = "FRDK1\\d\\d"
+
+[frdk3]
+pattern = "FRDK3\\d\\d"
+
+[frdk4]
+pattern = "FRDK4\\d\\d"
+
+[frdk5]
+pattern = "FRDK5\\d\\d"
+
+# Earlier vintages. Each version only holds the years that were revised.
+[voff3]
+table = "VOFF3"
+select = { SEKTOR = ["TOTAL"] }
+
+[voff12]
+table = "VOFF12"
+
+[vnan1]
+table = "VNAN1"
+select = { PRISENHED = ["V_M", "L_V"] }
+
+[vnabb10]
+table = "VNABB10"
+select = { ERHVERV = ["V", "VMEMO"] }

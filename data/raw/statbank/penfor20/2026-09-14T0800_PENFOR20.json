@@ -1,0 +1,148 @@
+{
+ "table": "PENFOR20",
+ "title": "Pensionsformue",
+ "unit": "-",
+ "updated": "2026-09-14T08:00:00",
+ "retrieved": "2026-12-16T11:44:16+00:00",
+ "source": "https://www.statistikbanken.dk/PENFOR20",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "bb8b50498f5f570c998a7e61197a2b7ed3b037798fc53493bb86317e22f8e6e3",
+ "query": {
+  "table": "PENFOR20",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "PENSIONSFORM",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "SELTYPE",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "ALDER",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "POPU",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "BESKAT",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "ENHED",
+    "values": [
+     "SUMOPS"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": {
+  "text": "Populationen i tabellen er alle personer med en pensionsformue i en pensionskasse eller pengeinstitut der indberetter til Skat.",
+  "mandatory": true
+ },
+ "variables": {
+  "PENSIONSFORM": {
+   "text": "pensionsform",
+   "values": {
+    "31": "Alle pensionsformer",
+    "5": "Livsvarig pension",
+    "6": "Ratepension",
+    "23": "Aldersopsparing mv.",
+    "24": "Kapitalopsparing mv."
+   }
+  },
+  "SELTYPE": {
+   "text": "selskabstype",
+   "values": {
+    "8": "Alle selskabstyper",
+    "16": "Pensionskasser",
+    "17": "Livsforsikringsselskaber",
+    "10": "Pengeinstitutter",
+    "11": "ATP",
+    "14": "Lønmodtagernes Dyrtidsfond"
+   }
+  },
+  "ALDER": {
+   "text": "alder",
+   "values": {
+    "TOT18": "Alder i alt (18 år og derover)",
+    "18-24": "18-24 år",
+    "25-29": "25-29 år",
+    "30-34": "30-34 år",
+    "35-39": "35-39 år",
+    "40-44": "40-44 år",
+    "45-49": "45-49 år",
+    "50-54": "50-54 år",
+    "55-59": "55-59 år",
+    "60-64": "60-64 år",
+    "65-69": "65-69 år",
+    "70-74": "70-74 år",
+    "75-79": "75-79 år",
+    "80-84": "80-84 år",
+    "85-89": "85-89 år",
+    "9000": "90 år og derover"
+   }
+  },
+  "POPU": {
+   "text": "population",
+   "values": {
+    "DK": "Personer bosat i Danmark d. 31. december",
+    "ALLE": "Alle med pension i Danmark"
+   }
+  },
+  "BESKAT": {
+   "text": "beskatning",
+   "values": {
+    "30": "Pensionsformue i alt",
+    "32": "Pensionsformue efter skat (ikke-beskattede indgår med 60 pct.)"
+   }
+  },
+  "ENHED": {
+   "text": "enhed",
+   "values": {
+    "ANTOPS": "Personer med pensionsopsparing (antal)",
+    "GNSOPS": "Gennemsnit pr. person (kr.)",
+    "SUMOPS": "Sum (1.000 kr.)"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018",
+    "2019": "2019",
+    "2020": "2020",
+    "2021": "2021",
+    "2022": "2022",
+    "2023": "2023",
+    "2024": "2024",
+    "2025": "2025"
+   }
+  }
+ }
+}

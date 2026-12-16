@@ -1,0 +1,109 @@
+{
+ "table": "OFF18",
+ "title": "Offentlig forvaltning og service, renter",
+ "unit": "Mio. kr.",
+ "updated": "2026-06-03T08:00:00",
+ "retrieved": "2026-12-16T11:43:50+00:00",
+ "source": "https://www.statistikbanken.dk/OFF18",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "a8cf52a2b3b34137e77625cc309473481b4f5858e3737fa7dceb3dd2465c3da5",
+ "query": {
+  "table": "OFF18",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "INDTUDG",
+    "values": [
+     "*"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": null,
+ "variables": {
+  "INDTUDG": {
+   "text": "indtægt/udgift",
+   "values": {
+    "1": "1. Renteudgifter mv. i alt",
+    "11": "1.1. Nominelle renter mv. i alt",
+    "111": "1.1.1. Nominelle renter til indland",
+    "112": "1.1.2. Nominelle renter til udland",
+    "12": "1.2. Fordelte emissionskurstab i alt",
+    "121": "1.2.1. Fordelte emissionskurstab til indland",
+    "122": "1.2.2. Fordelte emissionskurstab til udland",
+    "130": "1.3. Renteudgifter til indland i alt (1.1.1.+1.2.1.)",
+    "140": "1.4. Renteudgifter til udland i alt (1.1.2.+1.2.2.)",
+    "2": "2. Renteindtægter samt aktieudbytte og dividende mv. i alt",
+    "21": "2.1. Aktieudbytte og dividende mv.",
+    "22": "2.2. Nominelle renter i alt",
+    "221": "2.2.1. Nominelle renter fra indland",
+    "222": "2.2.2. Nominelle renter fra udland",
+    "23": "2.3. Fordelte udtræksgevinster i alt (kursgevin. på det offentliges beholdning af obligationer)",
+    "231": "2.3.1. Fordelte udtræksgevinster fra indland",
+    "232": "2.3.2. Fordelte udtræksgevinster fra udland",
+    "240": "2.4. Renteindtægter fra indland i alt (2.1.+2.2.1.+2.3.1.)",
+    "250": "2.5. Renteindtægter fra udland i alt (2.2.2.+2.3.2.)"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "1980": "1980",
+    "1981": "1981",
+    "1982": "1982",
+    "1983": "1983",
+    "1984": "1984",
+    "1985": "1985",
+    "1986": "1986",
+    "1987": "1987",
+    "1988": "1988",
+    "1989": "1989",
+    "1990": "1990",
+    "1991": "1991",
+    "1992": "1992",
+    "1993": "1993",
+    "1994": "1994",
+    "1995": "1995",
+    "1996": "1996",
+    "1997": "1997",
+    "1998": "1998",
+    "1999": "1999",
+    "2000": "2000",
+    "2001": "2001",
+    "2002": "2002",
+    "2003": "2003",
+    "2004": "2004",
+    "2005": "2005",
+    "2006": "2006",
+    "2007": "2007",
+    "2008": "2008",
+    "2009": "2009",
+    "2010": "2010",
+    "2011": "2011",
+    "2012": "2012",
+    "2013": "2013",
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018",
+    "2019": "2019",
+    "2020": "2020",
+    "2021": "2021",
+    "2022": "2022",
+    "2023": "2023",
+    "2024": "2024",
+    "2025": "2025"
+   }
+  }
+ }
+}
