@@ -73,6 +73,8 @@ def run_steps(inputs: pd.DataFrame, config: Config, steps: list[Step] | None = N
     """Run all finished steps in every scenario and return the results table."""
     full = steps is None
     steps = STEPS if full else steps
+    if full and not inputs["label"].eq("benchmark").any():
+        steps = [step for step in steps if not step.comparison]  # nothing to compare with
     tables = []
     for scenario in config.scenarios:
         store = Store(inputs, scenario, config.borrowed)

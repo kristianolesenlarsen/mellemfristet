@@ -28,14 +28,10 @@ def _sha256(path: Path) -> str:
 
 def load_inputs() -> pd.DataFrame:
     """Collect all inputs from stored copies. Task 5 adds more sources."""
-    return pd.concat(
-        [
-            statbank.load_inputs(statbank.load_specs()),
-            manual.load_inputs(),
-            benchmarks.load_benchmarks(),
-        ],
-        ignore_index=True,
-    )
+    tables = [statbank.load_inputs(statbank.load_specs()), manual.load_inputs()]
+    if benchmarks.available():  # only needed for comparisons and the report
+        tables.append(benchmarks.load_benchmarks())
+    return pd.concat(tables, ignore_index=True)
 
 
 def create_run(runs_dir: Path = ROOT / "runs") -> Path:

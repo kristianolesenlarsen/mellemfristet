@@ -7,7 +7,7 @@ Where the project stands, what is missing, and what would improve it most. Goals
 - **The first complete projection works.** One command takes public data to a Danish report with actual and structural balance to 2035 in three scenarios.
 - **14 of 20 tasks are done** (1–4 and 6–15), and task 5 is partly done.
 - **The biggest weakness is public revenue.** Ours falls slightly as a share of GDP, while the Ministry of Finance (FM) and the Economic Councils (DØRS) expect it to rise by about 2 pct. of GDP from 2027 to 2035. We can explain less than half of the difference to FM. Until that is settled, our fiscal space and our deficits after 2027 should be read with caution.
-- **Nothing is published.** The project is private, commits are local, and all reports are drafts.
+- **The project is public as a draft.** The report has not been approved or checked by an expert, and says so.
 
 ## 2. Results now
 
@@ -64,7 +64,7 @@ Also in place:
 | 19 | Automatic updating: scheduled run, warnings for overdue manual files, annual checklist | M |
 | 20 | First live update, June 2027 data | S |
 
-Before the project can become public: decide what may be shown of FM's and DØRS's figures, remove stored copies if needed, and approve the report.
+The stored tables from FM, DØRS and Nationalbanken are not in the public repository. Others can run the projection, but not build the report, without adding them.
 
 ## 5. How we can improve it
 
@@ -93,7 +93,7 @@ Ordered by how much we expect each point to matter.
 9. **Explain changes between runs.** Split each update into new data, new policy and new method. Task 20 needs this anyway.
 10. **Store FM's December 2026 survey as a benchmark.** It covers only a few years and is mentioned in a note now.
 11. **Shorten the report.** It has grown to eight chapters. A two-page version with the main results would suit most readers.
-12. **Keep a copy outside this computer.** All commits are local. A private remote repository would protect the work, but needs your decision.
+12. **Back up the files that are not on GitHub.** The others' projections (`data/benchmarks/`) and the original files (`data/local/`) exist only on one computer.
 
 ## 6. Suggested next step
 
@@ -103,6 +103,5 @@ Point 1 before task 16. It is more useful to correct the revenue path than to pu
 
 | Question | Our suggestion |
 |---|---|
-| Should a private remote copy be created? | Yes |
 | Should agreements without final design, such as lower VAT on food, count in the headline scenario? | Yes, while marked as agreed |
 | Is planned policy the right headline, or should all three scenarios be shown as equals? | Keep planned policy, since it answers where current plans lead |

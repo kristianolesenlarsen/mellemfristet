@@ -28,7 +28,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 
 ## Web page
 
-The report is served with GitHub Pages from `docs/index.html`. To update it:
+The latest report (in Danish) is at <https://kristianolesenlarsen.github.io/mellemfristet/>. GitHub Pages serves it from `docs/index.html`. To update it:
 
 ```
 uv run mellemfristet run             # 1. make a new report and read it
@@ -68,7 +68,7 @@ Then commit and push. `publish` only copies a file; nothing is online until you 
 | `report/` | The Danish report: text (`index.qmd`) and style sheet (`report.css`) |
 | `data/raw/` | Dated copies of downloaded data |
 | `data/manual/` | Hand-kept policy measures, spending plan, one-offs, tax rates and parameters, each with a source |
-| `data/benchmarks/` | Others' projections, for comparison only |
+| `data/benchmarks/` | List of others' projections used for comparison. The figures themselves are not included, see below |
 | `data/local/` | Original files from others, not under version control |
 | `cache/` | Slow intermediate results, rebuilt when needed (about one minute) |
 | `runs/` | Output, not under version control |
@@ -86,6 +86,15 @@ Source: Statistics Denmark, [StatBank](https://www.statistikbanken.dk), used und
 3. Run `uv run mellemfristet run`. A spelling mistake stops the run with an explanation.
 
 Columns and allowed values are explained in [docs/method.md](docs/method.md), section 3.5. To try out changes without a new run, use the sliders under the fiscal space figure in the report.
+
+### Others' projections
+
+The report compares our results with Finansministeriet, De Økonomiske Råd and Nationalbanken. Their tables are not in this repository, because we found no terms that clearly allow us to share copies. Without them:
+
+- `uv run mellemfristet run` still makes the whole projection and saves the results, but no report.
+- Tests that need the tables are skipped.
+
+The publications, with links, are listed in `data/benchmarks/publications.toml`. Both folders with figures, `imported/` and `transcribed/`, are kept out of Git.
 
 ### Adding a new projection
 

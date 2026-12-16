@@ -134,9 +134,19 @@ def check(publication: str, frame: pd.DataFrame) -> None:
         compare("primary balance + interest", total, wide["balance.actual"], 0.15)
 
 
+def available(folder: Path = BENCHMARK_DIR) -> bool:
+    """Whether any figures are stored. They are kept out of the public repository."""
+    return any(folder.glob("imported/*.csv")) or any(folder.glob("transcribed/*.csv"))
+
+
 def load_benchmarks(folder: Path = BENCHMARK_DIR) -> pd.DataFrame:
     """All publications in the common input format, named <publication>.<variable>."""
     units = _toml("variables.toml", folder)["units"]
+    if not available(folder):
+        raise BenchmarkError(
+            "Others' projections are not part of the public repository. "
+            "README.md explains how to add them."
+        )
     tables = []
     for name, meta in publications(folder).items():
         parts = []

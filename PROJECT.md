@@ -154,13 +154,13 @@ These apply to every source, and each new source is checked against them before 
 4. **Be light on the server.** One request at a time with a pause, few retries, and no download of anything we already have.
 5. **Be honest and private.** No imitation of a browser, and no personal details in requests.
 6. **Treat downloads as untrusted.** Fixed addresses over https, size limits, strict content checks, and nothing downloaded is ever executed.
-7. **Credit the source** in the report. Check redistribution rights before the project becomes public, since stored copies are part of the repository.
+7. **Credit the source** in the report. Copies we have no clear right to share stay out of the repository.
 
 | Source | Terms | Status |
 |---|---|---|
 | Statistics Denmark | [Free use with attribution](https://www.dst.dk/da/presse/kildeangivelse), equivalent to CC BY 4.0. The API is open and needs no key. The logo may not be used, and own calculations must be marked as such | Checked 16 December 2026 |
 | Danmarks Nationalbank | [Copying is allowed if the bank is named as source and the content is not altered](https://www.nationalbanken.dk/da/juridiske-oplysninger/ophavsret) | Checked 16 December 2026 |
-| Ministry of Finance, DØRS | No terms of reuse found on either site; robots.txt allows the pages used. **Never fetched by the program.** A person downloads the file, and only the figures needed for comparison are stored. Original files stay in `data/local/`, outside the repository | Checked 16 December 2026. **Decide before the project becomes public** what may be shown without asking them (section 9) |
+| Ministry of Finance, DØRS | No terms of reuse found on either site; robots.txt allows the pages used. **Never fetched by the program.** A person downloads the file, and only the figures needed for comparison are stored. Original files stay in `data/local/`, outside the repository | Checked 16 December 2026. The tables are not in the public repository (section 9) |
 | Other external sources | Not yet checked | Task 5 |
 
 ## 5. Annual update cycle
@@ -299,7 +299,8 @@ Done with task 15: the first complete projection to 2035.
 | Tools | Python, with uv for packages and Quarto for the report (static pages, no server) |
 | Contact with authorities | None. Gaps in documentation or data are handled with public sources, own estimates and sensitivity tests |
 | Use of others' forecasts | Comparison only, never in the main projection |
-| Publication | Private for now, public eventually. Check data licences before going public |
+| Publication | Public on GitHub, with the latest report as web page. No licence, so others have no general right to reuse the code |
+| FM's and DØRS's figures in the public version | Shown in the report for comparison, with source and link. The stored tables are kept out of the repository |
 | Release of updates | Built automatically as a draft; nothing goes live without the owner's approval |
 | Report format | Auto-updated interactive web report in the style of a PDF report |
 | Report language and style | Danish; most important results first, figures and tables with short text that explains how the parts fit together |
@@ -316,7 +317,6 @@ Done with task 15: the first complete projection to 2035.
 | Decision | Proposal | Needed before |
 |---|---|---|
 | Horizon | 2035, following the official planning horizon when it moves | Task 10 |
-| FM's and DØRS's figures in the public version | Show only the few figures needed for comparison, with source and link, and leave out stored copies of their tables | Going public |
 
 ## 10. Key references
 

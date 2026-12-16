@@ -9,6 +9,8 @@ __pycache__/
 /report/**/*.quarto_ipynb
 # Others' original files: kept on this computer only, not redistributed
 /data/local/
+/data/benchmarks/imported/
+/data/benchmarks/transcribed/
 
 # Slow intermediate results, rebuilt when the data or the method change
 /cache/

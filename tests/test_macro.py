@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from mellemfristet import macro
+from mellemfristet import benchmarks, macro
 from mellemfristet.config import load_config
 from mellemfristet.pipeline import STEPS
 from mellemfristet.runs import load_inputs
@@ -16,7 +16,7 @@ NEEDED = ("potential", "labour_force", "macro", "consensus")
 def store():
     store = Store(load_inputs(), "planned", {})
     for step in STEPS:
-        if step.name in NEEDED:
+        if step.name in NEEDED and (benchmarks.available() or not step.comparison):
             store.begin_step(comparison=step.comparison)
             step.run(store, load_config())
     return store
