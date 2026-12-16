@@ -1,0 +1,18 @@
+# Settings for the projection. Every run stores a copy of this file.
+
+[projection]
+horizon = 2035                 # last projected year
+headline_scenario = "planned"
+
+# See PROJECT.md section 3.4. Names are shown in the (Danish) report.
+[scenarios]
+planned = "Planlagt politik"
+neutral = "Neutral politik"
+target = "Målopfyldelse"
+
+# Others' estimates may not enter the projection (PROJECT.md section 3.2).
+# A temporary exception must be declared here with a reason. It is then listed
+# in the run's manifest and in the report. Example:
+#   [borrowed]
+#   "fm.output_gap" = "Until task 7 is done"
+[borrowed]

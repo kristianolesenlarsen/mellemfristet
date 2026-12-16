@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Stored source data must stay byte-for-byte identical
+data/raw/** -text
+data/benchmarks/** -text

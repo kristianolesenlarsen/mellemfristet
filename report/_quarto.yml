@@ -1,0 +1,15 @@
+project:
+  type: default
+
+lang: da
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    embed-resources: true   # one self-contained file, easy to keep private
+
+execute:
+  echo: false
+  cache: false

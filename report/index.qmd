@@ -1,0 +1,50 @@
+---
+title: "Mellemfristet fremskrivning"
+subtitle: "Uafhængig vurdering af den faktiske og strukturelle saldo"
+---
+
+```{python}
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+from IPython.display import Markdown
+
+run_dir = Path(os.environ["MELLEMFRISTET_RUN"])
+manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+results = pd.read_csv(run_dir / "results.csv")
+
+status = {"draft": "KLADDE – ikke godkendt", "approved": "Godkendt"}[manifest["status"]]
+run_at = datetime.fromisoformat(manifest["run_at"])
+notice = "" if len(results) else " Der er endnu ingen resultater."
+Markdown(f"**{status}.** Kørt {run_at:%d.%m.%Y kl. %H:%M}.{notice}")
+```
+
+# Status for beregningen
+
+```{python}
+Markdown(
+    pd.DataFrame(
+        [
+            {
+                "Beregningstrin": step["title"],
+                "Status": "Færdig" if step["done"] else "Mangler",
+                "Opgave": step["task"],
+            }
+            for step in manifest["steps"]
+        ]
+    ).to_markdown(index=False)
+)
+```
+
+# Lånte skøn
+
+```{python}
+borrowed = manifest["borrowed"]
+Markdown(
+    "\n".join(f"- `{name}`: {reason}" for name, reason in borrowed.items())
+    or "Ingen. Fremskrivningen bruger ikke andres skøn."
+)
+```
