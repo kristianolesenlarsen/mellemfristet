@@ -101,3 +101,11 @@ def test_pension_yield_tax_level(tables, years, rate, kroner, share):
     assert recent.mean() / table["gdp.structural"][2026] * tax == pytest.approx(kroner, abs=0.03)
     ratio = (recent / table["gdp.nominal"]).dropna().mean()
     assert ratio * tax == pytest.approx(share, abs=0.03)  # room for data revisions
+
+
+def test_older_tables_used_a_different_conversion(tables):
+    """Until 2024 FM printed the formula: weighted gap * budget factor * (1 - output gap)."""
+    table = tables["fm-2024-08"].dropna(subset="level.weighted_gap")
+    gap = 0.6 * table["level.employment_gap"] + 0.4 * table["level.output_gap"]
+    old = gap * table["budget_factor"] * (1 - table["level.output_gap"] / 100)
+    assert (old - table["step.cyclical"]).abs().max() < 0.05

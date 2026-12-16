@@ -2,7 +2,7 @@
 
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
-The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1, 3 and 4 are done. The report shows the historical balance and others' projections. Our own projection has not started.
+The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6 are done. The report shows the historical balance, others' projections and a check of our structural balance calculation on the ministry's own figures. Our own projection has not started.
 
 ## Use
 
@@ -28,6 +28,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `statbank.toml` | Tables fetched from Statistics Denmark |
 | `src/mellemfristet/statbank.py` | Download, stored copies and reading of tables |
 | `src/mellemfristet/benchmarks.py` | Import and checks of others' projections |
+| `src/mellemfristet/structural.py` | From actual to structural balance |
 | `src/mellemfristet/figures.py` | Figures and tables for the report |
 | `src/mellemfristet/checks.py` | Accounting checks; a failed check stops the run |
 | `src/mellemfristet/store.py` | Labelled series and the independence rule |

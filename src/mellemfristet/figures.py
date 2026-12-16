@@ -239,6 +239,19 @@ def overview(history: pd.Series, data: Benchmarks) -> pd.DataFrame:
     return frame.map(lambda v: "–" if pd.isna(v) else number(v))
 
 
+def calculation_check(results: pd.DataFrame, data: Benchmarks) -> pd.DataFrame:
+    """FM's structural balance next to our calculation on FM's own figures."""
+    publication = data.latest("FM")
+    ours = results[results["variable"] == f"check.{publication['id']}.step.structural"]
+    frame = pd.DataFrame(
+        {
+            "Finansministeriets tal": data.get(publication, "step.structural"),
+            "Vores beregning på samme tal": ours.set_index("year")["value"],
+        }
+    )
+    return frame.T.map(number)
+
+
 class Page:
     """Turns figures into HTML. The chart library is included once, in the file itself."""
 

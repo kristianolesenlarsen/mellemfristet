@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1–4 done (project setup, method review, Statistics Denmark data, benchmarks). The report shows history and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
+Status: tasks 1–4 and 6 done (project setup, method review, Statistics Denmark data, benchmarks, structural balance calculator). The report shows history and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -144,7 +144,7 @@ Statistics Denmark's StatBank has a free API that needs no key. The tables below
 
 These apply to every source, and each new source is checked against them before any code is written.
 
-1. **Read the terms first.** Record the licence or terms with the source. If automated access or reuse is not clearly allowed, fetch by hand or ask the owner.
+1. **Read the terms first.** Record the licence or terms with the source. If automated access or reuse is not clearly allowed, fetch by hand or leave it out.
 2. **Prefer official APIs and published data files** over reading web pages.
 3. **Respect refusals.** Follow robots.txt, and never work around a block, login or rate limit. A site that refuses automated access is handled manually.
 4. **Be light on the server.** One request at a time with a pause, few retries, and no download of anything we already have.
@@ -156,7 +156,7 @@ These apply to every source, and each new source is checked against them before 
 |---|---|---|
 | Statistics Denmark | [Free use with attribution](https://www.dst.dk/da/presse/kildeangivelse), equivalent to CC BY 4.0. The API is open and needs no key. The logo may not be used, and own calculations must be marked as such | Checked 16 December 2026 |
 | Danmarks Nationalbank | [Copying is allowed if the bank is named as source and the content is not altered](https://www.nationalbanken.dk/da/juridiske-oplysninger/ophavsret) | Checked 16 December 2026 |
-| Ministry of Finance, DØRS | No terms of reuse found on either site; robots.txt allows the pages used. **Never fetched by the program.** A person downloads the file, and only the figures needed for comparison are stored. Original files stay in `data/local/`, outside the repository | Checked 16 December 2026. **Ask both for permission before the project becomes public** |
+| Ministry of Finance, DØRS | No terms of reuse found on either site; robots.txt allows the pages used. **Never fetched by the program.** A person downloads the file, and only the figures needed for comparison are stored. Original files stay in `data/local/`, outside the repository | Checked 16 December 2026. **Decide before the project becomes public** what may be shown without asking them (section 9) |
 | Other external sources | Not yet checked | Task 5 |
 
 ## 5. Annual update cycle
@@ -197,7 +197,7 @@ Oil and gas, interest rates, exchange rates, foreign growth, pension wealth, cei
 
 ### Phase 2: Structural balance for known years
 
-**Task 6. Structural balance calculator (M)** · needs 2, 4
+**Task 6. Structural balance calculator (M)** · needs 2, 4 · done 16 December 2026
 Build the calculation in section 3.3 and test it on *FM's own* actual levels and gaps.
 *Done when:* it reproduces FM's published structural balance within rounding. This separates errors in our calculation from genuine disagreements later.
 
@@ -293,6 +293,7 @@ Tasks 1–4 and 6 give a working structural balance calculator that is checked a
 | Decision | Choice |
 |---|---|
 | Tools | Python, with uv for packages and Quarto for the report (static pages, no server) |
+| Contact with authorities | None. Gaps in documentation or data are handled with public sources, own estimates and sensitivity tests |
 | Use of others' forecasts | Comparison only, never in the main projection |
 | Publication | Private for now, public eventually. Check data licences before going public |
 | Release of updates | Built automatically as a draft; nothing goes live without the owner's approval |
@@ -307,6 +308,7 @@ Tasks 1–4 and 6 give a working structural balance calculator that is checked a
 |---|---|---|
 | Headline scenario | A, planned policy | Task 15 |
 | Horizon | 2035, following the official planning horizon when it moves | Task 10 |
+| FM's and DØRS's figures in the public version | Show only the few figures needed for comparison, with source and link, and leave out stored copies of their tables | Going public |
 
 ## 10. Key references
 

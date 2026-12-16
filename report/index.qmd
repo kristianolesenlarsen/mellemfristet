@@ -118,7 +118,7 @@ Markdown(source(fm, dors))
 # Ændrede skøn
 
 ```{python}
-fm_all = [p for p in data.publications if p["institution"] == "FM"]
+fm_all = [p for p in data.publications if p["institution"] == "FM" and data.has(p, "balance.structural")]
 estimates = [data.get(p, "balance.structural")[2026] for p in fm_all]
 Markdown(
     f"**Finansministeriets skøn for 2026 har ligget mellem {number(min(estimates))} og "
@@ -132,7 +132,10 @@ HTML(page.show(*figures.revisions(data), "aendrede-skoen"))
 ```
 
 ```{python}
-Markdown(source(*fm_all))
+Markdown(
+    "Metoden blev ændret i maj 2025, så skøn fra før og efter er ikke fuldt sammenlignelige.\n\n"
+    + source(*fm_all)
+)
 ```
 
 # Metode og datagrundlag
@@ -152,6 +155,15 @@ Markdown(
     ).to_markdown(index=False)
 )
 ```
+
+## Kontrol af beregningen
+
+```{python}
+table = figures.calculation_check(headline, data)
+Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
+```
+
+Strukturel saldo, pct. af strukturelt BNP. Beregnet ud fra Finansministeriets egne, afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små forskelle skyldes afrunding.
 
 ## Lånte skøn
 

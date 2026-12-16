@@ -8,7 +8,7 @@ Source codes such as [M17] are listed at the end. Uncertain points are numbered 
 
 - **FM publishes the structure but not a full recipe.** Definitions, gap models and averaging rules are documented. The smoothing of corporate and share tax, the structural registration tax and the exact content of some items are not.
 - **The 2017 note is superseded** for corporate tax and share tax (2019, then 2025), registration tax (2019, then yearly estimates) and the gap models (2020).
-- **The calculation itself can be reproduced.** With one term that is easy to miss (section 2), our formula fits all 18 published cyclical corrections we can test.
+- **The calculation itself can be reproduced.** With one term that is easy to miss (section 2), it agrees with every line of FM's four latest tables, apart from rounding.
 - **The main unknowns** are the smoothing parameter for corporate and share tax (Q1), a data source for share tax (Q2) and the pension wealth base (Q5).
 
 | Line | Structural level at FM | Status | Our data |
@@ -50,6 +50,22 @@ The formula for *C* is our reading of that note. We tested it on the three FM ta
 
 **Our choice:** include the conversion and use the output gap for *r*. The choice of *r* matters by less than 0.05 pct. of GDP (Q3).
 
+**The method changed in May 2025.** The 2023 and 2024 projections print the formula [F23], [F24]: *0.4 × output gap + 0.6 × employment gap*, times the budget factor, times *1 − output gap/100*. Ordinary items were not converted. That formula fits the 2024 table, while the one above fits all tables from May 2025. Structural balances from before and after the change are therefore not fully comparable; at an output gap of 1 pct. the difference is about 0.08 pct. of GDP.
+
+### Test of the calculator (task 6)
+
+`structural.py` implements the formula. We ran it on FM's own rounded figures in the tables from May 2025, August 2025, August 2026 and October 2026 (21 year-columns). The May 2025 table was not used when choosing the formula.
+
+| Test | Result |
+|---|---|
+| Columns where unrounded figures exist that match *every* published line | **21 of 21** (17 without the conversion) |
+| Line 2, largest error | 0.07 pct. of GDP |
+| Structural balance, typical error (RMS) | 0.13, against 0.12 expected from rounding alone |
+| Structural balance, largest error | 0.26 |
+| Structural balance, average error | 0.01 |
+
+The errors in the structural balance come from adding up some 17 rounded inputs. They will not be there when we use our own unrounded figures.
+
 ## 3. Line 2: cyclical correction
 
 ### 3.1 Weights and budget factor
@@ -59,11 +75,11 @@ The formula for *C* is our reading of that note. We tested it on the three FM ta
 | Weight on employment gap (heads) | 0.60 | [M15], [M17] |
 | Weight on output gap (real GVA) | 0.40 | [M15], [M17] |
 | Budget factor, 2015 estimate | 0.77 | [M15] |
-| Budget factor, current tables | 0.73 (2025), 0.70 (2026–29), 0.71 (2030, 2035) | [F25], [F26] |
+| Budget factor, recent tables | 0.73 (2025), 0.70 (2026–29), 0.71 (2030, 2035) | [F25], [F26] |
 
 **Origin.** FM simulated two stylised business cycles over 24 years in the ADAM model and regressed the cyclical budget effect on the two gaps. The coefficients were 0.30 (output) and 0.47 (employment). Their sum is the budget factor and their shares are the weights.
 
-**Still in use?** No later FM document we found restates the weights. DØRS documents the same weights and says it uses FM's budget factor [D16]. FM's tables are consistent with 60/40, but rounding means they would allow any employment weight from 0.50 to 0.71 (Q4).
+**Still in use?** FM printed the weights in its tables in 2023 and 2024 [F23], [F24]. Later tables show only the result, which is consistent with 60/40, though rounding would allow any employment weight from 0.50 to 0.71 (Q4). DØRS documents the same weights and says it uses FM's budget factor [D16].
 
 **Changes over time.** The factor varies because each item's sensitivity is multiplied by its share of GDP that year. FM published these sensitivities [M15, table 2]:
 
@@ -243,14 +259,16 @@ Aircraft and air defence are not one-offs: FM spreads the investment with a seve
 
 ## 7. Open questions
 
+We do not contact FM, DØRS or other authorities. Every question is settled with public sources, our own estimate and a sensitivity test.
+
 Effect is our judgement of how much the answer could move the structural balance in a single year, in pct. of GDP.
 
 | No. | Question | Effect | How we handle it |
 |---|---|---|---|
-| Q1 | Smoothing parameter, sample and rule-change adjustments for corporate and share tax | Up to 0.3 | Own choice, sensitivity test; ask FM |
-| Q2 | Public series for total share tax incl. foreign dividend tax | Up to 0.3 | Search in task 5; ask the Ministry of Taxation |
+| Q1 | Smoothing parameter, sample and rule-change adjustments for corporate and share tax | Up to 0.3 | Own choice; sensitivity test; compare with the levels FM publishes |
+| Q2 | Public series for total share tax incl. foreign dividend tax | Up to 0.3 | Search in task 5. Otherwise build it from PSKAT1 plus an estimate of foreign dividend tax, checked against FM's published level |
 | Q3 | Output gap or nominal GDP ratio in the conversion | Below 0.05 | Output gap |
-| Q4 | Are the 60/40 weights and the sensitivities re-estimated on MAKRO? | Up to 0.1 | Keep; sensitivity test |
+| Q4 | Were the 60/40 weights and the sensitivities re-estimated when FM moved to MAKRO? | Up to 0.1 | Keep; sensitivity test |
 | Q5 | Which pension wealth and taxable share FM uses | About 0.1 | PENFOR20, which fits FM's level |
 | Q6 | FM's calculation of structural registration tax | Below 0.1 | Own estimate |
 | Q7 | Full North Sea series and FM's sustainability adjustment | Below 0.1 | Plain average |
@@ -274,15 +292,18 @@ FM says a review of its methods was under way in May 2025 as part of the move to
 | 2016 | Share tax moved to a seven-year average | [M17] |
 | 2019 | New formulas for corporate, share and registration tax | [T19a–c] |
 | 2020 | Gap models revised | [G20] |
+| 2025 | Ordinary items converted to pct. of structural GDP in line 2 | Tables, see section 2 |
 | 2025 | HP filter for corporate and share tax, raising structural revenue by 0.8–0.9 pct. of GDP | [R25] |
 
 ## 9. Sources
 
 | Code | Document |
 |---|---|
+| [F23] | FM, [2030 projection, August 2023](https://fm.dk/udgivelser/2023/august/2030-planforloeb-grundlag-for-udgiftslofter-2027/), appendix table 1.1 |
+| [F24] | FM, [2030 projection, August 2024](https://fm.dk/udgivelser/2024/august/opdateret-2030-forloeb-grundlag-for-udgiftslofter-2028/), appendix table 1.1 |
 | [F25] | FM, [2030 projection, August 2025](https://fm.dk/media/2pgi3pzi/opdateret-2030-forloeb-grundlag-for-udgiftslofter-2029.pdf), appendix 1.A |
 | [F26] | FM, [2035 projection, October 2026](https://fm.dk/media/35vcq2v4/opdateret-2035-forloeb-grundlag-for-udgiftslofter-2030-oktober-2026-a.pdf), appendix 1.A |
-| [R25] | [*Økonomisk Redegørelse*, May 2025](https://oem.dk/media/hhtliyt0/oekonomisk-redegoerelse-maj-2025_web-a.pdf), box 2.1 (p. 35) |
+| [R25] | [*Økonomisk Redegørelse*, May 2025](https://oem.dk/media/hhtliyt0/oekonomisk-redegoerelse-maj-2025_web-a.pdf), box 2.1 (p. 35) and appendix A2 |
 | [G20] | FM, [Beregning af gab og strukturelle niveauer](https://fm.dk/media/sgkmrk1d/finansministeriets-beregning-af-gab-og-strukturelle-niveauer_november-2020.pdf), November 2020 |
 | [T19a] | FM, [Strukturelt provenu fra øvrig selskabsskat](https://fm.dk/media/ydclovhj/opdateret_strukturelt_provenu_fra_oevrig_selskabsskat_2019_a.pdf), 2019 |
 | [T19b] | FM and Ministry of Taxation, [Strukturelt provenu fra registreringsafgiften](https://fm.dk/media/jaqj0gj1/strukturelt_provenu_fra_registreringsafgiften_2019_2035_a.pdf), 2019 |
@@ -293,4 +314,4 @@ FM says a review of its methods was under way in May 2025 as part of the move to
 | [D26] | DØRS, [background note on public finances](https://dors.dk/vismandsrapporter/dansk-oekonomi-efteraar-2026), October 2026 |
 | [D16] | DØRS, [Strukturel saldo efter budgetlovens metode](https://dors.dk/files/media/offentlige_finanser/dokumentation_strukturelsaldo_top-down.pdf), April 2016 |
 
-The tests in sections 2, 3.1 and 4 (lines 6 and 8) are reproduced by `tests/test_method.py`.
+The tests in sections 2, 3.1 and 4 (lines 6 and 8) are reproduced by `tests/test_method.py`, and the test of the calculator by `tests/test_structural.py`.

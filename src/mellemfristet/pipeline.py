@@ -7,6 +7,7 @@ import pandas as pd
 
 from mellemfristet.config import Config
 from mellemfristet.store import Store
+from mellemfristet.structural import check_against_fm
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ STEPS = [
     Step("balance", "Renter, gæld og faktisk saldo", 14),
     Step("special_items", "Strukturelle niveauer for særlige poster", 8),
     Step("structural", "Strukturel saldo og råderum", 15),
+    Step("calculator", "Kontrol af beregningen på FM's tal", 6, check_against_fm, comparison=True),
     Step("comparison", "Sammenligning med andre fremskrivninger", 15, comparison=True),
 ]
 
