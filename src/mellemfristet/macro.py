@@ -15,6 +15,7 @@ from functools import cache
 import numpy as np
 import pandas as pd
 
+from mellemfristet import policy
 from mellemfristet.benchmarks import publications
 from mellemfristet.config import Config
 from mellemfristet.gaps import (
@@ -348,9 +349,13 @@ def macro(store: Store, config: Config) -> None:
     """The headline path and the variants, starting from structural employment."""
     base = int(accounts().index[-1].year)
     people = store.get("labour.employment")
-    people.loc[base + 2 :] += store.options.get("employment", 0.0)
-    assumed = Assumptions(productivity=store.options.get("productivity", 0.0))
-    path = project(people, config.horizon, assumed)
+    # Changes in a sensitivity test start after the budget year and come in gradually
+    people += store.options.get("employment", 0.0) * policy.phase_in(people.index, config.horizon)
+    extra = None
+    if faster := store.options.get("productivity"):
+        weights = policy.phase_in(range(base + 1, config.horizon + 1))
+        extra = faster * (weights > 0)  # every year after the budget year
+    path = project(people, config.horizon, Assumptions(), extra)
     # GDP in the official annual accounts and the quarterly ones are the same figures
     for name, column in path.loc[FIRST_YEAR:].items():
         store.put(f"macro.{name}", column.dropna(), UNITS.get(name, "Pct."))
@@ -364,7 +369,7 @@ def macro(store: Store, config: Config) -> None:
     level = unemployment.reindex(gap.index).ffill() + gap
     store.put("macro.unemployment", level, "Pct. af arbejdsstyrken")
     bond = rate_path(config.horizon)
-    bond.loc[base + 2 :] += store.options.get("bond", 0.0)
+    bond += store.options.get("bond", 0.0) * policy.phase_in(bond.index)
     store.put("macro.rate.bond", bond, "Pct.")
     store.put("macro.base_year", pd.Series({base: 1.0}), "Seneste år med regnskabstal")
 

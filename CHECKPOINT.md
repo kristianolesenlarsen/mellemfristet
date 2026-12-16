@@ -50,9 +50,9 @@ Also in place:
 
 - **Policy can be changed in two files** without touching code: `data/manual/policy_measures.csv` and `data/manual/spending_plan.csv`. The tax reform and the 2027 budget are included, along with six earlier agreements.
 - **Defence is an explicit item**: 3.4 pct. of GDP in 2027 and 3.5 permanently from 2030 (NATO definition).
-- **Interactive fiscal space figure** with seven sliders and a box for each agreement.
+- **Interactive fiscal space figure** with seven sliders that phase in gradually and a box for each agreement, and a figure of the money free for new priorities.
 - **Report** in Danish with own layout, the projection first, and colours for each institution taken from its own publications.
-- **134 automatic tests**, all passing.
+- **141 automatic tests**, all passing.
 
 ## 4. What is missing
 

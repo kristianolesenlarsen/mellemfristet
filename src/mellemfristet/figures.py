@@ -792,6 +792,48 @@ def measures_table(frame: pd.DataFrame) -> pd.DataFrame:
     return table.set_index(frame["measure"])
 
 
+def free_money(own: Results, data: Benchmarks):
+    """What is left of fiscal space after demographics and defence, with two estimates of it."""
+    free = own.get("space.free").iloc[1:]  # zero by definition in the budget year
+    claims = (own.get("space.demography") + own.get("space.defence")).loc[free.index]
+    publication = data.latest("FM")
+    other = data.get(publication, "space.growth").reindex(free.index) - claims
+    label = f"Med Finansministeriets råderum ({month(publication)})"
+    fig = go.Figure(
+        [
+            go.Bar(
+                x=free.index,
+                y=free,
+                name="Eget skøn",
+                marker={"color": OWN, "cornerradius": 4},
+                hovertemplate="%{y:.0f}",
+            ),
+            _line(other, label, COLOURS["FM"], 0).update(mode="lines+markers"),
+        ]
+    )
+    _layout(fig).update_layout(bargap=0.45)
+    fig.update_xaxes(dtick=1)
+    for year, value in free.items():  # below the columns, clear of the line
+        fig.add_annotation(
+            x=year,
+            y=min(value, 0),
+            text=number(value, 0),
+            yanchor="top",
+            showarrow=False,
+            font={"color": INK, "size": 12},
+        )
+    low, high = min(0, free.min()), max(free.max(), other.max())
+    fig.update_yaxes(range=[low - 10, high + 8])
+    table = {
+        "Råderum": own.get("space.growth").loc[free.index],
+        "− Flere ældre og børn": -own.get("space.demography").loc[free.index],
+        "− Forsvar": -own.get("space.defence").loc[free.index],
+        "Frit til nye prioriteringer": free,
+        label: other,
+    }
+    return fig, pd.DataFrame(table).rename_axis("year")
+
+
 def fiscal_space(own: Results, data: Benchmarks):
     """Fiscal space over time. The line `Dit valg` is moved by the controls in the report."""
     base = own.get("space.growth")
@@ -800,8 +842,16 @@ def fiscal_space(own: Results, data: Benchmarks):
     other = data.get(publication, "space.growth")
     people = own.get("space.demography")
     needed = people + own.get("space.defence")
+    free = own.get("space.free")
     fig = go.Figure(
         [
+            go.Bar(
+                x=free.index,
+                y=free,
+                name="Frit til nye prioriteringer",
+                marker={"color": PARTS[1], "cornerradius": 4},
+                hovertemplate="%{y:.0f}",
+            ),
             _line(other, label, COLOURS["FM"], 0),
             _line(people, "Til flere ældre og børn", DATA, 0).update(line={"dash": "dash"}),
             _line(needed, "Til ældre, børn og forsvar", DATA, 0),
@@ -815,9 +865,11 @@ def fiscal_space(own: Results, data: Benchmarks):
         "Eget skøn": base,
         "Flere ældre og børn": people,
         "Forsvar": own.get("space.defence"),
+        "Frit til nye prioriteringer": free,
         label: other,
     }
-    return _layout(fig, WITH_MENU), pd.DataFrame(table).rename_axis("year")
+    _layout(fig, WITH_MENU).update_layout(bargap=0.5)
+    return fig, pd.DataFrame(table).rename_axis("year")
 
 
 def defence(own: Results):

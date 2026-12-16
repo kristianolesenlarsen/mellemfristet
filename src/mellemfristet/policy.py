@@ -102,15 +102,28 @@ def for_scenario(store: Store) -> pd.DataFrame:
         frame = frame[~frame["agreement"].isin(without)]
     if tax := store.options.get("tax"):
         years = [c for c in frame if isinstance(c, int)]
-        first = int(planned(spending_plan(), "consumption_growth").index[0])
+        first = int(planned(spending_plan(), "consumption_growth").index[0])  # price level
         row = {
             **{"active": "yes", "agreement": "Test", "measure": "Lavere skat"},
             **{"item": "other_revenue", "handling": "add", "price_year": first},
             **{"status": "proposed", "source": "-"},
-            **{year: -1000.0 * tax if year > first else 0.0 for year in years},
+            **(-1000.0 * tax * phase_in(years)).to_dict(),
         }
         frame = pd.concat([frame, pd.DataFrame([row])], ignore_index=True)
     return frame
+
+
+def phase_in(years, full: int | None = None) -> pd.Series:
+    """Weights for changes in a sensitivity test: 0 in the budget year, 1 from `full` on.
+
+    A straight line in between. `full` is the first year with a target for the structural
+    balance, which is the end of the government's plan, unless another year is given.
+    """
+    plan = spending_plan()
+    first = int(planned(plan, "consumption_growth").index[0])
+    full = full or int(planned(plan, "structural_target").index[0])
+    weights = {year: min(max((year - first) / (full - first), 0.0), 1.0) for year in years}
+    return pd.Series(weights, dtype=float)
 
 
 def planned(plan: pd.DataFrame, variable: str, prices: pd.Series | None = None) -> pd.Series:

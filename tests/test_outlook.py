@@ -211,6 +211,25 @@ def test_effects_can_be_scaled_and_added(stores, config):
     assert (together - added).abs().max() < 1.5
 
 
+@pytest.mark.parametrize("name", list(CHANGES))
+def test_sensitivity_changes_come_in_gradually(stores, config, name):
+    """No slider may shift the whole curve from the first year."""
+    store, before = stores["target"]
+    path = store.get("space.target")
+    path = path + CHANGES[name].get("target", 0.0) * policy.phase_in(path.index, 2035)
+    other = rerun(before, config, CHANGES[name] | {"wanted": path})
+    change = (other.get("space.growth") - store.get("space.growth")).abs()
+    assert change[2027] == pytest.approx(0, abs=1e-6)
+    assert change[2028] < 0.5 * change[2030]
+    assert change[2035] > 0.9 * change.max()
+
+
+def test_free_money_is_what_remains_of_fiscal_space(own):
+    r = own["target"]
+    parts = r.get("space.free") + r.get("space.demography") + r.get("space.defence")
+    assert (parts - r.get("space.growth")).abs().max() < 1e-9
+
+
 def test_fiscal_space_without_an_agreement(stores, config):
     """Cancelling a tax cut gives more room, about as much as the cut itself."""
     store, before = stores["target"]

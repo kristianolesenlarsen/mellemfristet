@@ -92,7 +92,8 @@ fm_space = data.get(fm, "space.growth")
 budget_year = int(space.index[0])  # the next budget year is the near-term focus of the report
 military = space_run.get("space.defence")
 nato, defence_bn = own.get("defence.nato"), own.get("defence.consumption.bn")
-left = space[horizon] - people[horizon] - military[horizon]
+free = space_run.get("space.free").loc[budget_year + 1 :]
+left = free[horizon]
 plan = policy.spending_plan(run_dir)
 budget_factor = inputs[inputs["variable"] == "budget_factor"].set_index("year")["value"]
 REPOSITORY = "https://github.com/kristianolesenlarsen/mellemfristet"
@@ -152,11 +153,11 @@ tool_settings = {
             **{"name": "Forsvarsudgifter fra 2030", "low": 2.0, "high": 5.0, "step": 0.1, "start": round(nato[2030], 1)},
             **{"size": 0.1, "unit": "pct. af BNP", "decimals": 1, "sign": False, "effect": defence_step, "need": True},
         },
-        slider("Ekstra produktivitetsvækst pr. år", "productivity", -0.5, 1.0, 0.1, 0.1, "pct.-point", 1),
-        slider("Flere i beskæftigelse", "employment", -50, 100, 10, 10, "tusind personer"),
-        slider("Skattelettelser", "tax", -30, 30, 1, 1, "mia. kr. om året"),
-        slider("Flere offentlige investeringer", "investment", -1.0, 1.0, 0.1, 0.1, "pct. af BNP", 1),
-        slider("Højere rente på statsgæld", "bond", -2, 2, 0.5, 0.5, "pct.-point", 1),
+        slider("Ekstra produktivitetsvækst hvert år", "productivity", -0.5, 1.0, 0.1, 0.1, "pct.-point", 1),
+        slider(f"Flere i beskæftigelse i {horizon}", "employment", -50, 100, 10, 10, "tusind personer"),
+        slider("Skattelettelser fra 2030", "tax", -30, 30, 1, 1, "mia. kr. om året"),
+        slider("Flere offentlige investeringer fra 2030", "investment", -1.0, 1.0, 0.1, 0.1, "pct. af BNP", 1),
+        slider("Højere rente på statsgæld fra 2030", "bond", -2, 2, 0.5, 0.5, "pct.-point", 1),
     ],
     "boxes": [{"name": a, "effect": effect(f"without.{i}")} for i, a in enumerate(agreements)],
 }
@@ -442,8 +443,32 @@ Markdown(
         if left > -0.5
         else f"**Det er {-left:.0f} mia. kr. mere, end der er plads til.**\n\n"
     )
-    + "Resultatet er følsomt. **Prøv selv at ændre forudsætningerne under figuren.**"
+    + "Figuren viser, hvad der er tilbage hvert år. Beløbene kan ikke lægges sammen over årene: En varig ny udgift skal kunne betales i alle år. "
+    + (
+        f"Det er der ikke plads til, for i {free.idxmin()} {'mangler' if free.min() < -0.5 else 'er'} der {'' if free.min() < -0.5 else 'kun '}{abs(free.min()):.0f} mia. kr."
+        if free.min() < 0.5
+        else f"Der er derfor plads til varige udgifter på {free.min():.0f} mia. kr."
+    )
 )
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.free_money(space_run, data),
+        "Der er næsten ingen penge til nye politiske prioriteringer"
+        if free.max() < 10
+        else f"Der er op til {free.max():.0f} mia. kr. til nye politiske prioriteringer",
+        f"Råderum efter udgifter til flere ældre og børn og til forsvaret, mia. kr. i {budget_year}-priser",
+        note=f"Beløbene er niveauer i forhold til {budget_year}. Linjen viser regnestykket med Finansministeriets råderum, men vores egne skøn for demografi og forsvar. "
+        "Servicen pr. bruger er uændret. Skal den vokse med velstanden, er der færre penge tilbage.",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+Markdown("Resultatet er følsomt. **Prøv selv at ændre forudsætningerne under næste figur.**")
 ```
 
 ```{python}
@@ -454,8 +479,8 @@ HTML(
         f"Råderummet frem mod {horizon} – og hvad det afhænger af",
         f"Stigning i det offentlige forbrug siden {budget_year}, mia. kr. i {budget_year}-priser",
         note="Figuren lægger virkningen af hver ændring sammen. Det rammer modellens egen beregning inden for omkring 1 mia. kr. i vores "
-        "test. Forsvarsudgifterne ændrer ikke selve råderummet, men hvor meget der er tilbage til andet. Ændringer i skat, investeringer og beskæftigelse slår igennem fra "
-        f"{budget_year + 1}. Skattelettelser og aftaler antages ikke at ændre arbejdsudbuddet.",
+        "test. Forsvarsudgifterne ændrer ikke selve råderummet, men hvor meget der er tilbage til andet. "
+        f"Alle ændringer begynder i {budget_year + 1} og indfases med lige store trin frem til det år, der står ved skyderen. Aftalerne følger deres egen indfasning. Skattelettelser og aftaler antages ikke at ændre arbejdsudbuddet.",
         source=source(fm),
     )
 )
@@ -1402,7 +1427,7 @@ HTML(
 )
 ```
 
-Skyderne under råderumsfiguren bygger på rigtige modelberegninger. Modellen er kørt igen for hver forudsætning, og figuren lægger virkningerne sammen.
+Skyderne under råderumsfiguren bygger på rigtige modelberegninger. Modellen er kørt igen for hver forudsætning, som indfases gradvist, og figuren lægger virkningerne sammen.
 
 ```{python}
 HTML(report.section("Trin 9 og 10: gælden og den endelige saldo"))

@@ -58,9 +58,9 @@ document.addEventListener("DOMContentLoaded", () => {
           ? `Så er der ${text(free)} mia. kr. tilbage til alt andet.`
           : `Så mangler der ${text(-free)} mia. kr.`);
       if (window.Plotly) {
-        const all = [...line, ...data.base, ...data.fixed, ...needed];
+        const all = [...line, ...data.base, ...data.fixed, ...needed, ...line.map((v, i) => v - needed[i])];
         const range = [Math.min(-20, ...all) - 5, Math.max(115, ...all) + 5];
-        Plotly.update(chart, { y: [needed, line] }, { "yaxis.range": range }, [2, chart.data.length - 1]);
+        Plotly.update(chart, { y: [line.map((v, i) => v - needed[i]), needed, line] }, { "yaxis.range": range }, [0, 3, chart.data.length - 1]);
       }
     };
     tool.addEventListener("input", update);

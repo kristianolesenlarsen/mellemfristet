@@ -454,16 +454,18 @@ Tests check in every year that revenue minus expenditure plus net interest equal
 
 **Fiscal space** is the growth in public consumption since 2027 in scenario C, in 2027 prices, which is FM's definition.
 
-**Sensitivity.** The model is run again for each assumption, with the target path kept fixed. Effect in 2035, DKK billion:
+**Free money** is fiscal space less what demographics and defence need. It is a level compared with 2027, so a permanent measure must fit in every year. Services per user are held constant in fixed prices; if they follow prosperity, less is left.
 
-| Change | Effect |
-|---|---|
-| Target 0.1 pct. of GDP weaker | +3.0 |
-| Productivity +0.1 points a year | +3.4 |
-| 10,000 more in employment | +3.4 |
-| Tax cut of DKK 1 billion a year | −1.0 |
-| Public investment +0.1 pct. of GDP | −3.4 |
-| Bond yield +0.5 points | −2.6 |
+**Sensitivity.** The model is run again for each assumption, with the target path kept fixed. Changes start in 2028 and grow in a straight line (`policy.phase_in`). Effect in DKK billion:
+
+| Change | Full effect from | 2028 | 2030 | 2035 |
+|---|---|---|---|---|
+| Target 0.1 pct. of GDP weaker | 2035 | +0.4 | +1.2 | +3.2 |
+| Productivity growth +0.1 points | Every year | +0.7 | +1.7 | +3.0 |
+| 10,000 more in employment | 2035 | +0.4 | +1.3 | +3.2 |
+| Tax cut of DKK 1 billion a year | 2030 | −0.3 | −1.0 | −1.0 |
+| Public investment +0.1 pct. of GDP | 2030 | −1.1 | −3.3 | −3.4 |
+| Bond yield +0.5 points | 2030 | −0.4 | −0.9 | −2.4 |
 
 The report scales and adds these effects. With five large changes at the same time this is about DKK 1 billion from a full run (tested).
 

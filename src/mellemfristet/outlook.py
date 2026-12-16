@@ -179,6 +179,8 @@ def consumption(store: Store, config: Config) -> None:
     store.put("space.demography", (start - military[budget_year]) * pull, unit)
     needed = military.loc[budget_year:end] / prices - military[budget_year]
     store.put("space.defence", needed, unit)
+    claims = store.get("space.demography") + store.get("space.defence")
+    store.put("space.free", store.get("space.growth") - claims, unit)
     store.put("space.gdp", store.get("macro.gdp.nominal").loc[budget_year:end] / prices, unit)
 
 
@@ -200,22 +202,21 @@ def projected_structural(store: Store, config: Config) -> None:
 
 # One change at a time. The report scales and adds them, which is nearly exact
 # (tests/test_outlook.py). The size of each step is what `1` means on the slider.
+# Changes start after the budget year and grow in a straight line (policy.phase_in).
 CHANGES = {
-    "target": {"target": -0.1},  # pct. of GDP, a weaker target
-    "productivity": {"productivity": 0.1},  # pct.-points a year
-    "employment": {"employment": 10.0},  # thousand people, from the year after the budget
-    "tax": {"tax": 1.0},  # DKK bn a year, lower taxes
-    "investment": {"investment": 0.1},  # pct. of GDP
-    "bond": {"bond": 0.5},  # pct.-points
+    "target": {"target": -0.1},  # pct. of GDP, a weaker target at the horizon
+    "productivity": {"productivity": 0.1},  # pct.-points more growth in every year
+    "employment": {"employment": 10.0},  # thousand people at the horizon
+    "tax": {"tax": 1.0},  # DKK bn a year, lower taxes from 2030
+    "investment": {"investment": 0.1},  # pct. of GDP from 2030
+    "bond": {"bond": 0.5},  # pct.-points from 2030
 }
 
 
 def fiscal_space(store: Store, config: Config, rerun) -> None:
     """How fiscal space changes with each assumption. `rerun(options)` gives a new store."""
     base, wanted = store.get("space.growth"), store.get("space.target")
-    first_target = policy.planned(policy.spending_plan(), "structural_target").index[0]
-    budget_year = int(wanted.index[0]) - 1
-    ramp = np.clip((wanted.index - budget_year) / (first_target - budget_year), 0, 1)
+    ramp = policy.phase_in(wanted.index, config.horizon)
     agreements = policy.measures()["agreement"].drop_duplicates()
     changes = CHANGES | {f"without.{i}": {"without": (a,)} for i, a in enumerate(agreements)}
     for name, options in changes.items():

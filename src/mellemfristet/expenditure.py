@@ -325,7 +325,6 @@ def expenditure(store: Store, config: Config) -> None:
     wages = store.get("macro.growth.wages").loc[:end]
     price_index = (1 + store.get("macro.growth.consumer_price") / 100).cumprod()
     given, plan = policy.for_scenario(store), policy.spending_plan()
-    budget_year = int(policy.planned(plan, "consumption_growth").index[0])
 
     def start(item: str, table: str, column: str, codes: tuple) -> tuple[int, float]:
         """The latest year that can be observed and the level in it."""
@@ -384,8 +383,8 @@ def expenditure(store: Store, config: Config) -> None:
         plans = plans[plans.index > year]
         tail = carry(plans.iloc[-1], gdp, plans.index[-1])
         path = pd.concat([path.loc[: plans.index[0] - 1], plans.iloc[:-1], tail])
-    extra = store.options.get("investment", 0.0) / 100 * gdp.loc[budget_year + 1 :]
-    path = path.add(extra, fill_value=0.0)
+    extra = store.options.get("investment", 0.0) / 100 * gdp * policy.phase_in(gdp.index)
+    path += extra.loc[path.index]
     result["investment"] = path + agreed("investment", year)
 
     # The rest keeps its share of GDP
