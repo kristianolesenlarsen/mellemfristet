@@ -139,6 +139,28 @@ CARE_AGES = {
 }
 
 
+NURSING_HOMES = "53027"  # municipal accounts; the other functions are care at home
+
+
+def care_for_old(year: str) -> pd.Series:
+    """What municipalities spend on care for old people, DKK million."""
+    frame = load_table("regk31")
+    spent = frame[frame["Tid"] == year].set_index("FUNKTION")["value"] / 1000
+    return pd.Series({"nursing": spent[NURSING_HOMES], "home": spent.drop(NURSING_HOMES).sum()})
+
+
+def depreciation(past: pd.Series, investment: pd.Series, price: pd.Series) -> pd.Series:
+    """Wear on public capital: the latest rate on a stock that grows with investment."""
+    stock = load_table("nask").set_index("Tid")["value"].rename(index=int) / 1000
+    last = int(past.index[-1])
+    rate = past[last] / stock[last]  # the stock is at the beginning of the year
+    level, worn = stock[last], past.copy()
+    for year in price.index:
+        level = (level + investment[year - 1] - worn[year - 1]) * (1 + price[year])
+        worn[year] = rate * level
+    return worn
+
+
 @cache
 def use_by_age() -> tuple[pd.DataFrame, pd.Series]:
     """Use per person by age of each service, and its share of public consumption."""
@@ -160,16 +182,16 @@ def use_by_age() -> tuple[pd.DataFrame, pd.Series]:
     stays = load_table("sbr01")
     kind = stays["OPHOLD_PÅ_SYGEHUS"]  # patients with stays below and above 12 hours
     hospital = [_per_person(newest(stays[kind == c], "ALDER"), size) for c in ("200220", "200230")]
-    care = []
-    for key in ("aed022", "aed07"):  # hours of home care, and residents in nursing homes
+    care = {}
+    for name, key in {"home": "aed022", "nursing": "aed07"}.items():  # hours, and residents
         table = load_table(key)
         table = table[table["ALDER"].isin(CARE_AGES)]
-        care.append(_per_person(newest(table.replace({"ALDER": CARE_AGES}), "ALDER"), size))
+        care[name] = _per_person(newest(table.replace({"ALDER": CARE_AGES}), "ALDER"), size)
     profiles = pd.DataFrame(
         {
             "hospital": together(hospital),
             "doctor": _per_person(newest(load_table("sygus1"), "ALERAMS"), size),
-            "care": together(care),
+            **care,
             "day_care": between(0, 9),
             "school": between(6, 15),
             "upper_secondary": between(16, 19),
@@ -180,12 +202,17 @@ def use_by_age() -> tuple[pd.DataFrame, pd.Series]:
         index=size.index,
     )
     cost = load_table("off25").query("UDTYPE in ['1.1', '1.2', '1.4']")
-    cost = cost[cost["Tid"] == cost["Tid"].max()].groupby("FUNKTION")["value"].sum()
+    year = cost["Tid"].max()
+    cost = cost[cost["Tid"] == year].groupby("FUNKTION")["value"].sum()
+    # The national accounts count nursing homes as hospital services, and most of the care
+    # at home as outpatient treatment. Only the rest of it is under old age (10.2).
+    old = care_for_old(year)
     weight = pd.Series(
         {
-            "hospital": cost["7"] - cost["7.1"] - cost["7.2"],
-            "doctor": cost["7.1"] + cost["7.2"],
-            "care": cost["10.2"],
+            "hospital": cost["7.3"] - old["nursing"],
+            "doctor": cost["7.1"] + cost["7.2"] - (old["home"] - cost["10.2"]),
+            "nursing": old["nursing"],
+            "home": old["home"],
             "day_care": cost["10.4"],
             "school": cost["9.1"],
             "upper_secondary": cost["9.2"],
@@ -381,9 +408,9 @@ def expenditure(store: Store, config: Config) -> None:
     taxed = [f"transfers.{group}" for group in TRANSFERS if group not in UNTAXED]
     store.put("expenditure.transfers_taxed", table[taxed].sum(axis=1), UNIT)
     # Only used to show revenue and expenditure the way the institutions do
-    capital = store.get("off26.2") / 1000
-    capital = pd.concat([capital.loc[2000:last], carry(capital[last], gdp, last).loc[now:]])
-    store.put("expenditure.depreciation", capital, UNIT)
+    price = store.get("macro.growth.gdp_price").loc[now:end] / 100
+    worn = depreciation(store.get("off26.2") / 1000, table["investment"], price)
+    store.put("expenditure.depreciation", worn.loc[2000:], UNIT)
 
     spent = past.filter(like="transfers.").rename(columns=lambda c: c.removeprefix("transfers."))
     for group, errors in transfer_test(spent, index["past"]).items():

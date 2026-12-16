@@ -41,7 +41,7 @@ class Assumptions:
     # Estimated on yearly data 1994-2025, see docs/method.md section 3.4
     wage_gap: float = 0.35  # extra wage growth per pct. employment gap
     price_gap: float = 0.2  # the same for prices
-    price_share: float = 0.17  # extra price growth per point that the wage share is too high
+    price_share: float = 0.22  # extra price growth per point that the wage share is too high
     consumption_remains: float = 0.88  # share of the distance to normal left a year later
     remains: float = 0.8  # share of the distance to normal productivity growth left a year later
     productivity: float = 0.0  # added to productivity growth every year
@@ -107,6 +107,18 @@ def yearly(quarterly: pd.Series) -> pd.Series:
 
 def growth(series: pd.Series) -> pd.Series:
     return (100 * series.pct_change(fill_method=None)).dropna()
+
+
+def core_wages(wages: pd.Series) -> pd.Series:
+    """Yearly wages outside pharmaceuticals and mining, to compare with core output.
+
+    The wages of the two industries are only published by year, and follow all wages after
+    the last one.
+    """
+    annual = _table("nabp36", ["BRANCHE"], "Y", TRANSAKT="D1D", PRISENHED="V") / BILLION
+    annual.index = annual.index.year
+    share = (annual[["VB", "VCF"]].sum(axis=1) / annual["V"]).dropna()
+    return wages * (1 - share.reindex(wages.index).ffill())
 
 
 # --- The assumptions about supply, wages and prices ---------------------------------------
@@ -227,7 +239,7 @@ def project(
 
     # 5. Wages and prices, year by year: a high wage share makes prices rise faster
     wage = assumptions.inflation + productivity + assumptions.wage_gap * heads.loc[ahead]
-    share = 100 * known["wages"] / known["core"]
+    share = 100 * core_wages(known["wages"]) / known["core"]
     normal_share = share.loc[NORMAL].mean()
     now = share[base]
     price = {}
@@ -265,7 +277,7 @@ def project(
             "value.mining": pd.concat([known["mining"], nominal["mining"].loc[ahead]]),
         }
     )
-    result["wage_share"] = 100 * result["wages"] / result["value.core"]
+    result["wage_share"] = 100 * core_wages(result["wages"]) / result["value.core"]
     hourly = known["wages"] / known["hours"]
     result["growth.wages"] = pd.concat([growth(hourly), 100 * np.expm1(wage / 100)])
 

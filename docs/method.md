@@ -257,10 +257,12 @@ The second test is weak evidence: the windows overlap, there is a jump in the st
 | Mining | Constant volume | Placeholder until task 12 |
 | GDP | Grows like value added (core, pharmaceuticals, mining), weighted with the year before | – |
 | Hourly wages | 2.0 + productivity + 0.35 × employment gap | 1994–2025: constant 1.96, gap 0.34 (t = 3.3) |
-| Prices (core value added) | 2.0 + 0.2 × employment gap + 0.17 × (wage share − average) | 1994–2025 without 2020–23: 1.80, 0.24 (t = 3.3), 0.17 (t = 2.1) |
+| Prices (core value added) | 2.0 + 0.2 × employment gap + 0.22 × (wage share − average) | 1996–2025 without 2020–23: 1.75, 0.24 (t = 3.2), 0.22 (t = 2.1) |
 | Consumer prices | Core prices − 0.24 | Average difference 2000–2025 |
 | Private consumption | Share of core value added returns to its 2000–2025 average, 12 pct. of the distance a year | Estimated 1995–2025 |
 | Ten-year bond yield | Latest month | See tests |
+
+**Wage share.** Wages and value added both leave out pharmaceuticals and mining. Until 16 December 2026 all wages were compared with value added outside the two industries. As pharmaceutical wages grew, that put the 2025 wage share 1.0 points above its average instead of 0.3, and pushed wages and income tax down to 2035. The correction raises revenue in 2035 by about 0.1 pct. of GDP.
 
 The constants in wages and prices are set to 2.0, the ECB's inflation target, and not to the estimates. With 2020–23 included, the price equation explains almost nothing (R² 0.07), because prices then followed energy and freight.
 
@@ -290,7 +292,7 @@ The constants in wages and prices are set to 2.0, the ECB's inflation target, an
 | FM | 1.1 | 1.0 | 0.8 | 0.5 | 0.4 |
 | Hourly wages | 2.3 | 3.1 | 3.1 | 3.0 | 2.9 |
 | FM | 3.5 | 3.2 | 3.2 | 3.5 | 3.1 |
-| Nominal GDP, DKK billion | 3,222 | 3,308 | 3,400 | 3,622 | 4,227 |
+| Nominal GDP, DKK billion | 3,222 | 3,305 | 3,395 | 3,614 | 4,205 |
 | FM | 3,187 | 3,309 | 3,426 | 3,644 | 4,282 |
 
 **Compared with FM.** Average growth 2027–2035 is 0.7 pct. a year against 1.4:
@@ -298,7 +300,7 @@ The constants in wages and prices are set to 2.0, the ECB's inflation target, an
 - **The cycle.** Our output gap falls from 1.6 to 0, FM's from 1.0 to 0.3. This costs us about 0.1 point a year more on average, and most of it comes in 2027 and 2028.
 - **Output per worker** grows by 0.7 pct. a year with us. FM has hourly productivity growth of about 1.1 pct. and no visible fall in hours. This is the larger part.
 - **Employment** adds about the same.
-- **Nominal GDP** ends only 1.3 pct. below FM's, because we start higher in 2026 and have higher price growth.
+- **Nominal GDP** ends only 1.8 pct. below FM's, because we start higher in 2026 and have higher price growth.
 
 The choices were made on the tests and averages above, but we had seen FM's figures. The price rule was changed once while building the model: a first version let prices alone restore the wage share, which gave consumer price growth of 3.5 pct. in 2027 and had no support in the data.
 
@@ -324,7 +326,7 @@ Only changes compared with the latest observed year are added, so a measure alre
 
 **`spending_plan.csv`**: real growth in public consumption and public investment to 2030, defence spending in pct. of GDP (NATO definition), donations to Ukraine, and the targets for the structural balance. The last value for defence is carried on.
 
-Included now: the tax reform of November 2026, the budgets for 2026 and 2027, the last step of the 2023 income tax reform and the agreed frame for lower VAT on food from 2028. Sources are in the files.
+Included now: the tax reform of November 2026, the budgets for 2026 and 2027, the last step of the 2023 income tax reform, the agreed frame for lower VAT on food from 2028, and what is still being phased in of the 2022 green tax reform, the 2024 diesel agreement and the passenger tax on flights. Sources are in the files.
 
 **Independence.** The spending plan for 2027–2030 comes from the Ministry of Finance, because it is the government's own plan. It carries the label *policy*. The figures for 2029–2030 are derived from the fiscal space FM publishes, so in those two years the headline scenario partly reflects FM's own view of what there is room for. Scenario C uses the investment figures but solves consumption itself, and scenario B uses neither.
 
@@ -345,9 +347,9 @@ Included now: the tax reform of November 2026, the budgets for 2026 and 2027, th
 
 The drift is the 2015–2025 average: early retirement −16, students −2.5 and child benefits −1.2 pct. a year.
 
-**Demographic pull.** Each service gets a profile of use by age (hospitals, doctors, care, day care, education), weighted with public consumption by function. With unchanged use at each age, the need rises by 2.7 pct. from 2026 to 2035. We do not assume that people become healthier with age, so the pull may be too high.
+**Demographic pull.** Each service gets a profile of use by age (hospitals, doctors, nursing homes, home care, day care, education), weighted with public consumption by function. With unchanged use at each age, the need rises by 4.2 pct. from 2026 to 2035. We do not assume that people become healthier with age, so the pull may be too high.
 
-**Care is probably too small (Q17).** OFF25 has only DKK 12 billion under old age (10.2). Much of the care for old people seems to be counted under health (7.3) and disability (10.1), whose profiles rise less with age. As an illustration, moving 30 billion from hospitals to care raises the pull from 17 to 24 billion in 2035, and moving another 20 billion from disability raises it to 30. Municipal accounts could settle it.
+**Care for old people (Q17, settled).** OFF25 has only DKK 12 billion under old age (10.2). The municipal accounts (REGK31, functions 53026–53029, 53031 and 53036) show DKK 60 billion net in 2025, of which nursing homes are 30. The health accounts (SHA1) show the same size and that nursing homes are part of 7.3. We therefore take nursing homes out of 7.3 and the home care not in 10.2 out of 7.1–7.2. The split between these is our interpretation. The total is unchanged. The pull in 2035 rises from DKK 17 to 27 billion.
 
 **Defence** (`defence.py`). The government's goal is 3.5 pct. of GDP by NATO's definition, permanently from 2030. The path is 3.50 (2026), 3.41, 3.44, 3.47 and 3.50 (2030), from DK2035 (February 2026), figure 1.1. The October 2026 projection builds on the 2027 finance bill, which keeps large defence reserves and books them as public consumption.
 
@@ -378,7 +380,9 @@ The drift is the 2015–2025 average: early retirement −16, students −2.5 an
 | Excise duties | Constant in DKK, since most are set per unit |
 | Corporate and share tax | Return to the normal level; 70 pct. of the distance is left after a year |
 | Pension yield tax | Normal return on pension wealth (section 4, line 6), also in the current year |
-| Registration, land, other taxes and revenue | Constant share of GDP |
+| Registration tax | Constant share of GDP, plus the phase-in for electric cars |
+| Land tax | Published total for the current year (EJDSK1), then a constant share of GDP |
+| Other taxes and revenue | Constant share of GDP |
 | North Sea | Constant share of mining output |
 
 For personal tax, labour market contribution and VAT, the current year is the average of the rule and the published quarters.
@@ -398,7 +402,35 @@ For personal tax, labour market contribution and VAT, the current year is the av
 
 The rule for personal tax is worse than the simple alternative five years ahead. Past tax reforms are part of the error.
 
-**Open problem (Q16).** FM and DØRS expect primary revenue to rise by about 2 pct. of GDP from 2027 to 2035, while ours falls by 0.5. Personal tax, VAT, corporate tax and pension yield tax explain 0.9 of the 2.4 points between us and FM. The rest is in items FM does not publish separately. This is the main reason our fiscal space is smaller than FM's.
+**Adopted changes in duties.**
+
+- **Electric cars** pay 40 pct. of the registration tax in 2025 and 2026, and 100 from 2036. One step of 8 points is worth DKK 825 million a year after behaviour (Skatteministeriet, bill L 105, November 2026). An estimate from the year before was twice as high, since fewer cars are now above the tax-free limit. The steps of 4 points from 2032 are set to a fifth of that, which follows from the average effect in the same ministry's method note. The delay to 2028 is a measure in the policy file.
+- **Green tax reform, diesel, lorries and flights** are in the policy file as changes from 2025.
+- **Left out:** the tax on emissions from livestock (DKK 0.4 billion in 2030, paid back as support until 2031) and income from the new EU quotas for fuel, where we have found no amount to use.
+
+**Depreciation** is part of both revenue and expenditure and does not affect the balance. It is 5 pct. of the public capital stock (NASK), which grows with planned investment.
+
+**Tested and rejected**
+
+- *A drift in private pensions per person.* Adjusted for wages, pensions at given ages have not risen since 2010 (0.1 pct. a year). A drift based on the last ten years would have doubled the error ten years ahead.
+- *Splitting the VAT base.* Only 54 pct. of VAT falls on private consumption; the rest falls on investment, public purchases and exempt industries. Splitting the base would move VAT very little to 2035, because faster growth in public purchases is offset by slower growth in the rest.
+
+**Remaining difference (Q16).** Change in primary revenue 2027–2035, pct. of GDP:
+
+| | Ours | FM | Comment |
+|---|---|---|---|
+| Income tax and labour market contribution | −0.2 | 0.4 | FM expects a rising wage share. Ours is already slightly above its average |
+| Excise and registration tax | 0.1 | 0.4 | Both keep excise constant in DKK |
+| Share tax | 0.0 | 0.3 | DØRS also has a constant share of GDP |
+| Property taxes | 0.0 | 0.3 | We have no projection of property values or of the rules from 2024 |
+| VAT | 0.1 | 0.3 | Higher private consumption at FM |
+| Pension yield tax | 0.0 | 0.2 | DØRS is also constant from 2029 |
+| Corporate tax | −0.2 | −0.7 | |
+| Other | 0.0 | 0.0 | |
+| Depreciation | 0.3 | 0.7 | No effect on the balance |
+| **Total** | **0.0** | **1.9** | |
+
+FM's figures have one decimal, so each row is uncertain by about 0.1. This is still the main reason our fiscal space is smaller than FM's. Changes were only made where our own data or adopted law supported them, but we had seen FM's figures.
 
 ### 3.8 Interest, debt and wealth
 
@@ -620,8 +652,8 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q12 | Frequency of growth rates in the Phillips curve | None | Our gap model has no wage equation |
 | Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | None | Not used in our model |
 | Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
-| Q16 | Why FM and DØRS expect revenue to rise by about 2 pct. of GDP to 2035 | Up to 1.5 in 2035 | Reported openly; first point to examine (section 3.7) |
-| Q17 | How much public consumption is care for old people | 7–12 DKK billion in demographic pull in 2035 | Municipal accounts by function (section 3.6) |
+| Q16 | Why FM and DØRS expect revenue to rise by about 2 pct. of GDP to 2035 | Up to 1.5 in 2035 | Split by item and reported (section 3.7). Property tax and share tax are the main open items |
+| Q17 | How much public consumption is care for old people | – | Settled with the municipal accounts: DKK 60 billion in 2025 (section 3.6) |
 | Q15 | Whether DØRS also treats pandemic spending differently from FM | History only | Not checked in a primary source |
 
 FM says a review of its methods was under way in May 2025 as part of the move to MAKRO [R25]. New method notes may follow, so this note should be checked at each annual update.

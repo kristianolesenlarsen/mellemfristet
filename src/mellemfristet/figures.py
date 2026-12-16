@@ -682,6 +682,9 @@ def budget_table(own: Results, data: Benchmarks) -> pd.DataFrame:
                 row[f"Finansministeriet {y}"] = level(fm, key, y) if key else None
             row["De Økonomiske Råd 2035"] = level(dors, key, 2035) if key else None
             rows[name] = row
+        rows[f"Afskrivninger ({title.lower()})"] = {
+            f"Eget skøn {y}": depreciation[y] for y in years
+        }
         both = ours.sum(axis=1) + depreciation
         rows[f"{title} i alt"] = (
             {f"Eget skøn {y}": both[y] for y in years}
@@ -691,6 +694,50 @@ def budget_table(own: Results, data: Benchmarks) -> pd.DataFrame:
     frame = pd.DataFrame(rows).T.astype(float)
     text = frame.map(lambda v: "–" if pd.isna(v) else number(v))
     return text.where(frame.notna().any(axis=1), None)
+
+
+# Our items behind the rows in Finansministeriet's table of revenue
+REVENUE_GAP = {
+    "Indkomstskat og arbejdsmarkedsbidrag": (("personal", "labour_market"), "revenue.income"),
+    "Punktafgifter og registreringsafgift": (("excise", "registration"), "revenue.duties"),
+    "Aktieskat": (("share",), "revenue.share"),
+    "Grundskyld og ejendomsværdiskat": (("land",), "revenue.property"),
+    "Moms": (("vat",), "revenue.vat"),
+    "Pensionsafkastskat": (("pal",), "revenue.pal"),
+    "Selskabsskat": (("corporate", "north_sea"), "revenue.corporate"),
+}
+
+
+def revenue_gap(own: Results, data: Benchmarks, first: int) -> pd.DataFrame:
+    """Change in revenue from `first` to the horizon, item by item, next to the others'.
+
+    The tax on owner-occupied homes is a constant share of GDP with us, so land tax alone
+    gives the change in property taxes.
+    """
+    fm, gdp = data.latest("FM"), own.get("macro.gdp.nominal")
+    end = int(own.get("balance.actual").index[-1])
+
+    def rise(share: pd.Series) -> float:
+        return share[end] - share[first]
+
+    rows = {}
+    for name, (items, theirs) in REVENUE_GAP.items():
+        ours = sum(own.get(f"revenue.{item}") for item in items)
+        rows[name] = rise(100 * ours / gdp), rise(data.get(fm, theirs))
+    worn = data.get(fm, "expenditure.consumption_gross") - data.get(fm, "expenditure.consumption")
+    capital = own.get("expenditure.depreciation")
+    total = rise(100 * (own.get("revenue.total") + capital) / gdp)
+    written_off = rise(100 * capital / gdp), rise(worn)
+    known = [sum(pair) for pair in zip(*rows.values(), strict=True)]
+    rows["Andre indtægter"] = (
+        total - known[0] - written_off[0],
+        rise(data.get(fm, "revenue.primary")) - known[1] - written_off[1],
+    )
+    rows["Afskrivninger"] = written_off
+    rows["I alt"] = total, rise(data.get(fm, "revenue.primary"))
+    table = pd.DataFrame(rows, index=["Eget skøn", "Finansministeriet"]).T
+    table["Forskel"] = table["Eget skøn"] - table["Finansministeriet"]
+    return table
 
 
 def budget_path(own: Results, data: Benchmarks, first: int = 2015):
@@ -1057,8 +1104,11 @@ REVENUE_RULES = {
         "Pensionsafkastskat",
         "Normalt afkast på 4,5 pct. af pensionsformuen, skat på 15,3 pct.",
     ),
-    "land": ("Grundskyld", "Fast andel af BNP"),
-    "registration": ("Registreringsafgift", "Fast andel af BNP"),
+    "land": ("Grundskyld mv.", "Opgjort for indeværende år, derefter fast andel af BNP"),
+    "registration": (
+        "Registreringsafgift",
+        "Fast andel af BNP og den vedtagne stigning for elbiler",
+    ),
     "north_sea": ("Nordsøindtægter", "Fast andel af produktionsværdien i Nordsøen"),
     "other_personal": ("Andre skatter på personer", "Fast andel af BNP"),
     "other_indirect": ("Andre afgifter", "Fast andel af BNP"),
@@ -1168,7 +1218,7 @@ def use_of_services(own: Results):
     groups = {
         "Børn og uddannelse": ["day_care", "school", "upper_secondary", "university"],
         "Sygehus og læge": ["hospital", "doctor"],
-        "Pleje og handicap": ["care", "disability"],
+        "Pleje og handicap": ["nursing", "home", "disability"],
     }
     table = pd.DataFrame({name: amount[parts].sum(axis=1) for name, parts in groups.items()})
     table = table.loc[:95]

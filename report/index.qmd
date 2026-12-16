@@ -119,16 +119,7 @@ def rise(share):
     return share[horizon] - share[budget_year]
 
 
-revenue_lead = rise(data.get(fm, "revenue.primary")) - rise(own_revenue)
-revenue_known = sum(
-    rise(data.get(fm, key)) - rise(budget_shares[0][name])
-    for name, key in {
-        "Personskatter mv.": "revenue.personal",
-        "Moms": "revenue.vat",
-        "Selskabsskat": "revenue.corporate",
-        "Pensionsafkastskat": "revenue.pal",
-    }.items()
-)
+revenue_gap = figures.revenue_gap(own, data, budget_year)
 # What one more pct. of GDP is worth in fiscal space, from the effect of the target itself
 one_percent = 10 * space_run.get("space.change.target")[horizon]
 
@@ -451,8 +442,7 @@ Markdown(
         if left > -0.5
         else f"**Det er {-left:.0f} mia. kr. mere, end der er plads til.**\n\n"
     )
-    +     "Behovet til ældrepleje er sandsynligvis sat for lavt, så der kan være endnu mindre tilbage (se kapitel 8).\n\n"
-    "Resultatet er følsomt. **Prøv selv at ændre forudsætningerne under figuren.**"
+    + "Resultatet er følsomt. **Prøv selv at ændre forudsætningerne under figuren.**"
 )
 ```
 
@@ -480,12 +470,33 @@ fm_revenue, dors_revenue = data.get(fm, "revenue.primary"), data.get(dors, "reve
 Markdown(
     f"Den vigtigste forklaring er skatteindtægterne. Finansministeriet venter, at de offentlige indtægter uden renter stiger fra {number(fm_revenue[budget_year])} til "
     f"{number(fm_revenue[horizon])} pct. af BNP fra {budget_year} til {horizon}. De Økonomiske Råd venter noget lignende ({number(dors_revenue[budget_year])} til {number(dors_revenue[horizon])}). "
-    f"Hos os går de fra {number(own_revenue[budget_year])} til {number(own_revenue[horizon])}. 1 pct. af BNP svarer til omkring {one_percent:.0f} mia. kr. i {budget_year}-priser.\n\n"
-    f"Af forskellen på {number(revenue_lead)} pct.-point kan {number(revenue_known)} føres tilbage til personskat, moms, selskabsskat og "
-    "pensionsafkastskat. Resten kan vi ikke genfinde i de offentliggjorte tal. Når to institutioner er enige om en stigning, vi ikke har med, er det et tegn på, at "
-    "**vores råderum kan være sat for lavt**. Det er det første, vi vil undersøge nærmere.\n\n"
-    f"Udgangspunktet trækker den anden vej. Vores strukturelle saldo er {number(structural[budget_year])} pct. af BNP i {budget_year} mod {number(fm_structural[budget_year])} hos Finansministeriet. Vi skal "
+    + (
+        f"Hos os er de uændret {number(own_revenue[horizon])}. "
+        if number(own_revenue[budget_year]) == number(own_revenue[horizon])
+        else f"Hos os går de fra {number(own_revenue[budget_year])} til {number(own_revenue[horizon])}. "
+    )
+    + f"1 pct. af BNP svarer til omkring {one_percent:.0f} mia. kr. i {budget_year}-priser.\n\n"
+    "Tabellen viser, hvor forskellen ligger:\n\n"
+    f"- **Afskrivninger** på offentlige bygninger og anlæg ({number(abs(revenue_gap['Forskel']['Afskrivninger']))} pct.-point) tæller med som både indtægt og udgift. De ændrer hverken saldoen eller råderummet.\n"
+    f"- **Indkomstskatten** er den største forskel ({number(abs(revenue_gap['Forskel']['Indkomstskat og arbejdsmarkedsbidrag']))}). Finansministeriet venter, at lønningerne kommer til at fylde mere i økonomien. Vi måler, at de allerede ligger en smule over det normale.\n"
+    "- **Aktieskat, boligskat, moms og pensionsafkastskat** stiger også hos Finansministeriet. Hos os er de næsten konstante som andel af BNP. Det skyldes blandt andet, at vi ikke fremskriver boligpriser og aktieformuer.\n"
+    "- **Selskabsskatten** trækker den anden vej. Her venter vi et mindre fald.\n\n"
+    "Når både Finansministeriet og De Økonomiske Råd venter en stigning, vi ikke har med, er det et tegn på, at **vores råderum kan være sat for lavt**.\n\n"
+    f"Udgangspunktet hjælper os derimod. Vores strukturelle saldo er {number(structural[budget_year])} pct. af BNP i {budget_year} mod {number(fm_structural[budget_year])} hos Finansministeriet. Vi skal "
     "derfor stramme mindre for at nå målet, og det gør isoleret set vores råderum større."
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        revenue_gap.map(lambda value: number(value)),
+        f"Ændring i de offentlige indtægter fra {budget_year} til {horizon}",
+        "Pct.-point af BNP, planlagt politik",
+        bold=("I alt",),
+        note="Finansministeriets tal er beregnet ud fra offentliggjorte tal med én decimal, så små forskelle skal ikke tolkes.",
+        source=source(fm),
+    )
 )
 ```
 
@@ -521,7 +532,7 @@ HTML(
         "Indtægter og udgifter post for post",
         "Pct. af BNP, planlagt politik",
         bold=("Indtægter i alt", "Udgifter i alt"),
-        note="Tallene i alt er med afskrivninger, de enkelte poster er uden. Personskatter mv. omfatter også aktieskat, "
+        note="Afskrivninger er den samme post på begge sider og påvirker ikke saldoen. Personskatter mv. omfatter også aktieskat, "
         "ejendomsværdiskat og arbejdsmarkedsbidrag. En streg betyder, at tallet ikke er offentliggjort særskilt.",
         source=source(fm, dors),
     )
@@ -1284,7 +1295,7 @@ HTML(
 everyone = figures.equal_use(own)
 Markdown(
     "**Det demografiske træk.** Behovet for sygehuse, pleje, skoler og daginstitutioner er meget forskelligt gennem livet. Vi beregner, hvad en person i hver alder bruger i dag, "
-    "og ganger med, hvor mange der bliver i hver alder. Derudover vokser forbruget med lønningerne, så servicen følger med velstanden.\n\n"
+    "og ganger med, hvor mange der bliver i hver alder. Udgifterne til plejehjem og hjemmepleje kommer fra kommunernes regnskaber, fordi en stor del af dem er bogført som sundhed i nationalregnskabet. Derudover vokser forbruget med lønningerne, så servicen følger med velstanden.\n\n"
     "Vi antager, at fremtidens 80-årige har samme behov som nutidens. Er de sundere, er trækket mindre, end vi regner med."
 )
 ```
@@ -1296,7 +1307,7 @@ HTML(
         "Det offentlige bruger flest penge på de yngste og de ældste",
         f"Offentligt forbrug pr. person efter alder i {last}, 1.000 kr.",
         note=f"Figuren viser kun ydelser, der afhænger af alder. Dertil kommer omkring {number(everyone, 0)}.000 kr. pr. person til det, der fordeles ligeligt på alle, for eksempel politi, administration og forsvar. "
-        "Inden for daginstitutioner, skole, uddannelse og handicap antages alle i den relevante alder at bruge lige meget. Plejen er sandsynligvis sat for lavt, se afsnittet om de svage punkter.",
+        "Inden for daginstitutioner, skole, uddannelse og handicap antages alle i den relevante alder at bruge lige meget.",
         source=source(),
     )
 )
@@ -1322,6 +1333,8 @@ HTML(report.section("Trin 7: indtægterne"))
 Markdown(
     "Når lønnen stiger, stiger indkomstskatten. Når vi køber mere, stiger momsen. De store skatter følger derfor hver sit grundlag med dagens skatteregler, og vedtagne ændringer lægges oveni. "
     "For indkomstskat, arbejdsmarkedsbidrag og moms bruger vi også årets kvartalstal.\n\n"
+    "Nogle afgifter ændrer sig, fordi det allerede står i loven. Den største er registreringsafgiften: Elbiler betaler i dag kun 40 pct. af den almindelige afgift, og satsen stiger trin for trin til 100 pct. i 2036. "
+    "Vi har også den højere CO₂-afgift, passagerafgiften på fly og de seneste ændringer af el- og dieselafgifterne med.\n\n"
     "Vi bruger bevidst ikke kvartalstallene for selskabsskat og pensionsafkastskat. I statistikken er de et anslået årstal delt i fire lige store dele, altså en prognose og ikke en måling."
 )
 ```
@@ -1454,11 +1467,11 @@ HTML(report.section("De svage punkter"))
 
 ```{python}
 Markdown(
-    "- **Indtægterne.** Vores falder som andel af BNP, mens både Finansministeriet og De Økonomiske Råd venter en stigning. Vi kan kun forklare en del af forskellen.\n"
+    "- **Indtægterne.** Vores er næsten konstante som andel af BNP, mens både Finansministeriet og De Økonomiske Råd venter en stigning. Kapitel 2 viser forskellen post for post. "
+    "Boligskatten og aktieskatten er de mest usikre, fordi vi ikke fremskriver boligpriser og aktieformuer.\n"
     f"- **Væksten i {budget_year}.** Vores metode er næsten ikke bedre til at forudsige produktionen end et simpelt gennemsnit.\n"
     "- **Forsvaret.** Tidspunktet for leverancer, og om de tæller som forbrug eller investering, kan flytte mange penge mellem årene.\n"
-    "- **Ældreplejen.** I den statistik, vi bruger, står kun omkring 12 mia. kr. under alderdom. En stor del af plejen ser ud til at ligge under sundhed, "
-    "hvor forbruget stiger mindre med alderen. Det demografiske træk er derfor sandsynligvis for lavt. Flytter vi som regneeksempel 30–50 mia. kr. til pleje, stiger det fra omkring 17 til 24–30 mia. kr. i 2035.\n"
+    "- **De ældres helbred.** Vi antager, at en 80-årig om ti år har brug for lige så meget pleje som en 80-årig i dag. Bliver de ældre sundere, er det demografiske træk mindre.\n"
     "- **Ingen reaktion på politik.** Skattelettelser øger ikke arbejdsudbuddet hos os, og offentligt forbrug øger ikke væksten.\n"
     "- **Ingen bånd for usikkerhed.** Fremskrivningen er tegnet som en streg, selv om usikkerheden er stor.\n"
     "- **Kendskab til andres tal.** Finansministeriets skøn var kendt, da metoderne blev valgt. De indgår ikke i beregningen, men kan have påvirket valgene."

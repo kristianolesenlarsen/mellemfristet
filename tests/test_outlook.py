@@ -8,10 +8,12 @@ import pytest
 from mellemfristet import policy
 from mellemfristet.balance import roll
 from mellemfristet.config import load_config
+from mellemfristet.expenditure import care_for_old, depreciation, use_by_age
 from mellemfristet.figures import Results, shares
 from mellemfristet.manual import MANUAL_DIR
 from mellemfristet.outlook import CHANGES
 from mellemfristet.pipeline import STEPS, rerun
+from mellemfristet.revenue import STEP, electric_cars
 from mellemfristet.runs import load_inputs
 from mellemfristet.store import Store
 
@@ -150,6 +152,44 @@ def test_history_is_unchanged_by_the_projection(own):
 def test_need_for_services_grows_with_the_number_of_old_people(own):
     need = own["planned"].get("consumption.need")
     assert 101 < need[2035] < 106
+
+
+def test_care_is_moved_from_health_and_nothing_is_lost():
+    profiles, weight = use_by_age()
+    assert set(profiles) == set(weight.index)
+    assert weight.sum() == pytest.approx(1)
+    care = care_for_old("2025")
+    assert 55_000 < care.sum() < 65_000  # DKK million
+    assert weight["nursing"] / weight["home"] == pytest.approx(care["nursing"] / care["home"])
+    assert (weight > 0).all()
+
+
+# --- Revenue --------------------------------------------------------------------------
+
+
+def test_tax_on_electric_cars_rises_in_steps():
+    gdp = pd.Series(1000.0, range(2025, 2038))
+    extra = electric_cars(gdp, 2025)
+    assert extra[2026] == 0
+    assert extra[2030] == pytest.approx(4 * STEP)
+    assert extra[2036] == extra[2037] == pytest.approx(6 * STEP)
+    # A step that is part of the latest accounts is not counted again
+    assert electric_cars(gdp, 2028)[2028] == 0
+
+
+def test_agreed_delay_removes_the_first_step(own):
+    share = own["planned"].get("revenue.registration") / own["planned"].get("macro.gdp.nominal")
+    assert share[2027] == pytest.approx(share[2026])
+    assert share[2028] > share[2027]
+
+
+def test_depreciation_follows_investment():
+    years = range(2025, 2036)
+    past, price = pd.Series({2024: 69.0, 2025: 71.0}), pd.Series(0.0, range(2026, 2036))
+    same = depreciation(past, pd.Series(71.0, years), price)
+    more = depreciation(past, pd.Series(100.0, years), price)
+    assert same[2035] == pytest.approx(71)  # the stock is only replaced
+    assert more.loc[2025:].is_monotonic_increasing
 
 
 # --- Fiscal space ---------------------------------------------------------------------

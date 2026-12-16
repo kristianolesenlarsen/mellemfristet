@@ -74,7 +74,7 @@ def test_identities(store, base):
 def test_prices_settle_near_two_per_cent(store):
     last = store.get("macro.growth.gdp_price").iloc[-1]
     assert last == pytest.approx(2.0, abs=0.4)
-    assert store.get("macro.wage_share").iloc[-3:].between(60, 66).all()
+    assert store.get("macro.wage_share").iloc[-3:].between(59, 65).all()
 
 
 def test_variants_move_output_the_expected_way(store):

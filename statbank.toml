@@ -108,7 +108,7 @@ select = { BRANCHE = ["V", "VB", "VC"], "SÆSON" = ["Y"] }
 # Pharmaceuticals are only published annually in the national accounts ...
 [nabp36]
 table = "NABP36"
-select = { TRANSAKT = ["B1GD"], BRANCHE = ["V", "VB", "VCF"] }
+select = { TRANSAKT = ["B1GD", "D1D"], BRANCHE = ["V", "VB", "VCF"] }
 
 [nabb36]
 table = "NABB36"
@@ -218,6 +218,21 @@ select = { KOMMUNEDK = ["000"], "OPHOLD_PÅ_SYGEHUS" = ["200100", "200220", "200
 [sygus1]
 table = "SYGUS1"
 select = { "OMRÅDE" = ["000"], "KØN" = ["TOT"] }
+
+# Land tax, published for the current year already.
+[ejdsk1]
+table = "EJDSK1"
+select = { "OMRÅDE" = ["000"] }
+
+# What the government owns, which wears down every year.
+[nask]
+table = "NASK"
+select = { BEHOLD = ["LSN"], AKTIV = ["N11"], SEKTOR = ["S13"] }
+
+# ... and what the municipalities spend on care for old people (net of payments).
+[regk31]
+table = "REGK31"
+select = { "OMRÅDE" = ["000"], FUNKTION = ["53026", "53027", "53028", "53029", "53031", "53036"], DRANST = ["1"], ART = ["TOT"], PRISENHED = ["LOBM"] }
 
 [aed022]
 table = "AED022"

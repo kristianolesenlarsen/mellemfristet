@@ -29,6 +29,15 @@ REMAINS = 0.7  # share of the distance to normal left a year later, corporate an
 # The quarters for corporate and pension yield tax are only an assumed yearly figure in
 # four equal parts, and are not used (docs/method.md section 3.7).
 QUARTERLY = {"personal": "1.1.1", "labour_market": "1.1.2", "vat": "5.1.1"}
+# The registration tax on electric cars rises in steps until 2036. By the law of 2025 there
+# is one step in each of 2027-2031 and small ones afterwards; the delay agreed in 2026 is a
+# measure in policy_measures.csv. The value of a step (DKK billion, 2027 prices, after
+# changes in behaviour) is Skatteministeriet's estimate in bill L 105 (2026), and a small step is
+# worth a fifth, as in its note on the delay agreed in 2025.
+ELECTRIC_CARS = {2027: 1, 2028: 2, 2029: 3, 2030: 4, 2031: 5, 2032: 5.2, 2033: 5.4, 2034: 5.6}
+ELECTRIC_CARS |= {2035: 5.8, 2036: 6.0}
+STEP, STEP_PRICES = 0.825, 2027
+LAND_TAX = "1"  # all property taxes to municipalities, the same as 4.4 in the accounts
 SPANS = (1, 5)  # years ahead in the tests
 FIRST_TEST = 2006
 UNIT = "Mia. kr."
@@ -105,6 +114,21 @@ def history(store: Store) -> pd.DataFrame:
     return frame.dropna()
 
 
+def electric_cars(gdp: pd.Series, known: int) -> pd.Series:
+    """Extra registration tax from the steps after `known`, DKK billion."""
+    steps = pd.Series(ELECTRIC_CARS, dtype=float).reindex(gdp.index).ffill().fillna(0.0)
+    return STEP * (steps - steps[known]) * gdp / gdp[STEP_PRICES]
+
+
+def land_tax(past: pd.Series, gdp: pd.Series) -> pd.Series:
+    """A constant share of GDP after the latest year in the municipal land tax statistics."""
+    frame = load_table("ejdsk1")
+    total = frame[frame["SKATTER"] == LAND_TAX].set_index("Tid")["value"].rename(index=int)
+    last, newest = int(past.index[-1]), int(total.index[-1])
+    path = past[last] * total.loc[last:] / total[last]
+    return pd.concat([path, carry(path[newest], gdp, newest).loc[newest + 1 :]])
+
+
 def constant_share_errors(tax: pd.Series, base: pd.Series, gdp: pd.Series, span: int) -> pd.Series:
     """Errors in pct. of GDP if the tax had kept its share of the base for `span` years."""
     ratio = np.log(tax / base).dropna()
@@ -153,6 +177,8 @@ def revenue(store: Store, config: Config) -> None:
             level = (path[now] + past.loc[last, item] * ratio) / 2
             path = carry(level, base, now) + agreed(item, now)
         result[item] = path
+    result["registration"] += electric_cars(gdp, last).loc[last:]
+    result["land"] = land_tax(past["land"], gdp) + agreed("land", last)
 
     # 2. Taxes with large swings
     years = pd.Index(range(now, end + 1))

@@ -3,11 +3,11 @@
  "title": "1-2.1.1 Produktion, BVT og indkomstdannelse (36a2-gruppering)",
  "unit": "Mio. kr.",
  "updated": "2026-06-30T08:00:00",
- "retrieved": "2026-12-16T12:50:18+00:00",
+ "retrieved": "2026-12-16T19:04:42+00:00",
  "source": "https://www.statistikbanken.dk/NABP36",
  "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
  "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
- "sha256": "3f851976880ea45f37e939b6cd0e017ad5702894bbc9a3e5a07a9422072edcb2",
+ "sha256": "cbbe5a1451bb653cadd8689cf5ee853750fc99d0a1ca76d7f4f03c9946f44859",
  "query": {
   "table": "NABP36",
   "format": "BULK",
@@ -17,7 +17,8 @@
    {
     "code": "TRANSAKT",
     "values": [
-     "B1GD"
+     "B1GD",
+     "D1D"
     ]
    },
    {
