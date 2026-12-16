@@ -23,6 +23,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 
 | Path | Content |
 |---|---|
+| `docs/method.md` | How the structural balance is calculated, with sources and open questions |
 | `config.toml` | Horizon, scenarios and declared exceptions |
 | `statbank.toml` | Tables fetched from Statistics Denmark |
 | `src/mellemfristet/statbank.py` | Download, stored copies and reading of tables |

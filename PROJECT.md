@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1, 3 and 4 done (project setup, Statistics Denmark data, benchmarks). The report shows history and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
+Status: tasks 1–4 done (project setup, method review, Statistics Denmark data, benchmarks). The report shows history and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -62,23 +62,23 @@ Where a benchmark must temporarily fill a hole, the output must say so. The resu
 
 ### 3.3 Structural balance method
 
-We follow the structure FM publishes, so results can be compared line by line:
+We follow the structure FM publishes, so results can be compared line by line. Formulas, sources and open questions are in [docs/method.md](docs/method.md); this is the short version:
 
 > structural balance = actual balance − cyclical correction − corrections for special items − one-offs
 
-**Cyclical correction** = budget factor × (0.60 × employment gap + 0.40 × output gap). FM's current budget factor is about 0.70. The weights come from FM's 2017 method note; confirm they are still in use (task 2).
+**Cyclical correction** = budget factor × (0.60 × employment gap + 0.40 × output gap). FM's current budget factor is about 0.70. The weights date from 2015; FM's current tables are consistent with them. The correction also includes converting ordinary items from actual to structural GDP.
 
 **Special items**, each corrected by actual minus structural level:
 
 | Item | Structural level (starting point) |
 |---|---|
-| Pension yield tax (PAL) | Smoothed pension wealth × assumed normal return × tax rate |
+| Pension yield tax (PAL) | Five-year average of pension wealth (share of GDP) × 4.5 pct. × 15.3 pct. |
 | Corporate tax excl. North Sea | Heavily smoothed HP trend (method updated 2025) |
 | Share income tax (*aktieskat*) | Heavily smoothed HP trend (method updated 2025) |
-| Vehicle registration tax | To be determined in task 2 |
-| North Sea revenue | Seven-year moving average, with special FM rules for years with fixed ceilings |
-| Net interest and dividends | Seven-year moving average |
-| Special budget items (net) | Seven-year moving average, excluding one-offs |
+| Vehicle registration tax | Trend car sales at current tax rules (FM publishes only its result) |
+| North Sea revenue | Seven-year centred moving average; FM's special rule for ceiling years is not copied |
+| Net interest and dividends | Seven-year centred moving average |
+| Special budget items (net) | Seven-year centred moving average, excluding one-offs |
 | One-offs | Documented list, e.g. mink compensation, housing tax repayments |
 
 Details that are easy to get wrong: actual levels are measured against actual GDP, but structural levels against *structural* GDP. Moving averages also need projected values beyond the year being calculated.
@@ -114,6 +114,8 @@ Statistics Denmark's StatBank has a free API that needs no key. The tables below
 | Unemployment, labour market status | AUS07, RAS201 |
 | Population projection by age and origin | FRDK126; assumptions in FRDK326, FRDK426, FRDK526 |
 | Pension wealth | PENFOR20 (from 2014; longer history to be found) |
+| Share income tax | PSKAT1 covers residents' assessed tax only; total revenue *to be found* |
+| Capacity utilisation, wages, long unemployment series | See section 6 of the method note |
 | **Earlier data vintages** | VOFF3, VOFF12, VNAN1, VNABB10 (oldest versions seen from around 2014) |
 | Oil and gas production, car fleet and energy | Danish Energy Agency projections *(to be confirmed)* |
 | Interest rates, oil futures, exchange rates, foreign growth | Nationalbanken, ECB, IMF, OECD, European Commission *(to be confirmed)* |
@@ -177,7 +179,7 @@ Each task is meant to be handled on its own, in order unless noted. Size: S, M o
 Choose tools and create the folder structure, version control, configuration and input labels from section 3.2. Python, with files rather than a database.
 *Done when:* an empty end-to-end run completes and the choices are documented.
 
-**Task 2. Method review (M)**
+**Task 2. Method review (M)** · done 16 December 2026 · result: [docs/method.md](docs/method.md)
 Collect FM's and DØRS's current method papers. For every line in section 3.3, write down the exact formula, parameters, source and any open question. Establish the post-2017 changes, including corporate and share income tax.
 *Done when:* a method note covers every line of table 1.A.1, with each remaining uncertainty listed.
 
@@ -272,7 +274,7 @@ Tasks 1–4 and 6 give a working structural balance calculator that is checked a
 | We drift into copying FM | Input labels, rule against benchmarks in the main projection |
 | We confuse a policy target with a forecast | Separate scenarios A, B and C, clearly named in every chart |
 | PAL, corporate and share taxes are volatile and concentrated | Model them separately and first; show their contribution |
-| FM's method is only partly documented | Calculator test in task 6; log undocumented points in task 2 |
+| FM's method is only partly documented | Calculator test in task 6; undocumented points are listed in the method note, section 7 |
 | Sources change format or address | Automatic checks, stored copies, manual fallback |
 | Short history for pension wealth and some vintages | Document shortened samples; look for longer series in task 5 |
 
@@ -311,7 +313,8 @@ Tasks 1–4 and 6 give a working structural balance calculator that is checked a
 - FM, [Opdateret 2035-forløb, October 2026](https://fm.dk/udgivelser/2026/oktober/opdateret-2035-forloeb-grundlag-for-udgiftslofter-2030/) (report and data sheets; structural balance in appendix 1.A)
 - FM, [Metode til beregning af strukturel saldo](https://fm.dk/media/4y2nrlhb/finansministeriet_metode_til_beregning_af_strukturel_saldo_a.pdf) (2012, revised 2017; partly superseded)
 - FM, [Opdatering af metoden til beregning af strukturel saldo](https://fm.dk/media/jk0facpv/opdatering_af_metoden_til_beregning_af_strukturel_saldo_a.pdf)
-- *Økonomisk Redegørelse, maj 2025*, box 2.1 (updated method for corporate and share income tax, as cited by DØRS; not yet retrieved)
+- [*Økonomisk Redegørelse, maj 2025*](https://oem.dk/media/hhtliyt0/oekonomisk-redegoerelse-maj-2025_web-a.pdf), box 2.1 (updated method for corporate and share income tax)
+- All method papers: see [docs/method.md](docs/method.md), section 9
 - DØRS, [Dansk Økonomi, efterår 2026](https://dors.dk/vismandsrapporter/dansk-oekonomi-efteraar-2026) (see the background note on public finances for chapter III)
 - DØRS, [Latest assessment of fiscal targets](https://dors.dk/offentlige-finanser/finanspolitisk-vagthund/seneste-vurdering-finanspolitiske-maal)
 - Danmarks Nationalbank, [Dansk økonomi trodser global uro, September 2026](https://www.nationalbanken.dk/media/puvbfjmm/dansk-oekonomi-trodser-global-uro.pdf)
