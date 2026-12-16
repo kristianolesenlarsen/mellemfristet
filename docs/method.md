@@ -2,7 +2,7 @@
 
 This note documents how the Ministry of Finance (FM) and the Economic Councils (DØRS) calculate the structural balance, and what we do for each line. It follows the lines of FM's table 1.A.1 (October 2026). Reviewed 16 December 2026.
 
-Source codes such as [M17] are listed at the end. Uncertain points are numbered Q1–Q16 and collected in section 7. "Our choice" is a proposal until the task in question is done.
+Source codes such as [M17] are listed at the end. Uncertain points are numbered Q1–Q17 and collected in section 7. "Our choice" is a proposal until the task in question is done.
 
 ## 1. Summary
 
@@ -322,7 +322,7 @@ Two files in `data/manual` hold all policy assumptions. A person edits them and 
 
 Only changes compared with the latest observed year are added, so a measure already visible in the accounts is not counted twice (`policy.effect`).
 
-**`spending_plan.csv`**: real growth in public consumption and public investment to 2030, donations to Ukraine, and the targets for the structural balance.
+**`spending_plan.csv`**: real growth in public consumption and public investment to 2030, defence spending in pct. of GDP (NATO definition), donations to Ukraine, and the targets for the structural balance. The last value for defence is carried on.
 
 Included now: the tax reform of November 2026, the budgets for 2026 and 2027, the last step of the 2023 income tax reform and the agreed frame for lower VAT on food from 2028. Sources are in the files.
 
@@ -346,6 +346,23 @@ Included now: the tax reform of November 2026, the budgets for 2026 and 2027, th
 The drift is the 2015–2025 average: early retirement −16, students −2.5 and child benefits −1.2 pct. a year.
 
 **Demographic pull.** Each service gets a profile of use by age (hospitals, doctors, care, day care, education), weighted with public consumption by function. With unchanged use at each age, the need rises by 2.7 pct. from 2026 to 2035. We do not assume that people become healthier with age, so the pull may be too high.
+
+**Care is probably too small (Q17).** OFF25 has only DKK 12 billion under old age (10.2). Much of the care for old people seems to be counted under health (7.3) and disability (10.1), whose profiles rise less with age. As an illustration, moving 30 billion from hospitals to care raises the pull from 17 to 24 billion in 2035, and moving another 20 billion from disability raises it to 30. Municipal accounts could settle it.
+
+**Defence** (`defence.py`). The government's goal is 3.5 pct. of GDP by NATO's definition, permanently from 2030. The path is 3.50 (2026), 3.41, 3.44, 3.47 and 3.50 (2030), from DK2035 (February 2026), figure 1.1. The October 2026 projection builds on the 2027 finance bill, which keeps large defence reserves and books them as public consumption.
+
+| Step | Rule | Basis |
+|---|---|---|
+| Definition | NATO's figure is 0.2 pct. of GDP above the accounts (OFF25, function 2) | Average 2021–2022 |
+| Delay | The extra distance in 2025 (1.0) closes in equal steps to zero in 2027 | FM books the reserves as consumption from 2027. Our interpretation |
+| Investment | Same share of GDP as in 2025 (0.3) | Our choice; FM has not published a split |
+| Support abroad | Ukraine rows in the spending plan | – |
+| Public consumption | The rest: DKK 41 billion in 2025, 88 in 2027, 108 in 2030 | – |
+
+- **To 2030 nothing is added.** The plan for total consumption and investment already includes the lift. The split only shows how much of it defence takes.
+- **After 2030** defence keeps its share of GDP, and the rest of consumption follows the demographic pull and wages. Without this rule, defence would follow population and wages, which gives almost the same level: the balance in 2035 changes by 0.02 pct. of GDP.
+- **Fiscal space:** defence takes DKK 11 billion in 2030 and 14 in 2035, in 2027 prices. If less is delivered in 2027 than assumed, more of the lift comes later and the claim is larger.
+- **Sensitivity in the report:** the slider for defence changes the claim on fiscal space, phased in from 2028 to 2030. It does not change fiscal space itself.
 
 **Test.** Typical error one year ahead, pct.: pensions 1.8, disability 3.7, civil servants 1.7, early retirement 9.8, unemployment 5.6, cash benefits 4.9, sickness 5.1, students 4.4, children 2.2, housing 1.6.
 
@@ -399,8 +416,8 @@ Tests check in every year that revenue minus expenditure plus net interest equal
 
 | Scenario | Public consumption |
 |---|---|
-| A `planned` (headline) | Spending plan to 2030, then the demographic pull and wages |
-| B `neutral` | The demographic pull and wages from 2027; no plan for investment either |
+| A `planned` (headline) | Spending plan to 2030, then the demographic pull and wages, with defence at 3.5 pct. of GDP |
+| B `neutral` | The demographic pull and wages from 2027; no plan for investment or defence, so the NATO goal is not met |
 | C `target` | As A to 2027, then solved so the structural balance is −0.5 pct. in 2030 and −0.6 in 2035, with straight lines between |
 
 **Fiscal space** is the growth in public consumption since 2027 in scenario C, in 2027 prices, which is FM's definition.
@@ -604,6 +621,7 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | None | Not used in our model |
 | Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
 | Q16 | Why FM and DØRS expect revenue to rise by about 2 pct. of GDP to 2035 | Up to 1.5 in 2035 | Reported openly; first point to examine (section 3.7) |
+| Q17 | How much public consumption is care for old people | 7–12 DKK billion in demographic pull in 2035 | Municipal accounts by function (section 3.6) |
 | Q15 | Whether DØRS also treats pandemic spending differently from FM | History only | Not checked in a primary source |
 
 FM says a review of its methods was under way in May 2025 as part of the move to MAKRO [R25]. New method notes may follow, so this note should be checked at each annual update.

@@ -35,29 +35,32 @@ document.addEventListener("DOMContentLoaded", () => {
     const boxes = [...tool.querySelectorAll('input[type="checkbox"]')];
     const update = () => {
       const line = [...data.base];
-      const add = (effect, times) => effect.forEach((v, i) => { line[i] += times * v; });
+      const defence = [...data.defence];
+      const add = (effect, times, to = line) => effect.forEach((v, i) => { to[i] += times * v; });
       sliders.forEach((input, i) => {
-        const { start, unit, size, effect, decimals, sign } = data.sliders[i];
+        const { start, unit, size, effect, decimals, sign, need } = data.sliders[i];
         const value = Number(input.value);
         const shown = (sign && value > 0 ? "+" : "") + text(value, decimals) + " " + unit;
         input.parentElement.querySelector("output").textContent = shown;
         input.setAttribute("aria-valuetext", shown);
-        add(effect, (value - start) / size);
+        add(effect, (value - start) / size, need ? defence : line);
       });
       boxes.forEach((input, i) => { if (!input.checked) add(data.boxes[i].effect, 1); });
       const end = line.length - 1;
-      const free = line[end] - data.people[end];
+      const needed = defence.map((v, i) => v + data.people[i]);
+      const free = line[end] - needed[end];
       const moved = line[end] - data.base[end];
       tool.querySelector(".answer").textContent =
         `Råderummet er ${text(line[end])} mia. kr. i ${data.years[end]}` +
         (Math.abs(moved) < 0.5 ? ". " : `, ${text(Math.abs(moved))} mia. kr. ${moved > 0 ? "mere" : "mindre"} end i vores skøn. `) +
+        `Flere ældre og børn kræver ${text(data.people[end])} mia. kr., og forsvaret ${defence[end] < 0 ? "frigør" : "kræver"} ${text(Math.abs(defence[end]))}. ` +
         (free >= 0
-          ? `Når flere ældre og børn har fået samme service som i dag, er der ${text(free)} mia. kr. tilbage.`
-          : `Der mangler ${text(-free)} mia. kr., hvis flere ældre og børn skal have samme service som i dag.`);
+          ? `Så er der ${text(free)} mia. kr. tilbage til alt andet.`
+          : `Så mangler der ${text(-free)} mia. kr.`);
       if (window.Plotly) {
-        const all = [...line, ...data.base, ...data.fixed];
+        const all = [...line, ...data.base, ...data.fixed, ...needed];
         const range = [Math.min(-20, ...all) - 5, Math.max(115, ...all) + 5];
-        Plotly.update(chart, { y: [line] }, { "yaxis.range": range }, [chart.data.length - 1]);
+        Plotly.update(chart, { y: [needed, line] }, { "yaxis.range": range }, [2, chart.data.length - 1]);
       }
     };
     tool.addEventListener("input", update);

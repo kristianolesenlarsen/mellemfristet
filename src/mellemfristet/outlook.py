@@ -3,7 +3,8 @@
 Revenue and all other expenditure are known when this module starts. Consumption is
 then set by the scenario:
 
-    planned   the spending plan, afterwards demographics and prosperity
+    planned   the spending plan, afterwards demographics and prosperity, while defence
+              keeps its share of GDP
     neutral   demographics and prosperity from the first projected year
     target    solved, so the structural balance follows the government's targets
 
@@ -90,19 +91,30 @@ def structural_path(store: Store, primary: pd.Series) -> dict[str, pd.DataFrame]
 
 
 def grow(
-    level: float, start: int, volume: pd.Series, need: pd.Series, value: pd.Series, cost: pd.Series
+    level: float,
+    start: int,
+    volume: pd.Series,
+    need: pd.Series,
+    value: pd.Series,
+    cost: pd.Series,
+    defence: pd.Series | None = None,
 ) -> pd.Series:
     """Nominal consumption after `start`. `volume` is planned real growth in pct.
 
     In years without a plan each user gets services that grow in value with wages.
+    `defence` has its own path and is then not part of those services.
     """
     levels = {start: level}
     for year in range(start + 1, int(cost.index[-1]) + 1):
+        before = levels[year - 1]
         if year in volume.index:
-            change = (1 + volume[year] / 100) * (1 + cost[year] / 100)
+            levels[year] = before * (1 + volume[year] / 100) * (1 + cost[year] / 100)
+            continue
+        change = need[year] / need[year - 1] * (1 + value[year] / 100)
+        if defence is None:
+            levels[year] = before * change
         else:
-            change = need[year] / need[year - 1] * (1 + value[year] / 100)
-        levels[year] = levels[year - 1] * change
+            levels[year] = (before - defence[year - 1]) * change + defence[year]
     return pd.Series(levels)
 
 
@@ -140,9 +152,11 @@ def consumption(store: Store, config: Config) -> None:
     plan = policy.planned(policy.spending_plan(), "consumption_growth")
     plan = plan[plan.index > now]
     budget_year = int(plan.index[0]) if len(plan) else now + 1
-    if store.scenario == "neutral":
-        plan = plan.iloc[:0]
-    level = grow(known[now], now, plan, need, wages, cost)
+    military, need_other = store.get("defence.consumption.bn"), store.get("consumption.need_other")
+    if store.scenario == "neutral":  # no plan, and no lift of defence
+        level = grow(known[now], now, plan.iloc[:0], need, wages, cost)
+    else:
+        level = grow(known[now], now, plan, need_other, wages, cost, military)
     if store.scenario == "target":
         revenue, other = store.get("revenue.total"), store.get("expenditure.other_items")
         level = solve(store, level, (revenue - other).loc[now:], budget_year)
@@ -160,8 +174,12 @@ def consumption(store: Store, config: Config) -> None:
     start = level[budget_year]
     unit = f"Mia. kr., {budget_year}-priser"
     store.put("space.growth", (level.loc[budget_year:] / prices - start), unit)
-    pull = need.loc[budget_year:end] / need[budget_year] - 1
-    store.put("space.demography", start * pull, unit)
+    # What the rest of the services need, and what defence needs, out of that growth
+    pull = need_other.loc[budget_year:end] / need_other[budget_year] - 1
+    store.put("space.demography", (start - military[budget_year]) * pull, unit)
+    needed = military.loc[budget_year:end] / prices - military[budget_year]
+    store.put("space.defence", needed, unit)
+    store.put("space.gdp", store.get("macro.gdp.nominal").loc[budget_year:end] / prices, unit)
 
 
 def projected_structural(store: Store, config: Config) -> None:

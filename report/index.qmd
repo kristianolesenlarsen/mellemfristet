@@ -89,7 +89,22 @@ space_run = runs["target"]
 target = space_run.get("outlook.step.structural")
 space, people = space_run.get("space.growth"), space_run.get("space.demography")
 fm_space = data.get(fm, "space.growth")
-budget_year = int(space.index[0])
+budget_year = int(space.index[0])  # the next budget year is the near-term focus of the report
+military = space_run.get("space.defence")
+nato, defence_bn = own.get("defence.nato"), own.get("defence.consumption.bn")
+left = space[horizon] - people[horizon] - military[horizon]
+plan = policy.spending_plan(run_dir)
+budget_factor = inputs[inputs["variable"] == "budget_factor"].set_index("year")["value"]
+REPOSITORY = "https://github.com/kristianolesenlarsen/mellemfristet"
+
+
+def nearly(value):
+    return "tæt på nul" if abs(value) < 0.25 else f"på {number(value)} pct. af BNP"
+
+
+def surplus(value):
+    """'et overskud på 1,2' or 'et underskud på 1,2'."""
+    return f"et {'overskud' if value > 0 else 'underskud'} på {number(abs(value))}"
 measures = policy.measures(run_dir)
 agreements = list(measures["agreement"].drop_duplicates())
 without = pd.Series([space_run.get(f"space.change.without.{i}")[horizon] for i in range(len(agreements))], agreements)
@@ -130,14 +145,22 @@ def slider(name, key, low, high, step, size, unit, decimals=0, start=0, sign=Tru
     }
 
 
+# One tenth of a pct. of GDP more for defence, phased in over the years to 2030
+phase_in = [min((y - budget_year) / (2030 - budget_year), 1) for y in space.index]
+defence_step = [round(0.001 * v * p, 3) for v, p in zip(space_run.get("space.gdp"), phase_in, strict=True)]
 goal = round(target[horizon], 1)
 tool_settings = {
     "years": [int(y) for y in space.index],
     "base": [round(v, 3) for v in space],
     "people": [round(v, 3) for v in people],
+    "defence": [round(v, 3) for v in military],
     "fixed": [float(v) for v in fm_space],
     "sliders": [
         slider(f"Mål for strukturel saldo i {horizon}", "target", -1.0, 0.0, 0.1, -0.1, "pct. af BNP", 1, goal, False),
+        {
+            **{"name": "Forsvarsudgifter fra 2030", "low": 2.0, "high": 5.0, "step": 0.1, "start": round(nato[2030], 1)},
+            **{"size": 0.1, "unit": "pct. af BNP", "decimals": 1, "sign": False, "effect": defence_step, "need": True},
+        },
         slider("Ekstra produktivitetsvækst pr. år", "productivity", -0.5, 1.0, 0.1, 0.1, "pct.-point", 1),
         slider("Flere i beskæftigelse", "employment", -50, 100, 10, 10, "tusind personer"),
         slider("Skattelettelser", "tax", -30, 30, 1, 1, "mia. kr. om året"),
@@ -175,12 +198,16 @@ HTML(
     key_figures(
         [
             (
-                number(structural[last]),
-                f"Strukturel saldo i {last}",
-                f"Pct. af BNP, eget skøn. Varianter: {number(low)} til {number(high)}",
+                number(structural[budget_year]),
+                f"Strukturel saldo i {budget_year}",
+                f"Pct. af BNP. Finansministeriet: {number(fm_structural[budget_year])}",
+            ),
+            (
+                number(actual[budget_year]),
+                f"Faktisk saldo i {budget_year}",
+                f"Pct. af BNP. Finansministeriet: {number(data.get(fm, 'balance.actual')[budget_year])}",
             ),
             (number(structural[2030]), "Strukturel saldo i 2030", "Pct. af BNP, planlagt politik"),
-            (number(actual[horizon]), f"Faktisk saldo i {horizon}", "Pct. af BNP, planlagt politik"),
             (number(space[horizon], 0), f"Råderum i {horizon}", f"Mia. kr., {budget_year}-priser. Stigning i forbruget siden {budget_year}"),
         ]
     )
@@ -191,11 +218,10 @@ HTML(
 no_lift = runs["neutral"].get("outlook.step.structural").loc[last + 1 :].min()
 breach = [y for y in structural.loc[last + 1 :].index if structural[y] < figures.LIMIT]
 Markdown(
-    f"- **De offentlige finanser er stærke i dag.** I {last} var der et strukturelt overskud på {number(structural[last])} pct. af BNP. "
-    f"Finansministeriet skønner {number(fm_structural[last])} og De Økonomiske Råd {number(dors_structural[last])}. Vi vurderer, at en mindre "
-    "del af overskuddet skyldes gode konjunkturer.\n"
-    f"- **Overskuddet er væk i {last + 2}.** Højere forbrug, især til forsvaret, og lavere skatter vender den strukturelle saldo til "
-    f"{number(structural[last + 2])} pct. Det er tæt på Finansministeriets skøn på {number(fm_structural[last + 2])}.\n"
+    f"- **Overskuddet er væk i {budget_year}.** Vi skønner en faktisk saldo {nearly(actual[budget_year])} og et strukturelt "
+    f"{surplus(structural[budget_year])[3:]} pct. af BNP, når vi renser for konjunkturer og andre midlertidige forhold. Finansministeriet skønner "
+    f"{number(fm_structural[budget_year])} og De Økonomiske Råd {number(dors_structural[budget_year])}. Det er især højere forbrug, blandt andet til "
+    "forsvaret, og lavere skatter, der svækker saldoen.\n"
     + (
         f"- **Planerne er for dyre, hvis vi har ret.** Med planlagt politik når underskuddet over budgetlovens grænse på 1 pct. i "
         f"{breach[0]}."
@@ -203,9 +229,11 @@ Markdown(
         if breach
         else ""
     )
-    + f"- **Råderummet er mindre end hos Finansministeriet.** Vi skønner {space[horizon]:.0f} mia. kr. i {horizon} mod {number(fm_space[horizon])}. "
+    + f"- **Forsvaret bliver løftet varigt.** Udgifterne følger regeringens plan: {number(nato[budget_year])} pct. af BNP i {budget_year} og {number(nato[2030])} pct. "
+    f"hvert år fra 2030. Det meste af løftet ligger før {budget_year}, men forsvaret bruger yderligere {military[horizon]:.0f} mia. kr. af råderummet frem mod {horizon}.\n"
+    f"- **Råderummet er mindre end hos Finansministeriet.** Vi skønner {space[horizon]:.0f} mia. kr. i {horizon} mod {number(fm_space[horizon])}. "
     "Forskellen skyldes mest, at vi venter lavere skatteindtægter. Her kan vi være for forsigtige. Får Finansministeriet ret, bliver også "
-    "underskuddene efter 2027 mindre.\n"
+    f"underskuddene efter {budget_year} mindre.\n"
     f"- **Skønnet er usikkert.** Alene nye tal ændrer typisk den strukturelle saldo for et givet år med "
     f"{number(figures.typical_revision(known_balance, own.get('own.structural.real_time')))} pct. af BNP, og usikkerheden vokser med årene."
 )
@@ -257,14 +285,14 @@ HTML(report.chapter(f"Saldoen frem mod {horizon}"))
 breach = [y for y in structural.loc[last + 1 :].index if structural[y] < figures.LIMIT]
 weak = history[last] - actual[horizon]
 Markdown(
-    f"Det store overskud forsvinder hurtigt. I {last} var den faktiske saldo {number(actual[last])} pct. af BNP. Med den "
-    f"planlagte politik er den tæt på nul i {last + 2} og {number(actual[horizon])} pct. i {horizon}.\n\n"
+    f"I {budget_year} er den faktiske saldo {nearly(actual[budget_year])}. Så sent som i {last} var der et overskud på {number(actual[last])} pct. Med den "
+    f"planlagte politik fortsætter svækkelsen, og i {horizon} er saldoen {number(actual[horizon])} pct.\n\n"
     "Resultatet afhænger mest af, hvor hurtigt det offentlige forbrug vokser. Det er et politisk valg, så vi viser tre "
     "forløb:\n\n"
     "- **Planlagt politik** er vores hovedforløb. Forbrug og investeringer følger regeringens planer til og med 2030. "
-    "Derefter vokser forbruget med antallet af brugere og med lønningerne.\n"
+    "Derefter vokser forbruget med antallet af brugere og med lønningerne, mens forsvaret holdes på 3,5 pct. af BNP.\n"
     f"- **Neutral politik** lader forbruget følge brugere og lønninger allerede fra {last + 2}. Det viser, hvad der sker uden "
-    "et planlagt løft, blandt andet til forsvaret.\n"
+    "et planlagt løft. Forsvaret får altså heller ikke flere penge og når ikke regeringens mål.\n"
     f"- **Regeringens mål opfyldes** vender spørgsmålet om: Hvor meget kan forbruget vokse, hvis den strukturelle saldo skal være "
     f"{number(target[2030])} pct. i 2030 og {number(target[horizon])} pct. i {horizon}? Svaret er råderummet i næste kapitel."
 )
@@ -305,7 +333,7 @@ Markdown(
 HTML(
     report.figure(
         figures.actual_balance(runs, data),
-        f"Den faktiske saldo falder fra {number(actual[last])} til omkring nul på to år",
+        f"Den faktiske saldo er {nearly(actual[budget_year])} i {budget_year} og svækkes derefter",
         "Faktisk offentlig saldo, pct. af BNP",
         note="Den faktiske saldo er den, der kan aflæses i regnskabet." + newer,
         source=source(fm, dors, nb),
@@ -412,9 +440,18 @@ Markdown(
     f"Det finanspolitiske råderum er den stigning i det offentlige forbrug, der er plads til fra {budget_year}, hvis regeringens mål for den "
     "strukturelle saldo skal holde. Pengene kan også bruges på skattelettelser, højere overførsler eller flere investeringer. "
     "Så bliver der tilsvarende mindre til forbrug.\n\n"
-    f"Vi skønner, at råderummet er omkring {space[2030]:.0f} mia. kr. i 2030 og {space[horizon]:.0f} mia. kr. i {horizon}. Af dem skal omkring {people[horizon]:.0f} mia. kr. "
-    "bruges på at give flere ældre og børn samme service som i dag. Finansministeriets råderum er "
+    f"Vi skønner, at råderummet er omkring {space[2030]:.0f} mia. kr. i 2030 og {space[horizon]:.0f} mia. kr. i {horizon}. Finansministeriets er "
     f"{number(fm_space[horizon])} mia. kr. i {horizon}, altså meget større.\n\n"
+    f"To ting lægger beslag på pengene, før der kan prioriteres nyt. I {horizon} koster det omkring {people[horizon]:.0f} mia. kr. at give flere ældre og børn samme service "
+    f"som i dag. Forsvaret skal bruge omkring {military[horizon]:.0f} mia. kr. mere end i {budget_year} for at nå 3,5 pct. af BNP og blive der. "
+    + (
+        f"**Det efterlader kun {left:.0f} mia. kr. til alt andet.**\n\n"
+        if left >= 0.5
+        else "**Så er der stort set intet tilbage.**\n\n"
+        if left > -0.5
+        else f"**Det er {-left:.0f} mia. kr. mere, end der er plads til.**\n\n"
+    )
+    +     "Behovet til ældrepleje er sandsynligvis sat for lavt, så der kan være endnu mindre tilbage (se kapitel 8).\n\n"
     "Resultatet er følsomt. **Prøv selv at ændre forudsætningerne under figuren.**"
 )
 ```
@@ -427,7 +464,7 @@ HTML(
         f"Råderummet frem mod {horizon} – og hvad det afhænger af",
         f"Stigning i det offentlige forbrug siden {budget_year}, mia. kr. i {budget_year}-priser",
         note="Figuren lægger virkningen af hver ændring sammen. Det rammer modellens egen beregning inden for omkring 1 mia. kr. i vores "
-        "test. Ændringer i skat, investeringer og beskæftigelse slår igennem fra "
+        "test. Forsvarsudgifterne ændrer ikke selve råderummet, men hvor meget der er tilbage til andet. Ændringer i skat, investeringer og beskæftigelse slår igennem fra "
         f"{budget_year + 1}. Skattelettelser og aftaler antages ikke at ændre arbejdsudbuddet.",
         source=source(fm),
     )
@@ -487,6 +524,37 @@ HTML(
         note="Tallene i alt er med afskrivninger, de enkelte poster er uden. Personskatter mv. omfatter også aktieskat, "
         "ejendomsværdiskat og arbejdsmarkedsbidrag. En streg betyder, at tallet ikke er offentliggjort særskilt.",
         source=source(fm, dors),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Løftet af forsvaret"))
+```
+
+```{python}
+Markdown(
+    f"Regeringen vil bruge {number(nato[2030])} pct. af BNP på forsvaret hvert år fra 2030. Planen er {number(nato[last + 1], 2)} pct. i {last + 1}, "
+    f"{number(nato[budget_year], 2)} i {budget_year}, {number(nato[budget_year + 1], 2)} i {budget_year + 1}, {number(nato[budget_year + 2], 2)} i {budget_year + 2} og "
+    f"{number(nato[2030], 2)} fra 2030.\n\n"
+    "**Niveauet er altså næsten nået, men indholdet ændrer sig.** Støtten til Ukraine fylder meget i dag og falder efter planen bort, mens Danmarks eget forsvar vokser. "
+    f"Den del, der er offentligt forbrug, stiger efter vores skøn fra {defence_bn[last]:.0f} mia. kr. i {last} til {defence_bn[budget_year]:.0f} i {budget_year} og {defence_bn[2030]:.0f} i 2030.\n\n"
+    "Frem til 2030 er løftet en del af regeringens plan for det samlede forbrug, så vi lægger det ikke oveni. Efter 2030 lader vi forsvaret vokse i takt med BNP, "
+    "så målet holdes."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.defence(own),
+        f"Forsvaret når {number(nato[2030])} pct. af BNP i 2030 og bliver der",
+        "Forsvarsudgifter, pct. af BNP",
+        note="Linjen er NATO's opgørelse og regeringens plan, søjlerne er vores opdeling. NATO tæller mere med end nationalregnskabet, blandt andet udgifter "
+        "uden for Forsvarsministeriet og materiel, der endnu ikke er leveret. Regeringen har ikke offentliggjort, hvordan pengene fordeles på forbrug og investeringer, så "
+        f"søjlerne fra {last + 1} er usikre. Planen for 2027–2029 er aflæst af en figur.",
+        source=source()[:-1]
+        + "; Finansministeriet, [Økonomisk Redegørelse, december 2026](https://svmn.dk/media/ihzbxhmf/oekonomisk-redegoerelse-december-2026_v2.pdf), og DK2035, februar 2026.",
     )
 )
 ```
@@ -1063,13 +1131,279 @@ HTML(
 HTML(report.chapter("Metode og datagrundlag"))
 ```
 
-Vi følger den samme overordnede opskrift som Finansministeriet, så resultaterne kan sammenlignes led for led. Alle skøn er vores egne, og andres prognoser bruges kun til sammenligning. Politikken tager vi derimod fra officielle dokumenter: regeringens planer for forbrug og investeringer, dens mål for saldoen og de beregnede virkninger af indgåede aftaler.
+Dette kapitel viser, hvad der sker fra rå tal til færdig saldo. Det er skrevet, så man kan følge med uden at læse kode. Den fulde dokumentation med formler, tests og åbne spørgsmål ligger [på GitHub](https://github.com/kristianolesenlarsen/mellemfristet/blob/main/docs/method.md) (på engelsk).
+
+Vi følger den samme overordnede opskrift som Finansministeriet, så resultaterne kan sammenlignes led for led, men vi fylder den ud med egne skøn. Når to beregninger bruger samme opskrift og giver forskellige svar, kan man se, hvilken vurdering der skiller dem.
 
 ```{python}
-HTML(report.section("Kontrol af beregningen"))
+HTML(report.section("Hvad vi bruger, og hvad vi ikke bruger"))
 ```
 
-For at sikre, at forskellene skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på Finansministeriets egne tal.
+Alle tal i beregningen har en mærkat, der fortæller, hvor de kommer fra. Andres prognoser har deres egen mærkat, og programmet stopper med en fejl, hvis fremskrivningen forsøger at bruge dem. De bruges først, når resultatet er færdigt og skal sammenlignes.
+
+```{python}
+kinds = {
+    "data": ("Statistik", "Regnskabstal, priser, beskæftigelse", "Ja"),
+    "parameter": ("Faste størrelser", "Skattesatser, budgetfaktoren, normalt pensionsafkast", "Ja"),
+    "policy": ("Politik og engangsforhold", "Aftaler, regeringens udgiftsplan, kompensation under covid-19", "Ja"),
+    "benchmark": ("Andres prognoser", "Finansministeriet, De Økonomiske Råd, Nationalbanken", "Nej, kun sammenligning"),
+}
+HTML(
+    report.table(
+        pd.DataFrame(
+            {name: {"Eksempler": example, "Indgår i fremskrivningen": used} for name, example, used in kinds.values()}
+        ).T,
+        "Fire slags tal",
+        note="Regeringens udgiftsplan og aftalerne ligger i to særskilte filer, se trin 8.",
+        text=True,
+    )
+)
+```
+
+Der er én gråzone. Regeringens plan for forbruget i 2029 og 2030 bygger på, hvad Finansministeriet selv mener, der er råd til. I de to år afspejler vores hovedforløb derfor delvist Finansministeriets syn. Det gælder ikke forløbet, hvor regeringens mål opfyldes, for der beregner vi selv forbruget.
+
+```{python}
+HTML(report.section("Beregningen trin for trin"))
+```
+
+Beregningen består af ti trin. I hvert trin er der mindst ét valg, som en anden kunne have truffet anderledes. Resten af kapitlet gennemgår trinene et for et.
+
+```{python}
+ten_steps = [
+    ("1. Konjunkturgabet", "Deler produktion og beskæftigelse i en normal udvikling og et midlertidigt udsving", "Hvor jævn den normale udvikling skal være"),
+    ("2. Normale niveauer", "Finder det normale niveau for syv poster, der svinger meget", "Udjævningen af selskabs- og aktieskat"),
+    ("3. Saldoen hidtil", f"Renser regnskabet for hvert år fra 2001 til {last}", "Hvilke beløb der er engangsforhold"),
+    ("4. Arbejdsstyrken", "Ganger befolkningen efter alder, køn og herkomst med andelen i arbejde", "Om stadig flere kommer i arbejde"),
+    ("5. BNP, løn og priser", "Ganger beskæftigelse med arbejdstid og produktivitet", "Væksten i produktiviteten"),
+    ("6. Udgifter", "Fremskriver overførsler, investeringer og forsvar post for post", "Regeringens plan til 2030"),
+    ("7. Indtægter", "Lader hver skat følge sit eget grundlag", "Hvilke skatter der følger med BNP"),
+    ("8. Offentligt forbrug", "Sætter forbruget i tre forløb", "Den politik, der forudsættes"),
+    ("9. Renter og gæld", "Fører gæld og formue frem år for år", "Renten bliver på det nuværende niveau"),
+    ("10. Strukturel saldo", "Renser den fremskrevne saldo som i trin 3", "De samme som i trin 1 og 2"),
+]
+HTML(
+    report.table(
+        pd.DataFrame({name: {"Hvad vi gør": what, "Vigtigste valg": choice} for name, what, choice in ten_steps}).T,
+        "Ti trin fra data til strukturel saldo",
+        note="Trin 6 kommer før 7, fordi der betales skat af mange overførsler.",
+        text=True,
+    )
+)
+```
+
+```{python}
+HTML(report.section("Trin 1–3: hvad er normalt?"))
+```
+
+```{python}
+Markdown(
+    "**Konjunkturgabet.** Vi ser på fem kvartalsserier siden 1990: produktion, beskæftigelse, arbejdstid, ledighed og industriens kapacitetsudnyttelse. Modellen antager, at "
+    "de har ét fælles udsving, konjunkturen, oven på hver sin langsomme tendens. Afstanden til tendensen er gabet. Beskæftigelsen vægter 60 pct. og produktionen 40 pct. "
+    "Medicinalindustrien holdes udenfor, fordi dens store vækst ikke skyldes danske konjunkturer.\n\n"
+    "**Budgetfaktoren.** Når gabet stiger med 1 pct., bliver saldoen omkring 0,7 pct. af BNP bedre, fordi der kommer mere i skat, og færre er på dagpenge. "
+    "Faktoren er beregnet af Finansministeriet. Den beskriver, hvordan skatter og ydelser virker, og er ikke en prognose.\n\n"
+    "**De særlige poster.** Syv poster svinger mere end konjunkturen eller på andre tidspunkter. Hver får sit eget normale niveau:\n\n"
+    "- Selskabsskat og aktieskat: en glat kurve gennem de historiske tal.\n"
+    "- Pensionsafkastskat: et normalt afkast på 4,5 pct. af den gennemsnitlige pensionsformue gange skatten på 15,3 pct.\n"
+    "- Registreringsafgift, nordsøindtægter, nettorenter og specielle budgetposter: i hovedsagen et gennemsnit over syv år."
+)
+```
+
+```{python}
+HTML(
+    report.box(
+        "Formlen for den strukturelle saldo",
+        "*Strukturel saldo = faktisk saldo − konjunktur − (særlige poster − deres normale niveau) − engangsforhold*",
+        "Konjunkturen er budgetfaktoren gange konjunkturgabet. Dertil kommer en lille omregning, fordi den strukturelle saldo måles i forhold til det BNP, landet ville have i et normalt år.",
+        "Finansministeriet nævner kun omregningen i en tabelnote. Uden den kan vi ikke genskabe alle de offentliggjorte tal. Med den passer alle de år, vi har kunnet teste, når der tages højde for afrunding.",
+    )
+)
+```
+
+```{python}
+Markdown(f"Tabellen viser hele regnestykket for {budget_year} i hovedforløbet. Et minus betyder, at saldoen bliver lavere, når vi renser for posten.")
+```
+
+```{python}
+HTML(
+    report.table(
+        figures.worked_example(own, budget_factor, budget_year),
+        f"Fra faktisk til strukturel saldo i {budget_year}, linje for linje",
+        "Pct. af BNP, planlagt politik",
+        bold=("Faktisk saldo", "Strukturel saldo"),
+        note="De særlige posters normale niveau er i pct. af strukturelt BNP. To decimaler gør det muligt at regne efter. Så præcise er tallene ikke.",
+        source=source(),
+        text=True,
+    )
+)
+```
+
+```{python}
+HTML(report.section("Trin 4 og 5: økonomien"))
+```
+
+```{python}
+Markdown(
+    "Ingen ved, om der kommer en krise i 2029. Vi spørger i stedet, hvad økonomien kan producere, når den hverken er overophedet eller i krise.\n\n"
+    "- **Hvor mange arbejder?** Danmarks Statistiks befolkningsfremskrivning ganges med andelen i arbejde for hver alder, køn og herkomst. Når pensionsalderen stiger et år, "
+    "flytter vi de ældres mønster et år.\n"
+    "- **Hvor meget producerer de?** Produktiviteten pr. time nærmer sig gennemsnittet siden 2000. Den betyder meget: 0,1 pct.-point mere om året giver "
+    f"{number(space_run.get('space.change.productivity')[horizon])} mia. kr. mere i råderum i {horizon}.\n"
+    "- **Hvornår er gabet væk?** Det lukker i det tempo, som tidligere udsving er forsvundet i.\n"
+    "- **Hvad sker der med løn og priser?** Lønnen stiger med 2 pct. plus væksten i produktiviteten og lidt ekstra, når der er mangel på arbejdskraft. Priserne stiger med omkring 2 pct.\n\n"
+    "Beregningen har en vigtig begrænsning: **Økonomien reagerer ikke på den førte politik.** Flere penge til forsvaret giver hos os hverken højere vækst eller højere løn. "
+    "Det gør de tre forløb lette at sammenligne, men vi kan undervurdere presset på økonomien, når det offentlige forbrug løftes hurtigt."
+)
+```
+
+```{python}
+HTML(report.section("Trin 6: udgifterne"))
+```
+
+```{python}
+Markdown(
+    f"Hver udgift begynder i det seneste regnskab fra {last}. De store poster flyttes til {last + 1} med de kvartalstal, der allerede er kommet. Derefter følger hver post sin egen regel. "
+    "Satsregulering betyder, at ydelserne følger lønudviklingen to år tidligere."
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        figures.rules(own, "expenditure", budget_year),
+        "Sådan fremskriver vi de offentlige udgifter",
+        "Planlagt politik",
+        note="Uden renter og afskrivninger. Indgåede aftaler lægges oveni. Faldet for efterløn, SU og børneydelser er gennemsnittet for 2015–2025.",
+        source=source(),
+        text=True,
+    )
+)
+```
+
+```{python}
+everyone = figures.equal_use(own)
+Markdown(
+    "**Det demografiske træk.** Behovet for sygehuse, pleje, skoler og daginstitutioner er meget forskelligt gennem livet. Vi beregner, hvad en person i hver alder bruger i dag, "
+    "og ganger med, hvor mange der bliver i hver alder. Derudover vokser forbruget med lønningerne, så servicen følger med velstanden.\n\n"
+    "Vi antager, at fremtidens 80-årige har samme behov som nutidens. Er de sundere, er trækket mindre, end vi regner med."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.use_of_services(own),
+        "Det offentlige bruger flest penge på de yngste og de ældste",
+        f"Offentligt forbrug pr. person efter alder i {last}, 1.000 kr.",
+        note=f"Figuren viser kun ydelser, der afhænger af alder. Dertil kommer omkring {number(everyone, 0)}.000 kr. pr. person til det, der fordeles ligeligt på alle, for eksempel politi, administration og forsvar. "
+        "Inden for daginstitutioner, skole, uddannelse og handicap antages alle i den relevante alder at bruge lige meget. Plejen er sandsynligvis sat for lavt, se afsnittet om de svage punkter.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+Markdown(
+    "**Forsvaret** afhænger ikke af befolkningens alder og har derfor sin egen beregning. Regeringens mål er en andel af BNP efter NATO's definition, som er bredere end "
+    "nationalregnskabets. Vi oversætter i tre skridt:\n\n"
+    f"1. **Definitionen.** I 2021–2022 lå NATO's tal {number(own.get('defence.definition')[last])} pct. af BNP over nationalregnskabets. Vi antager, at den forskel er fast.\n"
+    f"2. **Forsinkelsen.** I {last} var afstanden vokset med yderligere {number(own.get('defence.delay')[last])} pct. af BNP. Vi tolker det især som udgifter til materiel, der endnu ikke er leveret. Den lukker vi frem mod {budget_year}, "
+    "fordi Finansministeriet teknisk regner de store forsvarsreserver som forbrug fra det år.\n"
+    f"3. **Fordelingen.** Investeringerne holdes på {number(own.get('defence.investment')[last])} pct. af BNP som i {last}, støtten til Ukraine følger Ukrainefonden, og resten er offentligt forbrug.\n\n"
+    "Til og med 2030 viser opdelingen kun, hvad forsvaret fylder, for løftet er allerede med i regeringens samlede plan. Efter 2030 vokser forsvaret med BNP og resten af forbruget med brugere og løn."
+)
+```
+
+```{python}
+HTML(report.section("Trin 7: indtægterne"))
+```
+
+```{python}
+Markdown(
+    "Når lønnen stiger, stiger indkomstskatten. Når vi køber mere, stiger momsen. De store skatter følger derfor hver sit grundlag med dagens skatteregler, og vedtagne ændringer lægges oveni. "
+    "For indkomstskat, arbejdsmarkedsbidrag og moms bruger vi også årets kvartalstal.\n\n"
+    "Vi bruger bevidst ikke kvartalstallene for selskabsskat og pensionsafkastskat. I statistikken er de et anslået årstal delt i fire lige store dele, altså en prognose og ikke en måling."
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        figures.rules(own, "revenue", budget_year),
+        "Sådan fremskriver vi de offentlige indtægter",
+        "Planlagt politik",
+        note="Uden renter og afskrivninger. Indgåede aftaler er med. Punktafgifterne er midlertidigt sat ned i 2027 og stiger derfor igen i 2028.",
+        source=source(),
+        text=True,
+    )
+)
+```
+
+```{python}
+HTML(report.section("Trin 8: politikken og råderummet"))
+```
+
+Fremtidig politik kan ikke beregnes. Den skal forudsættes. Forudsætningerne ligger i to filer, som kan åbnes og ændres uden at røre koden. Derefter regnes hele rapporten om.
+
+```{python}
+HTML(
+    report.table(
+        figures.spending_plan_table(own, plan, range(last + 1, 2031)),
+        "Regeringens plan, som vi har lagt den ind",
+        note="En streg betyder, at planen ikke har et tal. Investeringerne i 2027 og 2028 er i årets priser, i 2029 og 2030 i 2027-priser. Donationerne er i 2026-priser. "
+        "Filen hedder data/manual/spending_plan.csv og har en kilde til hvert tal.",
+        source="Finansministeriet: Økonomisk Redegørelse, december 2026, Opdateret 2035-forløb, oktober 2026, og DK2035, februar 2026; Udenrigsministeriet.",
+    )
+)
+```
+
+```{python}
+Markdown(
+    "**Sådan finder vi råderummet.** Vi begynder med et gæt på forbruget, beregner den strukturelle saldo og ser, hvor langt den er fra regeringens mål. Er saldoen for god, hæves forbruget, "
+    "og omvendt. Det gentages, til målet er ramt i alle år. Råderummet er det fundne forbrug minus forbruget i "
+    f"{budget_year}, regnet i {budget_year}-priser.\n\n"
+    f"For {horizon} ser det sådan ud i mia. kr.:"
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        pd.DataFrame(
+            {
+                f"Forbrug i {horizon}, der opfylder målet": number(space_run.get("expenditure.consumption")[budget_year] + space[horizon], 0),
+                f"− Forbrug i {budget_year}": number(-space_run.get("expenditure.consumption")[budget_year], 0),
+                "Råderum": number(space[horizon], 0),
+                "− Samme service til flere ældre og børn": number(-people[horizon], 0),
+                "− Forsvar på 3,5 pct. af et større BNP": number(-military[horizon], 0),
+                "Tilbage til alt andet": number(left, 0),
+            },
+            index=["Mia. kr."],
+        ).T,
+        f"Fra forbrug til råderum i {horizon}",
+        f"{budget_year}-priser",
+        bold=("Råderum", "Tilbage til alt andet"),
+        note="Forbruget er uden afskrivninger. Afrunding kan give små forskelle.",
+        source=source(),
+    )
+)
+```
+
+Skyderne under råderumsfiguren bygger på rigtige modelberegninger. Modellen er kørt igen for hver forudsætning, og figuren lægger virkningerne sammen.
+
+```{python}
+HTML(report.section("Trin 9 og 10: gælden og den endelige saldo"))
+```
+
+Renterne beregnes af gælden og formuen ved årets begyndelse. Et underskud øger gælden, og hvert år får en ottendedel af gælden den aktuelle rente. Udlån til for eksempel studerende og almene boliger vokser med BNP og finansieres med gæld. Derfor kan gælden stige, selv om saldoen er nul.
+
+Til sidst renser vi den fremskrevne saldo på samme måde som de historiske år. Gennemsnittene over syv år bruger nu vores egne tal for de kommende år. Automatiske tests kontrollerer, at indtægter minus udgifter plus nettorenter giver saldoen i hvert eneste år, og at gæld og formue følger af den.
+
+```{python}
+HTML(report.section("Hvad har vi testet?"))
+```
+
+For at sikre, at forskellene til Finansministeriet skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på Finansministeriets egne tal.
 
 ```{python}
 HTML(
@@ -1084,8 +1418,68 @@ HTML(
 )
 ```
 
+Det viser, at formlen er rigtig. Det viser ikke, at vores skøn er gode. Derfor har vi også ladet de enkelte metoder forudsige år, hvor vi kender svaret.
+
 ```{python}
-HTML(report.section("Engangsforhold"))
+def typical(name, decimals=1):
+    return number(figures.rms(own.get(name)), decimals)
+
+
+tests = [
+    ("Strukturel saldo", "Beregnet igen uden de senere år", f"{number(revision)} pct. af BNP"),
+    ("Konjunkturgab", "Beregnet igen uden de senere år", f"{number(gap_revision)} pct.-point"),
+    ("Produktion", "Vækst et år frem", f"{number(error['output', 'model1'])} pct.-point"),
+    ("Beskæftigelse", "Vækst et år frem", f"{number(error['employment', 'model1'])} pct.-point"),
+    ("Beskæftigelse under 60 år", "Niveau fem år frem, kendt befolkning", f"{number(test_error)} pct."),
+    ("Indkomstskat", "Fem år frem, kendt grundlag", f"{typical('revenue.test.personal.rule5')} pct. af BNP"),
+    ("Moms", "Fem år frem, kendt grundlag", f"{typical('revenue.test.vat.rule5')} pct. af BNP"),
+    ("Folkepension", "Et år frem, kendt befolkning", f"{typical('expenditure.test.pension')} pct."),
+    ("Dagpenge mv.", "Et år frem, kendt ledighed", f"{typical('expenditure.test.unemployment')} pct."),
+]
+HTML(
+    report.table(
+        pd.DataFrame({name: {"Test": what, "Typisk fejl": size} for name, what, size in tests}).T,
+        "Hvor langt ved siden af har metoderne været?",
+        note="Typisk fejl er kvadratroden af den gennemsnitlige kvadrerede fejl. Testene bruger nutidens reviderede tal, så fejlene ville have været større dengang. "
+        "Den samlede fremskrivning til 2035 er ikke testet på ældre data.",
+        source=source(),
+        text=True,
+    )
+)
+```
+
+```{python}
+HTML(report.section("De svage punkter"))
+```
+
+```{python}
+Markdown(
+    "- **Indtægterne.** Vores falder som andel af BNP, mens både Finansministeriet og De Økonomiske Råd venter en stigning. Vi kan kun forklare en del af forskellen.\n"
+    f"- **Væksten i {budget_year}.** Vores metode er næsten ikke bedre til at forudsige produktionen end et simpelt gennemsnit.\n"
+    "- **Forsvaret.** Tidspunktet for leverancer, og om de tæller som forbrug eller investering, kan flytte mange penge mellem årene.\n"
+    "- **Ældreplejen.** I den statistik, vi bruger, står kun omkring 12 mia. kr. under alderdom. En stor del af plejen ser ud til at ligge under sundhed, "
+    "hvor forbruget stiger mindre med alderen. Det demografiske træk er derfor sandsynligvis for lavt. Flytter vi som regneeksempel 30–50 mia. kr. til pleje, stiger det fra omkring 17 til 24–30 mia. kr. i 2035.\n"
+    "- **Ingen reaktion på politik.** Skattelettelser øger ikke arbejdsudbuddet hos os, og offentligt forbrug øger ikke væksten.\n"
+    "- **Ingen bånd for usikkerhed.** Fremskrivningen er tegnet som en streg, selv om usikkerheden er stor.\n"
+    "- **Kendskab til andres tal.** Finansministeriets skøn var kendt, da metoderne blev valgt. De indgår ikke i beregningen, men kan have påvirket valgene."
+)
+```
+
+```{python}
+HTML(report.section("Lavet med AI og åbent for alle"))
+```
+
+```{python}
+Markdown(
+    "Kode, metodevalg, tekst og figurer er lavet af en AI-model, som et menneske har styret gennem samtale. Automatiske tests kontrollerer regnestykkerne, men ingen fagperson har gennemgået metode eller resultater. "
+    "Tal, der er tastet ind i hånden, for eksempel aftaler og engangsforhold, har en kilde i filen, men kan være læst forkert.\n\n"
+    f"Koden, de hentede tal fra Danmarks Statistik og filerne med politik ligger på [GitHub]({REPOSITORY}) sammen med en [vejledning til at køre beregningen]({REPOSITORY}/blob/main/docs/usage.md). "
+    "De andre institutioners prognoser ligger der ikke, fordi vi ikke har fundet vilkår, der klart tillader det. Fremskrivningen kan køres uden dem, men sammenligningerne i rapporten kan ikke genskabes."
+)
+```
+
+```{python}
+HTML(report.section("Bilag: engangsforhold"))
 ```
 
 De beløb, vi renser for, er samlet i en liste med kilder. De fleste er egne skøn ud fra tal fra Danmarks Statistik.
@@ -1099,7 +1493,7 @@ HTML(
 ```
 
 ```{python}
-HTML(report.section("Lånte skøn"))
+HTML(report.section("Bilag: lånte skøn"))
 ```
 
 ```{python}
@@ -1111,7 +1505,7 @@ Markdown(
 ```
 
 ```{python}
-HTML(report.section("Tabeller fra Danmarks Statistik"))
+HTML(report.section("Bilag: tabeller fra Danmarks Statistik"))
 ```
 
 ```{python}

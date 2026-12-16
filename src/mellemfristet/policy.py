@@ -4,8 +4,8 @@ Both are files in data/manual that a person can edit. Nothing in the code depend
 which measures they hold:
 
     policy_measures.csv   one row per measure, effect on the balance in DKK million
-    spending_plan.csv     public consumption, investment, donations to Ukraine and the
-                          targets for the structural balance
+    spending_plan.csv     public consumption, investment, defence, donations to Ukraine
+                          and the targets for the structural balance
 
 Method and instructions are in docs/method.md section 3.5.
 """
@@ -32,7 +32,7 @@ EXPENDITURE_ITEMS = {
     *("consumption", "investment", "subsidies", "abroad", "other_expenditure"),
     *(f"transfers.{group}" for group in TRANSFERS),
 }
-YEARLY = {"consumption_growth", "investment", "ukraine"}
+YEARLY = {"consumption_growth", "investment", "ukraine", "defence"}
 PLAN_VARIABLES = YEARLY | {"structural_target"}
 
 

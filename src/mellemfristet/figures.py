@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from mellemfristet import policy
+from mellemfristet.expenditure import use_by_age
 from mellemfristet.special_items import NAMES as ITEM_NAMES
 from mellemfristet.structural import EMPLOYMENT_WEIGHT
 
@@ -569,7 +570,7 @@ def revisions(data: Benchmarks, first: int = 2019):
 def overview(own: Results, data: Benchmarks) -> pd.DataFrame:
     """Headline table: structural and actual balance and debt in selected years."""
     last = int(own.get("own.step.structural").index[-1])
-    years = [last, last + 1, last + 2, 2030, 2035]
+    years = [last + 1, last + 2, last + 3, 2030, 2035]  # the next budget year and around it
     rows = {}
     for mark, (variable, title, ours) in enumerate(
         (
@@ -751,18 +752,46 @@ def fiscal_space(own: Results, data: Benchmarks):
     label = f"{NAMES['FM']} ({month(publication)})"
     other = data.get(publication, "space.growth")
     people = own.get("space.demography")
+    needed = people + own.get("space.defence")
     fig = go.Figure(
         [
             _line(other, label, COLOURS["FM"], 0),
-            _line(people, "Nødvendigt til flere ældre og børn", DATA, 0),
+            _line(people, "Til flere ældre og børn", DATA, 0).update(line={"dash": "dash"}),
+            _line(needed, "Til ældre, børn og forsvar", DATA, 0),
             _line(base, "Eget skøn", OWN, 0).update(line={"width": 2, "dash": "dot"}),
             _line(base, "Dit valg", OWN, 0).update(mode="lines+markers", marker={"size": 7}),
         ]
     )
     fig.update_xaxes(dtick=1)
     fig.update_yaxes(range=[-20, 120])
-    table = {"Eget skøn": base, "Flere ældre og børn": people, label: other}
+    table = {
+        "Eget skøn": base,
+        "Flere ældre og børn": people,
+        "Forsvar": own.get("space.defence"),
+        label: other,
+    }
     return _layout(fig, WITH_MENU), pd.DataFrame(table).rename_axis("year")
+
+
+def defence(own: Results):
+    """Defence by NATO's definition, split the way the national accounts see it."""
+    part = {k: own.get(f"defence.{k}") for k in ("consumption", "investment", "abroad")}
+    table = pd.DataFrame(
+        {
+            "Offentligt forbrug": part["consumption"],
+            "Investeringer og støtte til Ukraine mv.": part["investment"] + part["abroad"],
+            "Andet, som NATO tæller med": own.get("defence.definition") + own.get("defence.delay"),
+        }
+    )
+    total = own.get("defence.nato")
+    fig = go.Figure()
+    _stack(fig, table, total, "I alt efter NATO's definition")
+    fig.update_layout(height=WITH_MENU)
+    fig.update_xaxes(dtick=2, tick0=2021)
+    fig.update_yaxes(range=[0, 4.2])
+    _projection(fig, int(own.get("defence.accounts").index[-1]) + 0.5)
+    fig.update_annotations(y=1, yanchor="top")  # above the columns
+    return fig, table.assign(**{"I alt (NATO)": total}).rename_axis("year")
 
 
 def forecast_errors(own: Results) -> pd.DataFrame:
@@ -1010,3 +1039,153 @@ def calculation_check(results: pd.DataFrame, data: Benchmarks) -> pd.DataFrame:
         }
     )
     return frame.T.map(number)
+
+
+# --- How it is done (the method chapter) ---------------------------------------------------
+
+REVENUE_RULES = {
+    "personal": ("Indkomstskat", "Løn, skattepligtige overførsler og private pensioner"),
+    "labour_market": ("Arbejdsmarkedsbidrag", "Lønsummen"),
+    "vat": ("Moms", "Privatforbruget"),
+    "excise": ("Punktafgifter", "Uændret i kroner, fordi de fleste satser er et beløb pr. enhed"),
+    "corporate": (
+        "Selskabsskat",
+        "Vender tilbage til normalt niveau. 30 pct. af afstanden om året",
+    ),
+    "share": ("Aktieskat", "Som selskabsskatten"),
+    "pal": (
+        "Pensionsafkastskat",
+        "Normalt afkast på 4,5 pct. af pensionsformuen, skat på 15,3 pct.",
+    ),
+    "land": ("Grundskyld", "Fast andel af BNP"),
+    "registration": ("Registreringsafgift", "Fast andel af BNP"),
+    "north_sea": ("Nordsøindtægter", "Fast andel af produktionsværdien i Nordsøen"),
+    "other_personal": ("Andre skatter på personer", "Fast andel af BNP"),
+    "other_indirect": ("Andre afgifter", "Fast andel af BNP"),
+    "other_revenue": ("Andre indtægter", "Fast andel af BNP"),
+}
+EXPENDITURE_RULES = {
+    "consumption": ("Offentligt forbrug", "Regeringens plan til 2030, derefter brugere og løn"),
+    "transfers.pension": ("Folkepension", "Antal over pensionsalderen og satsregulering"),
+    "transfers.disability": (
+        "Førtidspension",
+        "Antal fra 40 år til pensionsalderen og satsregulering",
+    ),
+    "transfers.civil_servants": ("Tjenestemandspension", "Satsregulering"),
+    "transfers.early_retirement": ("Efterløn", "Satsregulering og 16 pct. færre om året"),
+    "transfers.unemployment": ("Dagpenge mv.", "Antal ledige og satsregulering"),
+    "transfers.cash": ("Kontanthjælp mv.", "Antal i den arbejdsdygtige alder og satsregulering"),
+    "transfers.sickness": ("Syge- og barselsdagpenge", "Antal beskæftigede og satsregulering"),
+    "transfers.students": ("SU", "Antal på 18–29 år, satsregulering og 2,5 pct. fald om året"),
+    "transfers.children": ("Børneydelser", "Antal børn, satsregulering og 1,2 pct. fald om året"),
+    "transfers.housing": ("Boligstøtte", "Befolkningen og satsregulering"),
+    "transfers.other": ("Andre overførsler", "Fast andel af BNP"),
+    "investment": (
+        "Offentlige investeringer",
+        "Regeringens plan til 2030, derefter fast andel af BNP",
+    ),
+    "subsidies": ("Subsidier", "Fast andel af BNP"),
+    "abroad": ("Overførsler til udlandet", "Fast andel af BNP"),
+    "ukraine": ("Donationer til Ukraine mv.", "Ukrainefondens rammer, som slutter i 2028"),
+    "special": ("Specielle budgetposter", "Gennemsnit af tre år og kendte engangsbeløb"),
+    "other_households": ("Andre udgifter til husholdninger", "Fast andel af BNP"),
+}
+
+
+def rules(own: Results, side: str, year: int) -> pd.DataFrame:
+    """Each item with the rule that carries it forward, and what it comes to."""
+    names = {"revenue": REVENUE_RULES, "expenditure": EXPENDITURE_RULES}[side]
+    gdp = own.get("macro.gdp.nominal")
+    end = int(own.get("balance.actual").index[-1])
+    rows = {}
+    for key, (name, rule) in names.items():
+        amount = own.get(f"{side}.{key}")
+        share = 100 * amount / gdp
+        rows[name] = {
+            "Følger": rule,
+            f"Mia. kr. {year}": number(amount[year], 0),
+            f"Pct. af BNP {year}": number(share[year]),
+            f"Pct. af BNP {end}": number(share[end]),
+        }
+    return pd.DataFrame(rows).T
+
+
+def worked_example(own: Results, budget_factor: pd.Series, year: int) -> pd.DataFrame:
+    """Every step from the actual to the structural balance, with the numbers used."""
+    step = {key: own.get(f"outlook.{key}")[year] for key in STEPS}
+    gap = own.get("macro.gap.weighted")[year]
+    factor = budget_factor[year]
+    basic = factor * gap
+
+    def row(how: str, value: float) -> dict:
+        return {"Sådan": how, "Pct. af BNP": number(value, 2)}
+
+    actual = own.get("outlook.step.actual")[year]
+    rows = {
+        "Faktisk saldo": row("Indtægter minus udgifter", actual),
+        "Konjunktur": row(
+            f"Gab på {number(gap, 2)} pct. × budgetfaktor på {number(factor, 2)}", -basic
+        ),
+        "Omregning": row("Fra faktisk til strukturelt BNP", basic - step["step.cyclical"]),
+    }
+    for item in ITEM_ORDER:
+        level, normal = (
+            own.get(f"outlook.item.{item}.{kind}")[year] for kind in ("actual", "structural")
+        )
+        how = f"Ventet {number(level, 2)}, normalt {number(normal, 2)}"
+        rows[ITEM_NAMES[item]] = row(how, -step[f"step.{item}"])
+    rows["Engangsforhold"] = row("Kendte enkeltstående beløb", -step["step.other"])
+    result = own.get("outlook.step.structural")[year]
+    rows["Strukturel saldo"] = row("Summen af linjerne ovenfor", result)
+    return pd.DataFrame(rows).T
+
+
+def spending_plan_table(own: Results, plan: pd.DataFrame, years: range) -> pd.DataFrame:
+    """The government's plans as entered in the file, by year."""
+    end = int(own.get("balance.actual").index[-1])
+    shown = [*years, end]
+    names = {
+        "consumption_growth": ("Vækst i offentligt forbrug, pct.", 1),
+        "investment": ("Offentlige investeringer, mia. kr.", 1),
+        "defence": ("Forsvar, pct. af BNP (NATO)", 2),
+        "ukraine": ("Donationer til Ukraine, mia. kr.", 1),
+        "structural_target": ("Mål for strukturel saldo, pct. af BNP", 1),
+    }
+    rows = {}
+    for key, (name, decimals) in names.items():
+        given = policy.planned(plan, key)
+        rows[name] = [number(given[y], decimals) if y in given.index else "–" for y in shown]
+    return pd.DataFrame(rows, index=[str(y) for y in shown]).T
+
+
+def use_of_services(own: Results):
+    """Public spending per person by age, DKK thousand. Services used equally are left out."""
+    profiles, weight = use_by_age()
+    total = own.get("consumption.known")
+    last = int(own.get("own.step.structural").index[-1])
+    # Profiles are per thousand people and the total is in DKK billion
+    amount = 1000 * profiles.mul(weight) * total[last]
+    groups = {
+        "Børn og uddannelse": ["day_care", "school", "upper_secondary", "university"],
+        "Sygehus og læge": ["hospital", "doctor"],
+        "Pleje og handicap": ["care", "disability"],
+    }
+    table = pd.DataFrame({name: amount[parts].sum(axis=1) for name, parts in groups.items()})
+    table = table.loc[:95]
+    fig = go.Figure()
+    _stack(fig, table, table.sum(axis=1), "I alt", 0)
+    fig.data = fig.data[:-1]  # 96 circles would hide the columns
+    fig.update_layout(bargap=0)
+    fig.update_traces(marker={"line": {"width": 0}})
+    fig.update_xaxes(title="Alder", dtick=10)
+    shown = table.loc[::5]
+    shown.index = [f"{age} år" for age in shown.index]
+    return fig, shown
+
+
+def equal_use(own: Results) -> float:
+    """Public spending per person on what everyone uses equally, DKK thousand."""
+    profiles, weight = use_by_age()
+    last = int(own.get("own.step.structural").index[-1])
+    total = own.get("consumption.known")[last]
+    return float(1000 * profiles["everyone"].iloc[0] * weight["everyone"] * total)

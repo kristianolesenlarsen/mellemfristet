@@ -28,7 +28,7 @@ Pct. of GDP. FM and DØRS are their October 2026 projections.
 | Ours, planned policy | 27.2 | 25.3 | 25.1 | 26.1 | 31.3 |
 | FM | 27.2 | 26.8 | 25.1 | 24.7 | 26.2 |
 
-**Fiscal space 2027–2035:** DKK 32 billion (2027 prices) against 104½ at FM. About 19 billion is needed to keep services unchanged as the population changes.
+**Fiscal space 2027–2035:** DKK 32 billion (2027 prices) against 104½ at FM. About 17 billion is needed to keep services unchanged as the population changes, and 14 billion to hold defence at 3.5 pct. of GDP. That leaves about 1 billion.
 
 Under planned policy, the structural deficit passes the Budget Law limit of 1 pct. in 2029.
 
@@ -49,9 +49,10 @@ Under planned policy, the structural deficit passes the Budget Law limit of 1 pc
 Also in place:
 
 - **Policy can be changed in two files** without touching code: `data/manual/policy_measures.csv` and `data/manual/spending_plan.csv`. The tax reform and the 2027 budget are included, along with three earlier agreements.
-- **Interactive fiscal space figure** with six sliders and a box for each agreement.
+- **Defence is an explicit item**: 3.4 pct. of GDP in 2027 and 3.5 permanently from 2030 (NATO definition).
+- **Interactive fiscal space figure** with seven sliders and a box for each agreement.
 - **Report** in Danish with own layout, the projection first, and colours for each institution taken from its own publications.
-- **125 automatic tests**, all passing.
+- **130 automatic tests**, all passing.
 
 ## 4. What is missing
 
@@ -83,7 +84,7 @@ Ordered by how much we expect each point to matter.
 ### Next
 
 4. **Add uncertainty (tasks 16 and 17).** A single line to 2035 suggests more precision than we have. Our own structural balance for a known year typically moves by 0.8 pct. of GDP when later data arrive.
-5. **Refine the demographic pull.** We assume unchanged use of services at each age. A variant with healthier ageing would probably lower the need.
+5. **Correct the demographic pull.** Care for old people looks too small in our profiles, because much of it is counted under health. The need in 2035 could be DKK 24–30 billion rather than 17. Municipal accounts could settle it. A variant with healthier ageing would pull the other way.
 6. **Treat agreements more carefully.** Check which amounts are before and after tax, and add effects on labour supply as a separate, optional assumption.
 7. **Reduce dependence on FM's plan for 2029–2030.** Consumption and investment in those years come from FM's projection. They could be replaced with the adopted expenditure ceilings.
 8. **Review the gaps.** They explain 0.6 of the 0.9 points between our structural balance and FM's in 2025. The treatment of pharmaceuticals matters most.
@@ -92,7 +93,7 @@ Ordered by how much we expect each point to matter.
 
 9. **Explain changes between runs.** Split each update into new data, new policy and new method. Task 20 needs this anyway.
 10. **Store FM's December 2026 survey as a benchmark.** It covers only a few years and is mentioned in a note now.
-11. **Shorten the report.** It has grown to eight chapters. A two-page version with the main results would suit most readers.
+11. **Shorten the report.** It has eight chapters, and the method chapter is now long. A two-page version with the main results would suit most readers.
 12. **Back up the files that are not on GitHub.** The others' projections (`data/benchmarks/`) and the original files (`data/local/`) exist only on one computer.
 
 ## 6. Suggested next step

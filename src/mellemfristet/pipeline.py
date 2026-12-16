@@ -8,6 +8,7 @@ import pandas as pd
 
 from mellemfristet.balance import balance
 from mellemfristet.config import Config
+from mellemfristet.defence import defence
 from mellemfristet.expenditure import expenditure
 from mellemfristet.gaps import potential
 from mellemfristet.historical import historical_balance
@@ -46,6 +47,7 @@ STEPS = [
     Step("historical", "Historisk strukturel saldo", 9, historical_balance),
     Step("macro", "Makroøkonomisk forløb", 11, macro),
     Step("expenditure", "Offentlige udgifter", 13, expenditure),
+    Step("defence", "Forsvarsudgifter", 13, defence),
     Step("revenue", "Offentlige indtægter", 12, revenue),  # after benefits, which are taxed
     Step("consumption", "Offentligt forbrug i hvert scenarie", 15, consumption),
     Step("balance", "Renter, gæld og faktisk saldo", 14, balance),
@@ -56,7 +58,7 @@ STEPS = [
 
 
 FIRST_VARIED = "macro"  # the steps from here on can be run again with other assumptions
-VARIED = ("macro", "expenditure", "revenue", "consumption")
+VARIED = ("macro", "expenditure", "defence", "revenue", "consumption")
 
 
 def rerun(before: Store, config: Config, options: dict) -> Store:

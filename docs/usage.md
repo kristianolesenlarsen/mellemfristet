@@ -42,6 +42,7 @@ Then commit and push. `publish` only copies a file; nothing is online until you 
 | `src/mellemfristet/macro.py` | GDP, wages, prices, interest rates and consumption to 2035 |
 | `src/mellemfristet/policy.py` | Agreed measures and the spending plan |
 | `src/mellemfristet/expenditure.py` | Public expenditure and the demographic pull |
+| `src/mellemfristet/defence.py` | Defence spending, from the NATO target to public consumption |
 | `src/mellemfristet/revenue.py` | Public revenue by tax |
 | `src/mellemfristet/balance.py` | Interest, debt, wealth and the actual balance |
 | `src/mellemfristet/outlook.py` | Scenarios, projected structural balance and fiscal space |
@@ -71,7 +72,7 @@ Source: Statistics Denmark, [StatBank](https://www.statistikbanken.dk), used und
 ### Changing the assumed policy
 
 1. Open `data/manual/policy_measures.csv`. Change an amount, set `active` to `no`, or add a row. Amounts are DKK million, and plus improves the balance.
-2. Growth in public consumption, investment and the government's targets are in `data/manual/spending_plan.csv`.
+2. Growth in public consumption, investment, defence and the government's targets are in `data/manual/spending_plan.csv`.
 3. Run `uv run mellemfristet run`. A spelling mistake stops the run with an explanation.
 
 Columns and allowed values are explained in [docs/method.md](method.md), section 3.5. To try out changes without a new run, use the sliders under the fiscal space figure in the report.

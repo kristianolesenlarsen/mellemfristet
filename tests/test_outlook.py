@@ -177,3 +177,42 @@ def test_fiscal_space_without_an_agreement(stores, config):
     options = {"without": ("Lavere moms på fødevarer",), "wanted": store.get("space.target")}
     change = rerun(before, config, options).get("space.growth") - store.get("space.growth")
     assert change.loc[2028:].between(5.5, 6.8).all()
+
+
+# --- Defence --------------------------------------------------------------------------
+
+
+def test_defence_parts_add_up_to_the_target(own):
+    r = own["planned"]
+    parts = ("consumption", "investment", "abroad", "definition", "delay")
+    total = sum(r.get(f"defence.{name}") for name in parts)
+    target = r.get("defence.nato")
+    assert (total - target).abs().max() < 1e-9
+    assert (target.loc[2030:] == 3.5).all() and target.index[-1] == 2035
+    assert r.get("defence.delay").loc[2027:].eq(0).all()
+    assert (r.get("defence.consumption") > 0).all()
+
+
+def test_defence_is_not_added_to_the_plan(own):
+    """The plan to 2030 includes the lift. Only the years after are affected."""
+    r = own["planned"]
+    growth = policy.planned(policy.spending_plan(), "consumption_growth")
+    assert (r.get("consumption.real_growth")[growth.index] - growth).abs().max() < 1e-9
+
+
+def test_defence_keeps_its_share_after_the_plan(own):
+    r = own["planned"]
+    consumption, military = r.get("expenditure.consumption"), r.get("defence.consumption.bn")
+    share = military / r.get("macro.gdp.nominal")
+    assert share.loc[2030:].std() < 1e-12
+    other, need = consumption - military, r.get("consumption.need_other")
+    wages = r.get("macro.growth.wages")[2035]
+    expected = need[2035] / need[2034] * (1 + wages / 100)
+    assert other[2035] / other[2034] == pytest.approx(expected)
+
+
+def test_claims_on_fiscal_space_are_zero_in_the_budget_year(own):
+    r = own["target"]
+    for name in ("space.growth", "space.demography", "space.defence"):
+        assert r.get(name)[2027] == pytest.approx(0)
+    assert r.get("space.defence").loc[2028:].gt(0).all()

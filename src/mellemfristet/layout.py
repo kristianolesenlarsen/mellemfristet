@@ -141,8 +141,14 @@ class Report:
         )
         return self._exhibit("Figur", title, unit, body + numbers(table, name), note, source)
 
-    def table(self, table: pd.DataFrame, title: str, unit="", *, bold=(), note="", source=""):
-        return self._exhibit("Tabel", title, unit, table_html(table, bold), note, source)
+    def table(
+        self, table: pd.DataFrame, title: str, unit="", *, bold=(), note="", source="", text=False
+    ) -> str:
+        """`text` is for tables with more words than numbers."""
+        body = table_html(table, bold)
+        if text:
+            body = body.replace("<table>", '<table class="text">', 1)
+        return self._exhibit("Tabel", title, unit, body, note, source)
 
     def box(self, title: str, *paragraphs: str) -> str:
         """Paragraphs starting with '<' are used as they are."""

@@ -197,9 +197,22 @@ def use_by_age() -> tuple[pd.DataFrame, pd.Series]:
     return profiles / profiles.mul(size, axis=0).sum(), weight / weight.sum()
 
 
-def demographic_index() -> pd.Series:
-    """Need for public services if each age uses as much as today. The first year is 1."""
+def _defence_share() -> float:
+    """Defence as a share of public consumption in the latest accounts."""
+    cost = load_table("off25").query("UDTYPE in ['1.1', '1.2', '1.4']")
+    cost = cost[cost["Tid"] == cost["Tid"].max()].groupby("FUNKTION")["value"].sum()
+    return cost["2"] / cost["TOTAL"]
+
+
+def demographic_index(*, defence: bool = True) -> pd.Series:
+    """Need for public services if each age uses as much as today. The first year is 1.
+
+    Defence counts as used equally by everyone. It can be left out.
+    """
     profiles, weight = use_by_age()
+    if not defence:
+        weight = weight.copy()
+        weight["everyone"] -= _defence_share()
     need = people().T.dot(profiles).dot(weight)
     average = ((need + need.shift(-1)) / 2).dropna()
     return average / average.iloc[0]
@@ -333,6 +346,8 @@ def expenditure(store: Store, config: Config) -> None:
     store.put("consumption.known", known, UNIT)
     store.put("consumption.cost", cost.loc[now:], "Pct.")
     store.put("consumption.need", 100 * demographic_index().loc[:end], "Indeks, første år = 100")
+    other = 100 * demographic_index(defence=False).loc[:end]
+    store.put("consumption.need_other", other, "Indeks, første år = 100")
 
     # Investment: the plan, otherwise a constant share of GDP
     year, level = start("investment", "off3k", "UI", ("1.9", "1.10"))
