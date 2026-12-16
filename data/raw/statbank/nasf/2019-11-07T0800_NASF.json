@@ -1,0 +1,176 @@
+{
+ "table": "NASF",
+ "title": "Finansielle transaktioner og statuskonto (mio.kr.)",
+ "unit": "Mio. kr.",
+ "updated": "2019-11-07T08:00:00",
+ "retrieved": "2026-12-16T13:17:12+00:00",
+ "source": "https://www.statistikbanken.dk/NASF",
+ "licence": "Danmarks Statistik, fri brug med kildeangivelse (svarer til CC BY 4.0)",
+ "note": "Rows are sorted after download; values are unchanged. Omitted cells are zero.",
+ "sha256": "b94b82fecba5f0cda9e9e6fe710e4f956e0ad5c85af4957bad29b1c53cc546d4",
+ "query": {
+  "table": "NASF",
+  "format": "BULK",
+  "lang": "da",
+  "valuePresentation": "Code",
+  "variables": [
+   {
+    "code": "KONTO1",
+    "values": [
+     "U"
+    ]
+   },
+   {
+    "code": "FININS",
+    "values": [
+     "F.62",
+     "F.6M"
+    ]
+   },
+   {
+    "code": "AKTPAS",
+    "values": [
+     "AS"
+    ]
+   },
+   {
+    "code": "SEKTOR",
+    "values": [
+     "S1M"
+    ]
+   },
+   {
+    "code": "KONSOL",
+    "values": [
+     "NCO"
+    ]
+   },
+   {
+    "code": "Tid",
+    "values": [
+     "*"
+    ]
+   }
+  ]
+ },
+ "footnote": null,
+ "variables": {
+  "KONTO1": {
+   "text": "konto",
+   "values": {
+    "P": "Primo",
+    "U": "Ultimo",
+    "T": "Transaktioner",
+    "O": "Omvurderinger",
+    "A": "Andre mængdemæssige ændringer"
+   }
+  },
+  "FININS": {
+   "text": "finansielt instrument",
+   "values": {
+    "F": "F Finansielle instrumenter i alt",
+    "F.1": "F.1 Monetært guld og særlige trækningsrettigheder (SDR)",
+    "F.11": "F.11 Monetært guld",
+    "F.12": "F.12 Særlige trækningsrettigheder (SDR)",
+    "F.2": "F.2 Sedler og mønt samt indskud",
+    "F.21": "F.21 Sedler og mønt",
+    "F.22": "F.22 Transferable indskud",
+    "F.29": "F.29 Andre indskud",
+    "F.3": "F.3 Gældsbeviser",
+    "F.31": "F.31 Kortfristede gældsværdipapirer",
+    "F.32": "F.32 Langfristede gældsværdipapirer",
+    "F.4": "F.4 Lån",
+    "F.41": "F.41 Kortfristede lån",
+    "F.42": "F.42 Langfristede lån",
+    "F.5": "F.5 Ejerandele og andele i investeringsforeninger",
+    "F.51": "F.51 Ejerandele",
+    "F.511": "F.511 Noterede aktier",
+    "F.512": "F.512 Unoterede aktier",
+    "F.519": "F.519 Andre ejerandelsbeviser",
+    "F.52": "F.52 Andele i investeringsforeninger",
+    "F.6": "F.6 Forsikrings- og pensionsordninger og ordninger med standardiserede garantier",
+    "F.61": "F.61 Forsikringstekniske reserver, skadesforsikring",
+    "F.62": "F.62 Livsforsikrings- og livrenterettigheder",
+    "F.6M": "F.63+F.64+F.65 Pensionsrettigheder, pensionskassers krav på pensionsmanagere og rettigheder til ydelser, undtagen pensionsydelser",
+    "F.66": "F.66 Hensættelser til forpligtelser i forbindelse med standardiserede garantier",
+    "F.7": "F.7 Finansielle derivater og medarbejderoptioner",
+    "F.8": "F.8 Andre forfaldne ikke-betalt mellemværender",
+    "F.81": "F.81 Handelskreditter og forudbetalinger",
+    "F.89": "F.89 Andre forfaldne, ikke betalte mellemværender, andre",
+    "BF.90": "BF.90 Finansielle aktiver, netto",
+    "B.9": "B.9 Finansielle fordringserhvervelse, netto"
+   }
+  },
+  "AKTPAS": {
+   "text": "aktiv/passiv",
+   "values": {
+    "AS": "Finansielle aktiver",
+    "LI": "Passiver"
+   }
+  },
+  "SEKTOR": {
+   "text": "sektor",
+   "values": {
+    "S1": "S.1 Hele økonomien",
+    "S11": "S.11 Ikke-finansielle selskaber",
+    "S12": "S.12 Finansielle selskaber",
+    "S12K": "S.121+S.122+S.123 Monetære finansielle institutioner",
+    "S121": "S.121 Nationalbanken",
+    "S122A123": "S.122+S.123 Pengeinstitutter og pengemarkedsforeninger undtagen centralbanken",
+    "S124": "S.124 Investeringsforeninger, undtagen pengemarkedsforeninger",
+    "S12O": "S.125+S.126+S.127 Andre finansielle formidlere (undtagen forsikringsselskaber og pensionskasser), finansielle hjælpeenheder og koncerntilknyttede finansielle institutioner og pengeudlånere",
+    "S125": "S.125 Andre finansielle formidlere, undtagen forsikringsselskaber og pensionskasser",
+    "S126": "S.126 Finansielle hjælpeenheder",
+    "S127": "S.127 Koncerntilknyttede finansielle institutioner og pengeudlånere",
+    "S12Q": "S.128+S.129 Forsikringsselskaber og pensionskasser",
+    "S128": "S.128 Forsikringsselskaber",
+    "S129": "S.129 Pensionskasser",
+    "S13": "S.13 Offentlig forvaltning og service",
+    "S1311": "S.1311 Statslig forvaltning og service",
+    "S1313": "S.1313 Den samlede kommunale forvaltning og service",
+    "S1314": "S.1314 Sociale kasser og fonde",
+    "S1M": "S.14+S.15 Husholdninger og Non-profit institutioner rettet mod husholdninger",
+    "S14": "S.14 Husholdninger",
+    "S15": "S.15 Non-profit institutioner rettet mod husholdninger",
+    "S2": "S.2 Udlandet"
+   }
+  },
+  "KONSOL": {
+   "text": "konsolideret/ukonsolideret",
+   "values": {
+    "CO": "Konsolideret",
+    "NCO": "Ukonsolideret"
+   }
+  },
+  "Tid": {
+   "text": "tid",
+   "values": {
+    "1994": "1994",
+    "1995": "1995",
+    "1996": "1996",
+    "1997": "1997",
+    "1998": "1998",
+    "1999": "1999",
+    "2000": "2000",
+    "2001": "2001",
+    "2002": "2002",
+    "2003": "2003",
+    "2004": "2004",
+    "2005": "2005",
+    "2006": "2006",
+    "2007": "2007",
+    "2008": "2008",
+    "2009": "2009",
+    "2010": "2010",
+    "2011": "2011",
+    "2012": "2012",
+    "2013": "2013",
+    "2014": "2014",
+    "2015": "2015",
+    "2016": "2016",
+    "2017": "2017",
+    "2018": "2018"
+   }
+  }
+ }
+}

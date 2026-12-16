@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 from IPython.display import HTML, Markdown
 
-from mellemfristet import figures
+from mellemfristet import figures, manual
 from mellemfristet.figures import number
 
 run_dir = Path(os.environ["MELLEMFRISTET_RUN"])
@@ -36,18 +36,18 @@ def source(*publications):
 status = {"draft": "KLADDE – ikke godkendt", "approved": "Godkendt"}[manifest["status"]]
 run_at = datetime.fromisoformat(manifest["run_at"])
 projected = all(s["done"] for s in manifest["steps"] if s["name"] == "structural")
-notice = "" if projected else " Vores egen fremskrivning er endnu ikke færdig; figurerne viser historiske tal og andres fremskrivninger."
+notice = "" if projected else " Vores egen fremskrivning er endnu ikke færdig; vores tal dækker kun år med offentligt regnskab."
 Markdown(f"**{status}.** Kørt {run_at:%d.%m.%Y kl. %H:%M}.{notice}")
 ```
 
 # Overblik
 
 ```{python}
-table = figures.overview(history, data)
+table = figures.overview(history, own, data)
 Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True))
 ```
 
-Pct. af BNP. Den strukturelle saldo er opgjort i pct. af strukturelt BNP. Nationalbankens analyse gengiver Finansministeriets skøn for den strukturelle saldo og er derfor kun med under den faktiske.
+Pct. af BNP. Den faktiske saldo i det første år er regnskabstal. Den strukturelle saldo er opgjort i pct. af strukturelt BNP. Nationalbankens analyse gengiver Finansministeriets skøn for den strukturelle saldo og er derfor kun med under den faktiske.
 
 # Faktisk saldo
 
@@ -73,6 +73,87 @@ Markdown(
 ```
 
 # Strukturel saldo
+
+```{python}
+own_figure, own_table = figures.own_structural(own, data)
+now = own_table.loc[last]
+fm_now = data.get(fm, "balance.structural").get(last)
+dors_now = data.get(dors, "balance.structural").get(last)
+others = [
+    f"{figures.NAMES[code]} skønner {number(v)}"
+    for code, v in (("FM", fm_now), ("DØRS", dors_now))
+    if v is not None
+]
+Markdown(
+    f"**Vi skønner den strukturelle saldo i {last} til {number(now['Eget skøn'])} pct. af BNP. "
+    f"{' og '.join(others)}**\n\n"
+    "Strukturel saldo, pct. af strukturelt BNP"
+)
+```
+
+```{python}
+HTML(page.show(own_figure, own_table, "egen-strukturel-saldo"))
+```
+
+```{python}
+Markdown(
+    "Varianterne ændrer metoden for konjunkturgabet, udjævningen af selskabs- og aktieskat eller "
+    "pensionsafkastet, én ad gangen. Spændet er ikke et sikkerhedsinterval. "
+    + (
+        "Aktieskatten for 2025 er lavere i vores datakilde end hos Finansministeriet og De "
+        "Økonomiske Råd. Med deres niveau bliver vores skøn ca. 0,2 pct.-point lavere."
+        if last == 2025
+        else ""
+    )
+    + "\n\n"
+    "Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, "
+    + source(fm, dors).removeprefix("Kilde: ")
+)
+```
+
+## Hvorfor afviger vi fra Finansministeriet?
+
+```{python}
+difference_figure, difference_table = figures.difference_to_fm(own, data)
+latest = difference_table.loc[last]
+Markdown(
+    f"**Forskellige konjunkturgab forklarer {number(latest['Konjunkturgab'])} af de "
+    f"{number(latest['Forskel i alt'])} pct.-point i {last}**\n\n"
+    "Eget skøn minus Finansministeriets skøn for den strukturelle saldo, pct. af strukturelt BNP"
+)
+```
+
+```{python}
+HTML(page.show(difference_figure, difference_table, "forskel-til-finansministeriet"))
+```
+
+```{python}
+Markdown(
+    "I 2011–2017 trækker de særlige poster den anden vej, blandt andet fordi Finansministeriet "
+    "regnede med højere strukturelle indtægter fra Nordsøen og registreringsafgiften.\n\n"
+    "Kilde: Egne beregninger, " + source(fm).removeprefix("Kilde: ")
+)
+```
+
+## Hvor sikkert er skønnet for saldoen?
+
+```{python}
+revision = figures.typical_revision(
+    own.get("own.step.structural"), own.get("own.structural.real_time")
+)
+Markdown(
+    f"**Et skøn uden senere tal ændrer sig siden typisk med {number(revision)} pct. af BNP**\n\n"
+    "Strukturel saldo, pct. af strukturelt BNP"
+)
+```
+
+```{python}
+HTML(page.show(*figures.real_time_balance(own), "strukturel-saldo-i-realtid"))
+```
+
+Hvert punkt bruger kun tal til og med samme år, men i nutidens reviderede udgave. Den reelle usikkerhed er derfor større.
+
+## Andres fremskrivninger
 
 ```{python}
 Markdown(
@@ -123,9 +204,12 @@ Markdown(
 ## Hvor sikkert er skønnet?
 
 ```{python}
+gap_revision = figures.typical_revision(
+    own.get("gap.weighted"), own.get("gap.weighted.real_time")
+)
 Markdown(
     f"**Et skøn fra samme efterår ændrer sig siden typisk med "
-    f"{number(figures.typical_revision(own))} pct.-point**\n\n"
+    f"{number(gap_revision)} pct.-point**\n\n"
     "Vægtet konjunkturgab, pct."
 )
 ```
@@ -148,6 +232,51 @@ Gennemsnitlig vækst, pct. pr. år. Produktionen er ekskl. medicinalindustri og 
 Kilde: Egne beregninger baseret på tal fra Danmarks Statistik.
 
 # Fra faktisk til strukturel saldo
+
+```{python}
+own_steps_figure, own_steps_table = figures.own_steps(own, data)
+ours = own_steps_table["Eget skøn"]
+largest = ours.abs().sort_values().index[-2:][::-1]
+Markdown(
+    f"**I {last} er den faktiske saldo {number(history.iloc[-1])} og vores strukturelle "
+    f"{number(now['Eget skøn'])} pct. af BNP. De største korrektioner er {largest[0].lower()} "
+    f"({number(ours[largest[0]])}) og {largest[1].lower()} ({number(ours[largest[1]])})**\n\n"
+    f"Midlertidige bidrag, der trækkes ud af den faktiske saldo i {last}, pct. af BNP"
+)
+```
+
+```{python}
+HTML(page.show(own_steps_figure, own_steps_table, "egne-korrektioner"))
+```
+
+```{python}
+Markdown(
+    "Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, "
+    + source(dors).removeprefix("Kilde: ")
+)
+```
+
+## Særlige poster
+
+Faktisk og strukturelt niveau, pct. af BNP. Vælg post i listen.
+
+```{python}
+HTML(page.show(*figures.items(own), "saerlige-poster"))
+```
+
+```{python}
+level_year, table = figures.item_levels(own, data)
+Markdown(
+    f"Strukturelt niveau i {level_year}, pct. af strukturelt BNP\n\n"
+    + table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disable_numparse=True)
+)
+```
+
+De Økonomiske Råds niveauer er beregnet som faktisk niveau minus korrektion, når begge tal er offentliggjort.
+
+Kilde: Egne beregninger baseret på tal fra Danmarks Statistik, Finansministeriet og De Økonomiske Råd.
+
+## Andres korrektioner
 
 ```{python}
 steps_figure, steps_table = figures.steps(data)
@@ -218,6 +347,18 @@ Markdown(table.to_markdown(colalign=["left"] + ["right"] * table.shape[1], disab
 ```
 
 Strukturel saldo, pct. af strukturelt BNP. Beregnet ud fra Finansministeriets egne, afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små forskelle skyldes afrunding.
+
+## Engangsforhold
+
+```{python}
+table = figures.one_off_table(manual.one_offs())
+HTML(
+    "<details><summary>Vis de engangsforhold, vi renser for</summary>"
+    f'<div style="overflow-x:auto">{table.to_html(index=False, border=0)}</div></details>'
+)
+```
+
+Beløb i mia. kr., indtægter med plus og udgifter med minus. Covid-19-beløbene er før skat.
 
 ## Lånte skøn
 

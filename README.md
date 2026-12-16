@@ -2,7 +2,7 @@
 
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
-The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4, 6 and 7 are done. The report shows the historical balance, our own output and employment gaps, others' projections and a check of our structural balance calculation on the ministry's own figures. Our own projection has not started.
+The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–9 are done. The report shows our own structural balance for 2001–2025 and the steps behind it, next to the ministry's and the Economic Councils' figures. Our own projection has not started.
 
 ## Use
 
@@ -29,6 +29,9 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `src/mellemfristet/statbank.py` | Download, stored copies and reading of tables |
 | `src/mellemfristet/benchmarks.py` | Import and checks of others' projections |
 | `src/mellemfristet/gaps.py` | Structural output and employment, and the gaps |
+| `src/mellemfristet/manual.py` | Reading of tax rates, parameters and one-offs kept by hand |
+| `src/mellemfristet/special_items.py` | Actual and structural level of taxes and other special items |
+| `src/mellemfristet/historical.py` | Our structural balance for past years, with variants and real-time test |
 | `src/mellemfristet/structural.py` | From actual to structural balance |
 | `src/mellemfristet/figures.py` | Figures and tables for the report |
 | `src/mellemfristet/checks.py` | Accounting checks; a failed check stops the run |
@@ -37,7 +40,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `src/mellemfristet/runs.py` | Saving a run |
 | `report/` | The Danish report (Quarto) |
 | `data/raw/` | Dated copies of downloaded data |
-| `data/manual/` | Hand-entered inputs, such as one-offs and PDF tables |
+| `data/manual/` | Hand-kept one-offs, tax rates and parameters, each with a source |
 | `data/benchmarks/` | Others' projections, for comparison only |
 | `data/local/` | Original files from others, not under version control |
 | `cache/` | Slow intermediate results, rebuilt when needed (about one minute) |

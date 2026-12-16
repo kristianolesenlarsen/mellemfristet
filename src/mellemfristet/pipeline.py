@@ -7,6 +7,8 @@ import pandas as pd
 
 from mellemfristet.config import Config
 from mellemfristet.gaps import potential
+from mellemfristet.historical import historical_balance
+from mellemfristet.special_items import special_items
 from mellemfristet.store import Store
 from mellemfristet.structural import check_against_fm
 
@@ -33,12 +35,13 @@ STEPS = [
     Step("history", "Historisk faktisk saldo", 3, history),
     Step("population", "Befolkning og arbejdsstyrke", 10),
     Step("potential", "Produktionspotentiale og konjunkturgab", 7, potential),
+    Step("special_items", "Strukturelle niveauer for særlige poster", 8, special_items),
+    Step("historical", "Historisk strukturel saldo", 9, historical_balance),
     Step("macro", "Makroøkonomisk forløb", 11),
     Step("revenue", "Offentlige indtægter", 12),
     Step("expenditure", "Offentlige udgifter", 13),
     Step("balance", "Renter, gæld og faktisk saldo", 14),
-    Step("special_items", "Strukturelle niveauer for særlige poster", 8),
-    Step("structural", "Strukturel saldo og råderum", 15),
+    Step("structural", "Fremskrevet strukturel saldo og råderum", 15),
     Step("calculator", "Kontrol af beregningen på FM's tal", 6, check_against_fm, comparison=True),
     Step("comparison", "Sammenligning med andre fremskrivninger", 15, comparison=True),
 ]

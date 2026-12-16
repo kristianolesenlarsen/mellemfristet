@@ -1,0 +1,33 @@
+year;group;item;amount;source
+2009;other;Skat af udbetalt Særlig Pensionsopsparing;17.1;StatBank SKAT 1.1.9: 26,9 mod 9,8 i gennemsnit for 2008 og 2010
+2012;special;Tilbagebetaling af efterlønsbidrag;-28.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), jf. StatBank OFF3 1.14.3
+2013;other;Omlægning af kapitalpensioner;34.8;StatBank SKAT 1.1.9: 44,1 mod 9,25 i gennemsnit for 2010-2012
+2014;other;Omlægning af kapitalpensioner;62.4;StatBank SKAT 1.1.9: 71,6 mod 9,25 i gennemsnit for 2010-2012
+2015;other;Omlægning af kapitalpensioner;12.9;StatBank SKAT 1.1.9: 22,2 mod 9,25 i gennemsnit for 2010-2012
+2015;other;Fremrykket skat af Lønmodtagernes Dyrtidsfond;10.0;StatBank SKAT 1.1.15: 11,1 mod 1,1 i gennemsnit for 2011-2013
+2016;other;Fremrykket afgift af kapitalpensioner, modpost;-1.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), tabel 3
+2017;other;Fremrykket afgift af kapitalpensioner, modpost;-1.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), tabel 3
+2018;other;Fremrykket afgift af kapitalpensioner, modpost;-1.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), tabel 3
+2019;other;Fremrykket afgift af kapitalpensioner, modpost;-1.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), tabel 3, note 1
+2013;special;Ekstraordinær nedskrivning af skatterestancer;-7.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), s. 15
+2014;special;Ekstraordinær nedskrivning af skatterestancer;-7.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), s. 15
+2015;special;Ekstraordinær nedskrivning af skatterestancer;-7.5;Finansministeriet, Metode til beregning af strukturel saldo (2017), s. 15
+2020;other;Skat af indefrosne feriemidler;20.1;StatBank SKAT 1.1.19-1.1.21
+2021;other;Skat af indefrosne feriemidler;14.6;StatBank SKAT 1.1.19-1.1.21
+2020;other;Covid-19, kompensation til virksomheder;-37.0;StatBank OFF3 1.6: 75,5 mod 38,5 i gennemsnit for 2018, 2019 og 2022 (afrundet)
+2021;other;Covid-19, kompensation til virksomheder;-24.9;StatBank OFF3 1.6: 63,4 mod 38,5 i gennemsnit for 2018, 2019 og 2022 (afrundet)
+2020;other;Covid-19, sundhedsudgifter;-7.2;Danmarks Statistik, analyse 2022:10, tabel A
+2021;other;Covid-19, sundhedsudgifter;-21.2;Danmarks Statistik, analyse 2022:10: 26,5 i 2021 og 1. kvartal 2022, fordelt ligeligt på fem kvartaler
+2022;other;Covid-19, sundhedsudgifter;-5.3;Danmarks Statistik, analyse 2022:10: 26,5 i 2021 og 1. kvartal 2022, fordelt ligeligt på fem kvartaler
+2020;other;Covid-19, engangstilskud til ydelsesmodtagere;-2.2;Danmarks Statistik, analyse 2022:10, s. 7
+2020;special;Covid-19, kapitalindskud og mink;-6.9;StatBank OFF3 1.14.1: 9,8 mod 2,9 i gennemsnit for 2017-2019
+2021;special;Covid-19, kapitalindskud og mink;-5.4;StatBank OFF3 1.14.1: 8,3 mod 2,9 i gennemsnit for 2017-2019
+2022;special;Covid-19, mink;-2.8;Finansministeriet, 2030-planforløb, august 2023: 0,1 pct. af BNP (afrundet)
+2022;special;Udbetaling af efterlønsbidrag;-5.7;Finansministeriet, 2030-planforløb, august 2023: 0,2 pct. af BNP (afrundet)
+2022;special;Ekstraordinære bøder;5.7;Finansministeriet, 2030-planforløb, august 2023: 0,2 pct. af BNP (afrundet)
+2023;special;Covid-19, mink;-2.8;Finansministeriet, Opdateret 2030-forløb, august 2024: 0,1 pct. af BNP (afrundet)
+2023;special;Tilbagebetaling af ejendomsskat;-2.8;Finansministeriet, Opdateret 2030-forløb, august 2024: 0,1 pct. af BNP (afrundet)
+2024;special;Covid-19, mink;-3.0;Finansministeriet, Økonomisk Redegørelse, maj 2025: 0,1 pct. af BNP (afrundet)
+2024;special;Tilbagebetaling af ejendomsskat;-3.0;Finansministeriet, Økonomisk Redegørelse, maj 2025: 0,1 pct. af BNP (afrundet)
+2025;special;Covid-19, mink;-3.1;Finansministeriet, Opdateret 2030-forløb, august 2025: 0,1 pct. af BNP (afrundet)
+2025;special;Tilbagebetaling af ejendomsskat;-3.1;Finansministeriet, Opdateret 2030-forløb, august 2025: 0,1 pct. af BNP (afrundet)

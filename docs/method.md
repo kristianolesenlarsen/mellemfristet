@@ -9,18 +9,19 @@ Source codes such as [M17] are listed at the end. Uncertain points are numbered 
 - **FM publishes the structure but not a full recipe.** Definitions, gap models and averaging rules are documented. The smoothing of corporate and share tax, the structural registration tax and the exact content of some items are not.
 - **The 2017 note is superseded** for corporate tax and share tax (2019, then 2025), registration tax (2019, then yearly estimates) and the gap models (2020).
 - **The calculation itself can be reproduced.** With one term that is easy to miss (section 2), it agrees with every line of FM's four latest tables, apart from rounding.
-- **The main unknowns** are the smoothing parameter for corporate and share tax (Q1), a data source for share tax (Q2) and the pension wealth base (Q5).
+- **Our own structural balance** for 2001–2025 is in section 4a: 2.2 pct. of GDP in 2025, against 1.3 at FM and 1.8 at DØRS.
+- **The main unknowns** are the gaps (section 3.2) and the smoothing parameter for corporate and share tax (Q1).
 
 | Line | Structural level at FM | Status | Our data |
 |---|---|---|---|
 | 1 Actual balance | – | – | OFF3 |
 | 2 Cyclical correction | Budget factor × weighted gap, plus conversion to structural GDP | Documented; parameters from 2015 | Own gaps (section 3.2) |
-| 3 Corporate tax excl. North Sea | HP trend on history and projection | Principle only | SKAT 1.2.1 |
-| 4 Registration tax | Estimate from car sales and tax rules | Result only | SKAT 5.3.2 |
-| 5 Share tax | HP trend on history and projection | Principle only | **Incomplete** (Q2) |
-| 6 Pension yield tax | Smoothed wealth × 4½ pct. × 15.3 pct. | Documented | PENFOR20 |
-| 7 North Sea | Seven-year average, then fixed for ceiling years | Documented | Partly SKAT 1.2.5 (Q7) |
-| 8 Net interest and dividends | Seven-year centred average | Documented | OFF3, OFF18 |
+| 3 Corporate tax excl. North Sea | HP trend on history and projection | Principle only | SKAT 1.2 less 1.2.05 |
+| 4 Registration tax | Estimate from car sales and tax rules | Result only | SKAT 5.3.02, BIL5 |
+| 5 Share tax | HP trend on history and projection | Principle only | PSKAT1, DNVPDKU (Q2) |
+| 6 Pension yield tax | Smoothed wealth × 4½ pct. × 15.3 pct. | Documented | PENFOR20, NASF |
+| 7 North Sea | Seven-year average, then fixed for ceiling years | Documented | SKAT 1.2.05, OFF3 2.6 (Q7) |
+| 8 Net interest and dividends | Seven-year centred average | Documented | OFF3 |
 | 9 Special budget items | Seven-year centred average excl. one-offs | Content partly documented | OFF3 |
 | 10 Other corrections | Listed one-offs | Listed, amounts rounded | By hand |
 
@@ -107,7 +108,7 @@ The errors in the structural balance come from adding up some 17 rounded inputs.
 
 Expenditure shares are negative. For unemployment-related items FM keeps the share fixed over time, since lower structural unemployment does not make the cyclical swings smaller.
 
-**Our choice:** weights 0.60/0.40 and a budget factor of 0.70, both labelled *parameter*. Sensitivity range 0.65–0.77. Recalculating the factor from the table with current shares is a possible refinement.
+**Our choice:** weights 0.60/0.40 and the budget factor FM has published for each year: 0.77 to 2019, 0.75 in 2020, 0.74 in 2021–24 and 0.73 in 2025. For the projection 0.70 is planned. All are labelled *parameter*. Sensitivity range 0.65–0.77. Recalculating the factor from the table with current shares is a possible refinement.
 
 ### 3.2 The gaps
 
@@ -200,6 +201,12 @@ The gaps follow FM's closely in 2000–2026 (correlation 0.92 for output, 0.96 f
 
 ## 4. Lines 3–9: special items
 
+Our rules are in `special_items.py`. Actual levels are in pct. of actual GDP and structural levels in pct. of structural GDP. The series start in 2001, when the pension yield tax got its present form. In all rules except the one for pension yield tax, the level for a year depends on later years:
+
+- **Missing future years are set to the latest value** until tasks 12–14 give a projection of our own.
+- **What we tested:** levels calculated with data cut off in 2000, 2006 and 2010–2022, compared with today's. For the averaged items, holding the latest value gave the smallest revisions (0.1–0.2 pct. of GDP). For the HP trends, adding no future years gave slightly smaller ones (corporate tax 0.29 against 0.35, share tax 0.11 against 0.17), but it assumes that the recent rise continues.
+- **Our choice:** the latest value for all items, so that no item is assumed to keep rising. No future years is a variant: it raises the structural balance in 2025 by 0.4. We had seen FM's and DØRS's levels for corporate tax when choosing.
+
 ### Line 3: corporate tax excl. North Sea (*selskabsskat*)
 
 - **Now [R25]:** an HP filter with "a fairly high degree of smoothing", run on history *plus a long MAKRO projection* so that the end point is not distorted. Rule changes are added directly to the structural level.
@@ -207,14 +214,15 @@ The gaps follow FM's closely in 2000–2026 (correlation 0.92 for output, 0.96 f
 - **Superseded:** average revenue as a share of GVA in companies excl. raw materials, 2000–12 (4.4 pct.), then 1996–2016 adjusted for legislation (4.3–4.4 pct. of GVA, 2.4–2.5 pct. of GDP) [T19a]. FM dropped these because the level had to be revised up repeatedly.
 - **DØRS:** same method [D26].
 - **What we tested:** annual data from 2000 and FM's own projection to 2035, held constant afterwards, without rule-change adjustments. Of the values tried (6.25 to 10,000), 1,600 comes closest overall, but still misses FM's levels by up to 0.2 pct. of GDP. The figures do not identify FM's parameter. This was a one-off check.
-- **Our choice (task 8):** HP filter with λ = 1,600 on history and our own projection, with 400 and 10,000 as sensitivity.
+- **Our choice:** HP filter with λ = 1,600, and 400 and 10,000 as variants. The filter runs on revenue *per percentage point of the tax rate*, multiplied by the current rate, so a lower rate counts at once. Other rule changes are not adjusted for.
+- **Data:** SKAT 1.2 less 1.2.05. SKAT 1.2 matches FM's total corporate tax.
 
 ### Line 4: registration tax (*registreringsafgift*)
 
 - **Now [F26]:** an estimate that FM updates, with the projection based on *Klimafremskrivning 2026*. Only the result is published, rounded: 0.2 pct. of GDP in all years.
 - **Principle [T19b]:** new registrations × price × mix of size and fuel type × tax rules, projected component by component.
 - **DØRS:** uses FM's figures for both actual and structural revenue [D26].
-- **Our choice (task 8):** car sales at trend level with current tax rules, using the Danish Energy Agency's car projection. The item is now so small that an error is unlikely to exceed 0.1 pct. of GDP. We cannot use FM's figure in the main projection, as it is a benchmark (Q6).
+- **Our choice:** actual revenue × seven-year average of new passenger cars (BIL5) / new cars that year. Price, size and fuel mix count as structural. We cannot use FM's figure, as it is a benchmark (Q6). In 2011–13 our level is about 0.7 pct. of GDP, while FM let its level fall gradually from 1.2 in 2007 to 0.9 in 2014 [M17]. Today the item is so small that the choice hardly matters.
 
 ### Line 5: share tax (*aktieskat*)
 
@@ -222,8 +230,9 @@ The gaps follow FM's closely in 2000–2026 (correlation 0.92 for output, 0.96 f
 - **Definition [T19c]:** tax on residents' share income *and* dividend tax from foreign investors.
 - **Superseded:** seven-year average (2016–19), then 2019 formula: 0.12 × 2.0 pct. × foreign holdings + 0.39 × 2.7 pct. × household holdings + 0.39 pct. of GDP from main shareholders = 0.99 pct. of GDP.
 - **DØRS:** same method as FM [D26].
-- **Data problem (Q2):** StatBank table PSKAT1 has residents' assessed share tax from the final assessments, but not total revenue. It gives 1.5 pct. of GDP in 2024, against FM's 1.7. For 2025 it gives 1.3, against DØRS's 1.9.
-- **Our choice (task 8):** as for corporate tax, once a full revenue series is found.
+- **Data (Q2):** no public series for total revenue was found, so we add two parts: residents' assessed share tax (PSKAT1) and 12 pct. of dividends paid to foreign holders of Danish shares (DNVPDKU). The 12 pct. is FM's average for 2004–2018 [T19c]. The sum is 1.7 pct. of GDP in 2024, as at FM.
+- **2025 is probably too low:** 1.5, against 1.9 at FM and DØRS. We do not know why. With 1.9, our structural balance for 2025 would be about 0.2 lower.
+- **Our choice:** HP filter as for corporate tax, on the share of GDP.
 
 ### Line 6: pension yield tax (*pensionsafkastskat*, PAL)
 
@@ -241,7 +250,7 @@ PAL*ₜ = average pension wealth (five years to t−1, share of GDP) × 4.5 pct.
 | Average as share of GDP | 1.18 | 1.11 |
 | Published | 1.2 | 1.1 |
 
-- **Our choice (task 8):** average as a share of GDP, five years, 4½ pct., with 4.1 pct. as sensitivity (0.1 pct. of GDP lower). PENFOR20 starts in 2014 and covers all wealth, not only the taxable part (Q5).
+- **Our choice:** average as a share of GDP, five years, 4½ pct., with 4.1 pct. as a variant (0.1 pct. of GDP lower). The tax rate is 15 pct. until 2011 and 15.3 pct. after. PENFOR20 starts in 2014 and covers all wealth, not only the taxable part (Q5). Earlier years use households' pension and insurance claims in the financial accounts (NASF), scaled to PENFOR20 in 2014. Where the two overlap, their ratio is stable (0.85–0.88).
 
 ### Line 7: North Sea revenue (*nordsøindtægter*)
 
@@ -249,13 +258,15 @@ PAL*ₜ = average pension wealth (five years to t−1, share of GDP) × 4.5 pct.
 - **Normal rule [M17], [N16]:** seven-year average of actual and projected revenue.
 - **Ceiling years:** once an expenditure ceiling is set, the level is only adjusted for the effect of new estimates on *long-run fiscal sustainability*, plus rule changes. It is frozen when the year becomes an accounting year.
 - **DØRS:** plain seven-year average for all years.
-- **Our choice (task 8):** plain seven-year centred average, as DØRS. FM's rule exists to keep its own targets stable between updates and needs its earlier estimates. The difference is now at most 0.1 pct. of GDP (Q7).
+- **Our choice:** plain seven-year centred average, as DØRS. FM's rule exists to keep its own targets stable between updates and needs its earlier estimates. The difference is now at most 0.1 pct. of GDP, but was larger after the fall in the oil price: for 2016 FM's level was 0.8 [M17] and ours is 0.4.
+- **Data:** SKAT 1.2.05 plus OFF3 2.6 (rent). It matches FM's series within 0.25 pct. of GDP in every year, with the largest differences in 2004–2010. It includes about 0.1 of other rent (Q7).
 
 ### Line 8: net interest and dividends excl. North Sea (*nettorenter*)
 
 - **FM [M17], DØRS [D26]:** seven-year average of actual and projected values. [D16] specifies that it is *centred*.
 - **What we tested:** FM's net interest series gives 0.67 for 2026 with a centred average and 0.56 with a trailing one. FM's level is 0.7, so it is centred.
-- **Our choice (task 8):** same. The projection must therefore run three years beyond the last year shown (Q9).
+- **Our choice:** same. The projection must therefore run three years beyond the last year shown (Q9).
+- **Data:** OFF3 2.5 less 1.5, which matches FM's net interest within rounding in every year from 2000.
 
 ### Line 9: special budget items, net (*specielle budgetposter*)
 
@@ -266,15 +277,54 @@ PAL*ₜ = average pension wealth (five years to t−1, share of GDP) × 4.5 pct.
 |---|---|
 | Transfers to non-profit institutions | 1.7.3 |
 | Net purchases of land and rights | 1.12 |
-| Capital transfers | 1.14.1, 1.14.3, 1.14.4 |
+| Capital transfers to domestic recipients | 1.14.1, 1.14.3 |
 | Net purchases of buildings and other existing assets | Not separate in OFF3 |
-| Surplus of public enterprises | 2.4 (to be confirmed) |
+| Surplus of public enterprises | 2.4 |
 | Transfers from domestic sectors | 2.12.2, 2.15.2 |
 | Capital taxes | 2.14 |
 
 - **Not smoothed:** transfers abroad under the state expenditure ceiling (Greenland, Faroe Islands, EU, aid) have counted directly since 2015 [M15]. So does Banedanmark's investment.
 - **DØRS:** same seven-year average [D26].
-- **Our choice (task 8):** the mapping above, checked against FM's level of −0.7 to −0.9 pct. of GDP.
+- **Capital transfers abroad (1.14.4)** are left out. They are mostly aid to Ukraine in 2023–25, and transfers abroad count directly [M15], [R25].
+- **Our choice:** the mapping above. The actual level is −0.6 to −0.7 pct. of GDP in 2023–25. FM has −1.0 in 2025, so the mapping probably misses something (Q10). The effect on the structural balance is much smaller, because only the gap between the actual and the average level is corrected.
+
+## 4a. Our structural balance 2001–2025
+
+| Pct. of structural GDP | 2005 | 2008 | 2010 | 2015 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ours | 2.6 | 0.7 | −0.8 | 1.0 | 2.4 | 3.6 | 3.6 | 3.9 | 3.4 | 3.2 | 2.2 |
+| FM, October 2026 | 2.7 | 2.1 | −0.7 | 0.9 | 2.0 | 2.2 | 2.8 | 3.4 | 2.2 | 2.0 | 1.3 |
+
+DØRS has 1.8 for 2025, the only historical year in the tables we hold.
+
+**Range.** Nine variants give 2.0–2.7 in 2025. They change one choice at a time: the gap method (five), λ, the end point and the pension return. The range is not a confidence interval. In 2010–2016 it is wide (−2.3 to 0.1 in 2012) because the HP filter sees almost no slack in those years.
+
+**Real-time test.** Calculated without later data, the estimates for 2005–2022 differ from today's by typically 0.8 pct. of GDP (RMS), at most 1.4 (2007 and 2015). Later revisions of the data, and the fact that the one-offs are known today, are not part of the test.
+
+### Why we differ from FM
+
+The correlation with FM is 0.9, the average difference is 0.1 and the typical difference 0.7. The actual balance is the same.
+
+| Period | Difference | From the gaps | Other | Explanation |
+|---|---|---|---|---|
+| 2006–2008 | −0.9 | −0.6 | −0.3 | We see a stronger boom |
+| 2012–2016 | 0.0 | +0.8 | −0.7 | **Two differences cancel out.** We see more slack. FM had higher structural revenue from the North Sea and the registration tax |
+| 2020–2022 | +0.9 | +0.8 | +0.1 | Our gaps are lower (section 3.2) |
+| 2023–2025 | +1.1 | +0.8 | +0.3 | Our gaps are lower; our structural share tax is also lower, which pulls the other way |
+
+So the agreement in 2012–2016 is partly a coincidence. FM does not publish item levels for past years, so the column "Other" cannot be split further. For 2025, FM's latest item levels are from August 2025:
+
+| Structural level 2025, pct. of GDP | Ours | FM, Aug 2025 | DØRS, Oct 2026 |
+|---|---|---|---|
+| Pension yield tax | 1.2 | 1.2 | 1.0 |
+| Corporate tax | 3.5 | 3.4 | 3.4 |
+| Share tax | 1.4 | 1.7 | 1.6 |
+| Registration tax | 0.2 | 0.2 | – |
+| North Sea | 0.1 | 0.1 | 0.1 |
+| Net interest | 0.6 | 0.7 | – |
+| Special budget items | −0.5 | −0.7 | – |
+
+DØRS's levels are its actual levels minus its corrections. Our correction for the cycle is the same as DØRS's (0.3). Our difference to DØRS comes mainly from the pension yield tax and the share tax (0.2 each).
 
 ## 5. Line 10: other corrections and one-offs
 
@@ -291,7 +341,13 @@ FM's table 1.A.2 [F26] splits these in two. The first group is inside line 9 and
 
 Aircraft and air defence are not one-offs: FM spreads the investment with a seven-year average, so the correction is the difference between actual and smoothed spending.
 
-**Our choice (task 5):** a hand-kept list in kroner with a source for each item. FM publishes rounded shares of GDP only (Q11).
+**Our choice:** a hand-kept list in kroner with a source for each item, in `data/manual/one_offs.csv`. `special` items belong to line 9 and are only removed before the average is taken. `other` items are line 10.
+
+- **Most amounts are our own estimates:** actual StatBank figures less a normal level from the years around. FM's documents confirm which events are one-offs, and the amounts for the conversion of capital pensions (2013–15) and frozen holiday pay (2020–21) are close to FM's.
+- **Covid-19 amounts are before tax.** FM deducts the tax that flows back, about 0.3 pct. of GDP, so our structural balance for 2020–21 may be that much too high.
+- **Health spending** of DKK 26.5 billion in 2021 and the first quarter of 2022 is published as one sum [S22]. We split it evenly over five quarters.
+- **The payout of the Special Pension scheme in 2009** is our addition. We do not know how FM treats it.
+- **Not included:** training contribution (AUB), timing of development aid, and fighter aircraft. Each is 0.0–0.1 pct. of GDP in FM's tables.
 
 ## 6. Data still needed
 
@@ -301,9 +357,9 @@ Aircraft and air defence are not one-offs: FM spreads the investment with a seve
 | Capacity utilisation, services | KBS3 (2011–25), KBS03 (2015–) | FM uses services from 2013. Not used by us so far |
 | Net unemployment, long series | AB611X, AB612, AUS01 (1988–2006), AULAAR (1979–, annual) | Done. The older tables are 0–9 pct. higher and are scaled to the annual series |
 | Wages | Compensation per hour from NKBP10 and NKBB10 (1990–) | Done; used as a check only |
-| Total share tax revenue | Ministry of Taxation | Q2 |
-| Hydrocarbon tax, pipeline duty, Nordsøfonden | Ministry of Taxation, Danish Energy Agency | Q7 |
-| Pension wealth before 2014 | To be found | Only matters for history |
+| Total share tax revenue | PSKAT1 and DNVPDKU | Done, as an estimate (Q2) |
+| Hydrocarbon tax, pipeline duty, Nordsøfonden | SKAT 1.2.05, OFF3 2.6 | Done (Q7) |
+| Pension wealth before 2014 | NASF (1994–) | Done, scaled to PENFOR20 |
 | Fighter aircraft and air defence payments | Finance bill | Q11 |
 
 ## 7. Open questions
@@ -315,7 +371,7 @@ Effect is our judgement of how much the answer could move the structural balance
 | No. | Question | Effect | How we handle it |
 |---|---|---|---|
 | Q1 | Smoothing parameter, sample and rule-change adjustments for corporate and share tax | Up to 0.3 | Own choice; sensitivity test; compare with the levels FM publishes |
-| Q2 | Public series for total share tax incl. foreign dividend tax | Up to 0.3 | Search in task 5. Otherwise build it from PSKAT1 plus an estimate of foreign dividend tax, checked against FM's published level |
+| Q2 | Public series for total share tax incl. foreign dividend tax | About 0.2 | Built from PSKAT1 plus 12 pct. of foreign dividends. Matches FM in 2024, but not 2025 (section 4, line 5) |
 | Q3 | Output gap or nominal GDP ratio in the conversion | Below 0.05 | Output gap |
 | Q4 | Were the 60/40 weights and the sensitivities re-estimated when FM moved to MAKRO? | Up to 0.1 | Keep; sensitivity test |
 | Q5 | Which pension wealth and taxable share FM uses | About 0.1 | PENFOR20, which fits FM's level |
@@ -323,8 +379,8 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q7 | Full North Sea series and FM's sustainability adjustment | Below 0.1 | Plain average |
 | Q8 | Are the 2020 gap models still current, and how do they treat foreign production? | Up to 0.5 | Own gaps. Pharmaceuticals and mining get a gap of zero (section 3.2) |
 | Q9 | How FM averages after the last ceiling year and at the 2035 horizon | Below 0.1 | Project to 2038 |
-| Q10 | Complete list of special budget items | Up to 0.2 | Own mapping, checked against FM's level |
-| Q11 | One-off amounts in kroner | Below 0.1 | Public sources in task 5 |
+| Q10 | Complete list of special budget items | Up to 0.1 | Own mapping. Actual level is 0.3 above FM's in 2025 |
+| Q11 | One-off amounts in kroner | Below 0.1; up to 0.3 in 2020–21 | Own estimates from StatBank and published sources (section 5) |
 | Q12 | Frequency of growth rates in the Phillips curve | None | Our model has no wage equation |
 | Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | None | Not used in our model |
 | Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
@@ -353,6 +409,7 @@ FM says a review of its methods was under way in May 2025 as part of the move to
 | [F25] | FM, [2030 projection, August 2025](https://fm.dk/media/2pgi3pzi/opdateret-2030-forloeb-grundlag-for-udgiftslofter-2029.pdf), appendix 1.A |
 | [F26] | FM, [2035 projection, October 2026](https://fm.dk/media/35vcq2v4/opdateret-2035-forloeb-grundlag-for-udgiftslofter-2030-oktober-2026-a.pdf), appendix 1.A |
 | [R25] | [*Økonomisk Redegørelse*, May 2025](https://oem.dk/media/hhtliyt0/oekonomisk-redegoerelse-maj-2025_web-a.pdf), box 2.1 (p. 35) and appendix A2 |
+| [S22] | Statistics Denmark, [analysis 2022:10](https://www.dst.dk/da/Statistik/nyheder-analyser-publ/Analyser/visanalyse?cid=49837) on public spending during Covid-19 |
 | [G20] | FM, [Beregning af gab og strukturelle niveauer](https://fm.dk/media/sgkmrk1d/finansministeriets-beregning-af-gab-og-strukturelle-niveauer_november-2020.pdf), November 2020 |
 | [T19a] | FM, [Strukturelt provenu fra øvrig selskabsskat](https://fm.dk/media/ydclovhj/opdateret_strukturelt_provenu_fra_oevrig_selskabsskat_2019_a.pdf), 2019 |
 | [T19b] | FM and Ministry of Taxation, [Strukturelt provenu fra registreringsafgiften](https://fm.dk/media/jaqj0gj1/strukturelt_provenu_fra_registreringsafgiften_2019_2035_a.pdf), 2019 |

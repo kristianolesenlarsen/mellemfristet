@@ -6,6 +6,7 @@ import html
 import pandas as pd
 import plotly.graph_objects as go
 
+from mellemfristet.special_items import NAMES as ITEM_NAMES
 from mellemfristet.structural import EMPLOYMENT_WEIGHT
 
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
@@ -13,15 +14,10 @@ INK, MUTED, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 COLOURS = {"FM": "#257de0", "DØRS": "#f47230", "NB": "#00b894"}
 NAMES = {"FM": "Finansministeriet", "DØRS": "De Økonomiske Råd", "NB": "Nationalbanken"}
 VINTAGES = ["#84b9f3", "#6aabf1", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e"]
+ITEM_ORDER = ("pal", "corporate", "share", "registration", "north_sea", "interest", "special")
 STEPS = {
     "step.cyclical": "Konjunktur",
-    "step.pal": "Pensionsafkastskat",
-    "step.corporate": "Selskabsskat",
-    "step.share": "Aktieskat",
-    "step.registration": "Registreringsafgift",
-    "step.north_sea": "Nordsøindtægter",
-    "step.interest": "Nettorenter",
-    "step.special": "Specielle budgetposter",
+    **{f"step.{item}": ITEM_NAMES[item] for item in ITEM_ORDER},
     "step.other": "Øvrige forhold",
 }
 GAPS = {"weighted": "Vægtet", "output": "Output", "employment": "Beskæftigelse"}
@@ -70,7 +66,13 @@ def _layout(fig: go.Figure, height: int = 400) -> go.Figure:
         separators=",.",
         hovermode="x unified",
         hoverlabel={"bgcolor": "white", "font": {"color": INK}},
-        legend={"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom"},
+        legend={
+            "orientation": "h",
+            "x": 0,
+            "y": 1.02,
+            "yanchor": "bottom",
+            "traceorder": "normal",
+        },
         dragmode=False,
     )
     fig.update_xaxes(showgrid=False, linecolor=AXIS, fixedrange=True, automargin=True)
@@ -89,6 +91,23 @@ def _line(series: pd.Series, name: str, colour: str) -> go.Scatter:
         line={"color": colour, "width": 2},
         hovertemplate="%{y:.1f}",
     )
+
+
+def _band(fig: go.Figure, low: pd.Series, high: pd.Series, name: str) -> None:
+    for edge, fill in ((low, None), (high, "tonexty")):
+        fig.add_trace(
+            go.Scatter(
+                x=edge.index,
+                y=edge,
+                mode="lines",
+                line={"width": 0},
+                fill=fill,
+                fillcolor="rgba(25,25,25,0.13)",
+                name=name,
+                showlegend=fill is not None,
+                hoverinfo="skip",
+            )
+        )
 
 
 def _limit(fig: go.Figure) -> None:
@@ -154,6 +173,23 @@ def structural_balance(data: Benchmarks, first: int = 2020):
     return _layout(fig), pd.DataFrame(table)
 
 
+def _bars(row: pd.Series, name: str, colour: str, visible: bool = True) -> go.Bar:
+    return go.Bar(
+        y=row.index,
+        x=row,
+        orientation="h",
+        name=name,
+        marker={"color": colour, "cornerradius": 4},
+        text=[number(v) for v in row],
+        textposition="outside",
+        textfont={"color": MUTED, "size": 12},
+        constraintext="none",
+        cliponaxis=False,
+        hovertemplate="%{x:.1f}",
+        visible=visible,
+    )
+
+
 def steps(data: Benchmarks):
     """What separates the actual from the structural balance, with a choice of year."""
     publications = {code: data.latest(code) for code in ("FM", "DØRS")}
@@ -167,22 +203,8 @@ def steps(data: Benchmarks):
         # Plotly draws from the bottom, so both order and series are reversed
         for code in ("DØRS", "FM"):
             row = values[code].loc[year][::-1]
-            fig.add_trace(
-                go.Bar(
-                    y=row.index,
-                    x=row,
-                    orientation="h",
-                    name=f"{NAMES[code]} ({month(publications[code])})",
-                    marker={"color": COLOURS[code], "cornerradius": 4},
-                    text=[number(v) for v in row],
-                    textposition="outside",
-                    textfont={"color": MUTED, "size": 12},
-                    constraintext="none",
-                    cliponaxis=False,
-                    hovertemplate="%{x:.1f}",
-                    visible=year == years[0],
-                )
-            )
+            name = f"{NAMES[code]} ({month(publications[code])})"
+            fig.add_trace(_bars(row, name, COLOURS[code], visible=year == years[0]))
     buttons = [
         {
             "label": str(year),
@@ -241,20 +263,7 @@ def gaps(own: Results, data: Benchmarks):
         series = every[f"gap.{gap}"]
         ministry = fm_gap(publication, data, gap).loc[: series.index[-1]]
         low, high = every.min(axis=1), every.max(axis=1)
-        for edge, fill in ((low, None), (high, "tonexty")):
-            fig.add_trace(
-                go.Scatter(
-                    x=edge.index,
-                    y=edge,
-                    mode="lines",
-                    line={"width": 0},
-                    fill=fill,
-                    fillcolor="rgba(25,25,25,0.13)",
-                    name="Spænd for fem varianter",
-                    showlegend=fill is not None,
-                    hoverinfo="skip",
-                )
-            )
+        _band(fig, low, high, "Spænd for fem varianter")
         fig.add_trace(_line(series, "Eget skøn", INK))
         fig.add_trace(_line(ministry, label, COLOURS["FM"]))
         for name, values in {
@@ -279,23 +288,179 @@ def gaps(own: Results, data: Benchmarks):
     return fig, pd.DataFrame(table).rename_axis("year")
 
 
+def _then_and_now(today: pd.Series, then: pd.Series, then_name: str):
+    today = today.loc[then.index[0] :]
+    fig = go.Figure([_line(today, "Skøn i dag", INK), _line(then, then_name, MUTED)])
+    fig.data[1].update(mode="lines+markers", line={"dash": "dot"}, marker={"size": 8})
+    return _layout(fig, 360), pd.DataFrame({"Skøn i dag": today, then_name: then})
+
+
 def real_time_gaps(own: Results):
     """The weighted gap as estimated the same autumn and as estimated today."""
-    today, then = own.get("gap.weighted"), own.get("gap.weighted.real_time")
-    today = today.loc[then.index[0] :]
-    fig = go.Figure([_line(today, "Skøn i dag", INK), _line(then, "Skøn samme efterår", MUTED)])
-    fig.data[1].update(mode="lines+markers", line={"dash": "dot"}, marker={"size": 8})
-    return _layout(fig, 360), pd.DataFrame({"Skøn i dag": today, "Skøn samme efterår": then})
+    return _then_and_now(
+        own.get("gap.weighted"), own.get("gap.weighted.real_time"), "Skøn samme efterår"
+    )
 
 
-def typical_revision(own: Results, gap: str = "weighted", method: str = "real_time") -> float:
-    """Typical size (RMS) of the change since the same autumn, in pct.
+def real_time_balance(own: Results):
+    """The structural balance calculated without later data, and as estimated today."""
+    return _then_and_now(
+        own.get("own.step.structural"), own.get("own.structural.real_time"), "Skøn uden senere tal"
+    )
+
+
+def typical_revision(today: pd.Series, then: pd.Series) -> float:
+    """Typical size (RMS) of the change since the first estimate.
 
     The last three years are left out: their estimates have had no time to change.
     """
-    today = own.get(f"gap.{gap}" + (".hp" if method == "real_time_hp" else ""))
-    change = (own.get(f"gap.{gap}.{method}") - today).dropna().iloc[:-3]
+    change = (then - today).dropna().iloc[:-3]
     return float((change**2).mean() ** 0.5)
+
+
+def own_structural(own: Results, data: Benchmarks):
+    """Our structural balance in the years with public accounts, next to the others'."""
+    series = own.get("own.step.structural")
+    low, high = own.get("own.structural.low"), own.get("own.structural.high")
+    fig = go.Figure()
+    _band(fig, low, high, "Spænd for ni varianter")
+    fig.add_trace(_line(series, "Eget skøn", INK))
+    table = {"Eget skøn": series, "Laveste variant": low, "Højeste variant": high}
+    for code in ("FM", "DØRS"):
+        publication = data.latest(code)
+        other = data.get(publication, "balance.structural")
+        other = other[other.index.isin(series.index)]
+        label = f"{NAMES[code]} ({month(publication)})"
+        line = _line(other, label, COLOURS[code])
+        if len(other) == 1:
+            line.update(mode="markers", marker={"size": 10})
+        fig.add_trace(line)
+        table[label] = other
+    return _layout(fig, 440), pd.DataFrame(table).rename_axis("year")
+
+
+def difference_to_fm(own: Results, data: Benchmarks):
+    """Splits our difference to the ministry's structural balance in gaps and the rest."""
+    publication = data.latest("FM")
+    ministry = data.get(publication, "balance.structural")
+    total = (own.get("own.step.structural") - ministry).dropna()
+    ordinary = own.get("own.step.actual") - sum(own.get(f"item.{i}.actual") for i in ITEM_NAMES)
+    difference = {
+        gap: own.get(f"gap.{gap}") - fm_gap(publication, data, gap)
+        for gap in ("weighted", "output")
+    }
+    # The same formula as line 2 in the calculation, used on the difference between the gaps
+    budget_factor = own.get("own.budget_factor")
+    from_gaps = ordinary * difference["output"] / 100 - budget_factor * difference["weighted"]
+    table = pd.DataFrame({"Konjunkturgab": from_gaps.loc[total.index]})
+    table["Særlige poster og øvrigt"] = total - table["Konjunkturgab"]
+    fig = go.Figure()
+    for name, colour in zip(table, (INK, "#a6a6a6"), strict=True):
+        fig.add_trace(
+            go.Bar(
+                x=table.index,
+                y=table[name],
+                name=name,
+                marker={"color": colour, "line": {"color": "white", "width": 1}},
+                hovertemplate="%{y:.1f}",
+            )
+        )
+    fig.add_trace(
+        go.Scatter(
+            x=total.index,
+            y=total,
+            name="Forskel i alt",
+            mode="markers",
+            marker={"color": "white", "size": 9, "line": {"color": "#b3261e", "width": 2.5}},
+            hovertemplate="%{y:.1f}",
+        )
+    )
+    _layout(fig, 380).update_layout(barmode="relative", bargap=0.3)
+    return fig, table.assign(**{"Forskel i alt": total}).rename_axis("year")
+
+
+def own_steps(own: Results, data: Benchmarks):
+    """What separates our actual from our structural balance in the latest year."""
+    publication = data.latest("DØRS")
+    year = int(own.get("own.step.structural").index[-1])
+    ours = pd.Series({label: own.get(f"own.{k}")[year] for k, label in STEPS.items()})
+    table = pd.DataFrame({"Eget skøn": ours})
+    fig = go.Figure()
+    label = f"{NAMES['DØRS']} ({month(publication)})"
+    if year in data.get(publication, "step.cyclical").index:
+        table[label] = pd.Series({v: data.get(publication, k)[year] for k, v in STEPS.items()})
+        fig.add_trace(_bars(table[label][::-1], label, COLOURS["DØRS"]))
+    fig.add_trace(_bars(ours[::-1], "Eget skøn", INK))
+    _layout(fig, 480).update_layout(
+        bargap=0.35, bargroupgap=0.1, hovermode="y unified", legend={"traceorder": "reversed"}
+    )
+    low, high = table.min(axis=None), table.max(axis=None)
+    fig.update_xaxes(range=[low - 0.1, high + 0.1], showgrid=True, gridcolor=GRID)
+    fig.update_yaxes(showgrid=False)
+    return fig, table
+
+
+def items(own: Results):
+    """Actual and structural level of each special item, with a choice of item."""
+    fig, table = go.Figure(), {}
+    for item in ITEM_ORDER:
+        for kind, name, colour in (
+            ("actual", "Faktisk", "#a6a6a6"),
+            ("structural", "Strukturel", INK),
+        ):
+            series = own.get(f"item.{item}.{kind}")
+            fig.add_trace(_line(series, name, colour).update(visible=item == ITEM_ORDER[0]))
+            table[f"{ITEM_NAMES[item]}, {name.lower()}"] = series
+    buttons = [
+        {
+            "label": ITEM_NAMES[chosen],
+            "method": "restyle",
+            "args": [{"visible": [item == chosen for item in ITEM_ORDER for _ in range(2)]}],
+        }
+        for chosen in ITEM_ORDER
+    ]
+    menu = _buttons(buttons, 1.13)
+    # A list instead of a row of buttons, which would be too wide for a phone
+    menu[0].update(type="dropdown", direction="down")
+    _layout(fig, 400).update_layout(margin={"t": 92}, updatemenus=menu)
+    return fig, pd.DataFrame(table).rename_axis("year")
+
+
+def item_levels(own: Results, data: Benchmarks) -> tuple[int, pd.DataFrame]:
+    """Structural levels in the latest year: ours, the ministry's and the Councils'."""
+    year = int(own.get("own.step.structural").index[-1])
+    dors = data.latest("DØRS")
+    with_year = [
+        p
+        for p in data.publications
+        if p["institution"] == "FM"
+        and data.has(p, "level.pal.structural")
+        and year in data.get(p, "level.pal.structural").index
+    ]
+    rows = {}
+    for item in ITEM_ORDER:
+        row = {"Eget skøn": own.get(f"item.{item}.structural")[year]}
+        if with_year:
+            values = data.get(with_year[-1], f"level.{item}.structural")
+            row[f"{NAMES['FM']} ({month(with_year[-1])})"] = values[year]
+        if data.has(dors, f"level.{item}.actual"):
+            value = data.get(dors, f"level.{item}.actual") - data.get(dors, f"step.{item}")
+            row[f"{NAMES['DØRS']} ({month(dors)})"] = value.get(year)
+        rows[ITEM_NAMES[item]] = row
+    return year, pd.DataFrame(rows).T.map(lambda v: "–" if pd.isna(v) else number(v))
+
+
+def one_off_table(frame: pd.DataFrame) -> pd.DataFrame:
+    """The one-offs we remove, sorted by year."""
+    frame = frame.sort_values(["year", "group", "item"])
+    return pd.DataFrame(
+        {
+            "År": frame["year"],
+            "Post": frame["item"],
+            "Mia. kr.": frame["amount"].map(number),
+            "Kilde": frame["source"],
+        }
+    )
 
 
 def structural_growth(own: Results, starts=(1991, 2000, 2010, 2019)) -> pd.DataFrame:
@@ -336,7 +501,7 @@ def revisions(data: Benchmarks, first: int = 2019):
     return _layout(fig), pd.DataFrame(table)
 
 
-def overview(history: pd.Series, data: Benchmarks) -> pd.DataFrame:
+def overview(history: pd.Series, own: Results, data: Benchmarks) -> pd.DataFrame:
     """Headline table: actual and structural balance in selected years."""
     last = int(history.index[-1])
     years = [last, last + 1, last + 2, 2030, 2035]
@@ -345,6 +510,8 @@ def overview(history: pd.Series, data: Benchmarks) -> pd.DataFrame:
         ("balance.actual", "Faktisk saldo"),
         ("balance.structural", "Strukturel saldo"),
     ):
+        if variable == "balance.structural":
+            rows[f"{title}, eget skøn"] = own.get("own.step.structural")
         for code in COLOURS:
             publication = data.latest(code)
             if data.has(publication, variable):

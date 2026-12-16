@@ -152,3 +152,24 @@ select = { KAL = ["TOT"] }
 [aulaar]
 table = "AULAAR"
 select = { "KØN" = ["TOT"] }
+
+# --- Special items in the structural balance (task 8) ---
+
+# Share tax: residents' final tax, and dividends to foreign owners of Danish shares.
+[pskat1]
+table = "PSKAT1"
+select = { TYPE = ["E18"] }
+
+[dnvpdku]
+table = "DNVPDKU"
+select = { PAPIR = ["AKT"], INVSEKTOR = ["100", "2000"] }
+
+# New passenger cars, for the registration tax.
+[bil5]
+table = "BIL5"
+select = { BILTYPE = ["4000101002"] }
+
+# Households' pension and life insurance claims before PENFOR20 starts in 2014.
+[nasf]
+table = "NASF"
+select = { KONTO1 = ["U"], FININS = ["F.62", "F.6M"], AKTPAS = ["AS"], SEKTOR = ["S1M"], KONSOL = ["NCO"] }

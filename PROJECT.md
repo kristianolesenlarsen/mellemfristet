@@ -1,6 +1,6 @@
 # Mellemfristet: an independent medium-term projection of Danish public finances
 
-Status: tasks 1–4, 6 and 7 done (project setup, method review, Statistics Denmark data, benchmarks, structural balance calculator, output and employment gaps). The report shows history, our own gaps and others' projections; our own projection has not started. Source facts and figures checked 16 December 2026.
+Status: tasks 1–4 and 6–9 done. We have our own structural balance for 2001–2025 (2.2 pct. of GDP in 2025). The projection has not started. Source facts and figures checked 16 December 2026.
 
 ## 1. Purpose
 
@@ -115,8 +115,9 @@ Statistics Denmark's StatBank has a free API that needs no key. The tables below
 | Output, hours and employment by industry | NKBP10, NKBB10 (quarterly); NABP36, NABB36 (annual) |
 | Pharmaceutical production, capacity utilisation | IPOP21, IPOP2021; KBI04, KBI4, BARO4X |
 | Population projection by age and origin | FRDK126; assumptions in FRDK326, FRDK426, FRDK526 |
-| Pension wealth | PENFOR20 (from 2014; longer history to be found) |
-| Share income tax | PSKAT1 covers residents' assessed tax only; total revenue *to be found* |
+| Pension wealth | PENFOR20 (from 2014); NASF before that |
+| Share income tax | PSKAT1 (residents) and DNVPDKU (dividends paid abroad) |
+| New cars | BIL5 |
 | Capacity utilisation, wages, long unemployment series | See section 6 of the method note |
 | **Earlier data vintages** | VOFF3, VOFF12, VNAN1, VNABB10 (oldest versions seen from around 2014) |
 | Oil and gas production, car fleet and energy | Danish Energy Agency projections *(to be confirmed)* |
@@ -193,7 +194,7 @@ Fetch all StatBank tables in 4.1, store dated copies, and handle changing table 
 Collect FM, DØRS and Nationalbanken projections in one common format with publication dates, including older FM projections. Transcribe the correction tables.
 *Done when:* the table in section 2 can be reproduced from stored data.
 
-**Task 5. Other external data and policy inputs (M)** · needs 1
+**Task 5. Other external data and policy inputs (M)** · needs 1 · *partly done: pension wealth, corporate and pension tax rates, one-offs*
 Oil and gas, interest rates, exchange rates, foreign growth, pension wealth, ceilings, tax rates, and the list of one-offs. Confirm the sources marked *to be confirmed*.
 *Done when:* each input has a source, label, licence check and update instruction.
 
@@ -207,11 +208,11 @@ Build the calculation in section 3.3 and test it on *FM's own* actual levels and
 Estimate structural employment, trend hours and trend productivity, and from these the output and employment gaps. Compare at least two methods and test how much estimates change as new data arrive. Treat foreign-based production (merchanting and processing, notably pharmaceuticals) separately, since it raises GDP without matching domestic employment or tax.
 *Done when:* gaps exist from about 1990, their real-time reliability is measured, and deviations from FM and DØRS are explained.
 
-**Task 8. Structural levels for special items (L)** · needs 3, 5, 6
+**Task 8. Structural levels for special items (L)** · needs 3, 5, 6 · **done** for history, see docs/method.md section 4
 Estimate the structural level of each item in section 3.3. Start with PAL, then corporate tax, then share income tax.
 *Done when:* each item has a historical series and a comparison with FM and DØRS.
 
-**Task 9. Our own historical structural balance (S)** · needs 6, 7, 8
+**Task 9. Our own historical structural balance (S)** · needs 6, 7, 8 · **done**, see docs/method.md section 4a
 *Done when:* we have a full series to the latest data year, decomposed, and compared with FM and DØRS. **First publishable result.**
 
 ### Phase 3: Projection
@@ -266,7 +267,7 @@ Run on the June 2027 data.
 
 ### Suggested shortcut to an early result
 
-Tasks 1–4, 6 and 7 give our own gaps and a structural balance calculator that is checked against FM. Adding a simple first version of 8 gives our own current-year estimate (task 9) before any projection work begins.
+Done: tasks 1–4 and 6–9 give our own structural balance up to the latest year with public accounts (2025). An estimate for the current year needs tasks 11, 12 and 14.
 
 ## 7. Main risks
 

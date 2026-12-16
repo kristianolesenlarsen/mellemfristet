@@ -1,0 +1,17 @@
+variable;first_year;value;unit;label;source
+rate.corporate;1992;34;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;1999;32;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;2001;30;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;2005;28;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;2007;25;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;2014;24.5;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;2015;23.5;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.corporate;2016;22;Pct.;policy;Selskabsskatteloven. Faldene i satsen genfindes i StatBank SELSK3 (skat / skattepligtig indkomst)
+rate.pal;2001;15;Pct.;policy;Pensionsafkastbeskatningsloven § 2
+rate.pal;2012;15.3;Pct.;policy;Lov nr. 1378 af 28. december 2011
+return.pension;2001;4.5;Pct.;parameter;Finansministeriet, Metode til beregning af strukturel saldo (2017)
+rate.foreign_dividend;2000;12;Pct.;parameter;Finansministeriet, Strukturelt provenu fra aktieindkomstskat (2019), gennemsnit 2004-2018
+budget_factor;1990;0.77;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Opdatering af metoden til beregning af strukturel saldo (2015)
+budget_factor;2020;0.75;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Økonomisk Redegørelse, august 2021, bilagstabel 8.3
+budget_factor;2021;0.74;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Økonomisk Redegørelse, august 2021, bilagstabel 8.3
+budget_factor;2025;0.73;Pct. af BNP pr. pct. gab;parameter;Finansministeriet, Opdateret 2030-forløb, august 2025, bilagstabel 1.A.1
