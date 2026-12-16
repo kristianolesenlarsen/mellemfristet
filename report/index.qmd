@@ -63,6 +63,16 @@ effects = {
     for name in ("population", "pension", "participation")
 }
 
+base = figures.base_year(own)
+gdp_growth = own.get("macro.growth.gdp")
+fm_growth, nb_growth = data.get(fm, "growth.gdp"), data.get(nb, "growth.gdp")
+
+
+def average_growth(series):
+    """Average yearly growth after the latest year with data."""
+    chosen = 1 + series.loc[base + 1 : horizon] / 100
+    return 100 * (chosen.prod() ** (1 / len(chosen)) - 1)
+
 
 def thousand(value):
     """Rounded to the nearest 5,000 people, as the estimates are no more precise."""
@@ -124,8 +134,9 @@ Markdown(
     f"{number(difference['Forskel i alt'])} pct.-point.\n"
     f"- **Skønnet er usikkert.** Når nye tal kommer til, er vores skøn for et givet år typisk blevet "
     f"ændret med {number(figures.typical_revision(structural, own.get('own.structural.real_time')))} pct. af BNP.\n"
-    f"- **Beskæftigelsen kan fortsat vokse frem mod {horizon}, men langsommere.** Flere ældre trækker "
-    f"ned, mens en højere pensionsalder og større deltagelse trækker op.\n"
+    f"- **Vi venter {direction(average_growth(gdp_growth) - average_growth(fm_growth))} vækst end Finansministeriet.** Vores skøn er {number(average_growth(gdp_growth))} pct. om året "
+    f"fra {base} til {horizon} mod {number(average_growth(fm_growth))}. Højkonjunkturen klinger af, "
+    "og arbejdsstyrken vokser langsommere. Skønnet for de første år er meget usikkert.\n"
     f"- **Andre venter, at overskuddet forsvinder.** Finansministeriet regner med en strukturel saldo på "
     f"{number(fm_structural[2027])} pct. af BNP allerede i 2027. Vores egen fremskrivning af saldoen er på vej."
 )
@@ -211,9 +222,9 @@ HTML(
 HTML(report.section("Hvorfor afviger vi fra Finansministeriet?"))
 ```
 
-De to skøn bruger samme regnskabstal og samme opskrift. Forskellen opstår, fordi det normale niveau for økonomien og for de enkelte skatter ikke kan observeres. Vi skønner det selv og bruger ikke ministeriets tal.
+De to skøn bruger samme regnskabstal og samme opskrift. Forskellen opstår, fordi det normale niveau for økonomien og for de enkelte skatter ikke kan observeres. Vi skønner det selv og bruger ikke Finansministeriets tal.
 
-Siden 2020 er forskellen især et spørgsmål om konjunkturgabet. Ministeriet vurderer, at konjunkturerne var stærkere, og regner derfor en større del af overskuddet som midlertidig. I 2012–2016 ligner de to skøn hinanden mere, end de burde: Vi så en dybere lavkonjunktur, men ministeriet regnede med højere strukturelle indtægter fra blandt andet Nordsøen og registreringsafgiften. De to forskelle opvejede næsten hinanden.
+Siden 2020 er forskellen især et spørgsmål om konjunkturgabet. Finansministeriet vurderer, at konjunkturerne var stærkere, og regner derfor en større del af overskuddet som midlertidig. I 2012–2016 ligner de to skøn hinanden mere, end de burde: Vi så en dybere lavkonjunktur, men Finansministeriet regnede med højere strukturelle indtægter fra blandt andet Nordsøen og registreringsafgiften. De to forskelle opvejede næsten hinanden.
 
 ```{python}
 HTML(
@@ -403,14 +414,87 @@ HTML(
 ```
 
 ```{python}
-HTML(report.chapter(f"Udsigterne frem mod {horizon}"))
+HTML(report.chapter(f"Økonomien frem mod {horizon}"))
 ```
 
 ```{python}
 Markdown(
-    "Kapitlet begynder med det, vi selv har fremskrevet: hvor mange der normalt vil være i arbejde. Derefter "
-    "viser vi andres fremskrivninger af saldoen. Vores egen kommer til, når økonomiens vækst og de "
-    "offentlige indtægter og udgifter er fremskrevet."
+    "De offentlige finanser afhænger af, hvor meget der produceres, hvor mange der arbejder, og hvad lønninger og "
+    "priser er. Skatterne følger lønsum og forbrug, mens overførslerne følger lønudviklingen. Derfor fremskriver vi "
+    "først økonomien som helhed.\n\n"
+    "Vi begynder med, hvad økonomien *normalt* kan producere: antal beskæftigede gange arbejdstid gange produktion "
+    "pr. time. Dernæst skønner vi, hvor hurtigt det nuværende konjunkturgab forsvinder. Til sammen giver det BNP."
+)
+```
+
+```{python}
+HTML(report.section("Væksten"))
+```
+
+```{python}
+first = base + 1
+drivers_figure, drivers_table = figures.gdp_drivers(own)
+first_cycle = drivers_table["Konjunktur"][first]
+Markdown(
+    f"I {base} vokser BNP med omkring {number(gdp_growth[base])} pct. Frem til {horizon} venter vi i gennemsnit "
+    f"{number(average_growth(gdp_growth))} pct. om året. Finansministeriet venter {number(average_growth(fm_growth))}.\n\n"
+    f"Forskellen er størst i {first}, hvor vi skønner {number(gdp_growth[first])} pct. mod {number(fm_growth[first])} hos "
+    f"Finansministeriet og {number(nb_growth[first])} hos Nationalbanken. Vi venter, at gabet lukker hurtigere, og at "
+    "arbejdsstyrken næsten ikke vokser det år. Den stiplede linje viser, hvad der sker, hvis de andre får ret i de to "
+    "første år."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.gdp(own, data),
+        f"Vi venter lavere vækst end Finansministeriet frem mod {horizon}"
+        if average_growth(gdp_growth) < average_growth(fm_growth)
+        else f"BNP frem mod {horizon}",
+        f"BNP i faste priser, indeks {base} = 100",
+        note="Varianterne ændrer produktivitetsvæksten, væksten i medicinalindustrien, udviklingen i deltagelsen eller "
+        "metoden for konjunkturgabet, én ad gangen. Spændet er ikke et sikkerhedsinterval. Den stiplede linje bruger "
+        "gennemsnittet af Finansministeriets og Nationalbankens vækstskøn i to år.",
+        source=source(fm, nb),
+    )
+)
+```
+
+```{python}
+Markdown(
+    f"Figuren nedenfor deler væksten op. I {first} trækker konjunkturen {'ned' if first_cycle < 0 else 'op'} med "
+    f"{number(abs(first_cycle))} pct.-point, fordi gabet ændrer sig. Derefter er det "
+    "især produktionen pr. beskæftiget, der driver væksten. Vi lader produktiviteten pr. time nærme sig "
+    "gennemsnittet siden 2000, som er 0,9 pct. om året uden medicinalindustrien."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        (drivers_figure, drivers_table),
+        "Væksten kommer fra højere produktion pr. beskæftiget",
+        "Bidrag til væksten i BNP, pct.-point",
+        note="Medicinalindustrien antages at vokse som resten af økonomien. Den har vokset langt hurtigere i de seneste år.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+accounts_date = next(s["updated"] for s in manifest["sources"] if s["table"] == "NKN1")[:10]
+older = max(fm["published"], nb["published"]) < accounts_date
+HTML(
+    report.table(
+        figures.macro_table(own, data),
+        "Økonomien i udvalgte år",
+        "Egne skøn, medmindre andet er nævnt",
+        note=("Finansministeriets og Nationalbankens skøn er fra før de seneste kvartalstal. " if older else "")
+        + "Timelønnen er lønsum "
+        "pr. arbejdstime i nationalregnskabet og svinger mere end lønstatistikken.",
+        source=source(fm, nb),
+    )
 )
 ```
 
@@ -469,10 +553,128 @@ HTML(
 ```
 
 ```{python}
-HTML(report.section("Andres fremskrivninger af saldoen"))
+HTML(report.section("Konjunkturen normaliseres"))
 ```
 
-Finansministeriet og De Økonomiske Råd venter begge, at det store overskud forsvinder på få år. Efter 2030 skilles vejene. Det skyldes ikke mindst, at de svarer på forskellige spørgsmål: Ministeriet fastsætter det offentlige forbrug, så regeringens mål for 2035 opfyldes. De Økonomiske Råd lader forbruget følge befolkning og velstand.
+```{python}
+gaps_ahead = own.get("macro.gap.weighted")
+fm_gaps = figures.fm_gap(fm, data, "weighted")
+Markdown(
+    "Ingen kan forudsige næste opsving eller krise. En mellemfristet fremskrivning lader derfor økonomien vende tilbage "
+    "til det normale. Vi bruger det mønster, som konjunkturerne har fulgt siden 1990. Det giver et gab tæt på nul "
+    f"omkring 2030. Finansministeriet regner med et positivt gab i hele perioden, {number(fm_gaps[2030])} pct. i 2030 og "
+    f"{number(fm_gaps[horizon])} pct. i {horizon}."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.gap_path(own, data),
+        "Vi venter, at gabet lukker hurtigere, end Finansministeriet gør"
+        if gaps_ahead[2030] < fm_gaps[2030]
+        else "Konjunkturgabet frem mod 2035",
+        "Vægtet konjunkturgab, pct.",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Lønninger, priser og renter"))
+```
+
+```{python}
+wages, consumer = own.get("macro.growth.wages"), own.get("macro.growth.consumer_price")
+Markdown(
+    "Kronen er bundet til euroen. På længere sigt regner vi derfor med en inflation på 2 pct., som er Den Europæiske "
+    "Centralbanks mål. Lønnen stiger derudover med produktiviteten og lidt mere, når der er pres på arbejdsmarkedet.\n\n"
+    f"Det giver lønstigninger på omkring {number(wages.loc[base + 1 :].mean())} pct. om året og stigninger i "
+    f"forbrugerpriserne på {number(consumer.loc[base + 1 :].mean())} pct. Den lange rente holdes på det seneste niveau. Det "
+    "har historisk ramt bedre end et gennemsnit af det seneste år. Vælg en anden størrelse for at se den."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.prices(own, data),
+        "Lønningerne stiger med omkring 3 pct. om året"
+        if 2.75 < wages.loc[base + 1 :].mean() < 3.25
+        else "Lønninger, priser og rente",
+        "Stigning i forhold til året før, pct. Renten i pct.",
+        note="Finansministeriets lønskøn følger en anden lønstatistik. BNP-priserne er påvirket af energi- og medicinpriser i "
+        "de historiske år.",
+        source=source(fm),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Hvor sikkert er skønnet for væksten?"))
+```
+
+```{python}
+error = {
+    (name, rule): figures.rms(own.get(f"macro.test.{name}.{rule}"))
+    for name in ("output", "employment")
+    for rule in ("model1", "model2", "naive1", "naive2")
+}
+tested = pd.DataFrame(
+    {
+        "Vores metode": {
+            "Produktion, et år frem": number(error["output", "model1"]),
+            "Produktion, to år frem": number(error["output", "model2"]),
+            "Beskæftigelse, et år frem": number(error["employment", "model1"]),
+            "Beskæftigelse, to år frem": number(error["employment", "model2"]),
+        },
+        "Gennemsnit af ti år": {
+            "Produktion, et år frem": number(error["output", "naive1"]),
+            "Produktion, to år frem": number(error["output", "naive2"]),
+            "Beskæftigelse, et år frem": number(error["employment", "naive1"]),
+            "Beskæftigelse, to år frem": number(error["employment", "naive2"]),
+        },
+    }
+)
+Markdown(
+    "Vi har testet metoden ved at lade den forudsige hvert år siden 2006 uden at kende de senere år. Den er klart bedre "
+    "til beskæftigelsen end et simpelt gennemsnit af de seneste ti år. For produktionen er den "
+    + ("ikke bedre" if error["output", "model1"] >= error["output", "naive1"] else "kun lidt bedre et år frem")
+    + (" og dårligere to år frem" if error["output", "model2"] > error["output", "naive2"] else "")
+    + f". Den typiske fejl er {number(error['output', 'model1'])} pct.-point, så vores lave vækst i {base + 1} skal læses "
+    "med stort forbehold."
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        tested,
+        "Væksten er svær at forudsige",
+        "Typisk fejl i årlig vækst, pct.-point",
+        note="Produktion er ekskl. medicinalindustri og råstofudvinding. Testen bruger nutidens reviderede tal og omfatter "
+        "finanskrisen og covid-19.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.chapter(f"Saldoen frem mod {horizon}"))
+```
+
+```{python}
+Markdown(
+    "Næste trin er at omsætte det økonomiske forløb til offentlige indtægter og udgifter. Indtil det er gjort, viser vi "
+    "her, hvad andre venter. Vores egen fremskrivning af saldoen kommer til at stå først i kapitlet."
+)
+```
+
+```{python}
+HTML(report.section("Hvad venter andre?"))
+```
+
+Finansministeriet og De Økonomiske Råd venter begge, at det store overskud forsvinder på få år. Efter 2030 skilles vejene. Det skyldes ikke mindst, at de svarer på forskellige spørgsmål: Finansministeriet fastsætter det offentlige forbrug, så regeringens mål for 2035 opfyldes. De Økonomiske Råd lader forbruget følge befolkning og velstand.
 
 ```{python}
 HTML(
@@ -527,7 +729,7 @@ HTML(report.section("Finansministeriets skøn over tid"))
 fm_all = [p for p in data.publications if p["institution"] == "FM" and data.has(p, "balance.structural")]
 estimates = [data.get(p, "balance.structural")[2026] for p in fm_all]
 Markdown(
-    "Også ministeriets egne skøn flytter sig, både når der kommer nye tal, og når politikken ændres. Det er en "
+    "Også Finansministeriets egne skøn flytter sig, både når der kommer nye tal, og når politikken ændres. Det er en "
     "påmindelse om at læse enhver fremskrivning som et bud og ikke et facit."
 )
 ```
@@ -554,13 +756,13 @@ Vi følger den samme overordnede opskrift som Finansministeriet, så resultatern
 HTML(report.section("Kontrol af beregningen"))
 ```
 
-For at sikre, at forskellene skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på ministeriets egne tal.
+For at sikre, at forskellene skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på Finansministeriets egne tal.
 
 ```{python}
 HTML(
     report.table(
         figures.calculation_check(headline, data),
-        "Vores beregning giver næsten samme resultat på ministeriets tal",
+        "Vores beregning giver næsten samme resultat på Finansministeriets tal",
         "Strukturel saldo, pct. af strukturelt BNP",
         note="Beregnet ud fra afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små "
         "forskelle skyldes afrunding.",

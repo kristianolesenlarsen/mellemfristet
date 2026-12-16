@@ -180,3 +180,10 @@ select = { KONTO1 = ["U"], FININS = ["F.62", "F.6M"], AKTPAS = ["AS"], SEKTOR = 
 [ras210]
 table = "RAS210"
 select = { BOPKOM = ["000"] }
+
+# --- Macro path (task 11) ---
+
+# Yield on the ten-year government bond, end of month (Nationalbanken).
+[mpk3]
+table = "MPK3"
+select = { TYPE = ["5500701004"] }

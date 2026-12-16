@@ -222,7 +222,7 @@ Estimate the structural level of each item in section 3.3. Start with PAL, then 
 Project labour force and employment from the population projection, by age, sex and origin, including the rising pension age and adopted reforms.
 *Done when:* structural employment to 2035 is projected and reconciled with FM's.
 
-**Task 11. Macro path (L)** · needs 5, 7, 10
+**Task 11. Macro path (L)** · needs 5, 7, 10 · **done**, see docs/method.md section 3.4
 Short-term forecast for the first two years, then gradual closing of gaps towards potential. Includes prices, wages, interest rates, private consumption and nominal GDP.
 *Done when:* a consistent path to 2035 exists and is compared with FM's. The short-term forecast must be our own in the main projection, with a consensus forecast as a sensitivity test.
 
@@ -303,7 +303,9 @@ Done: tasks 1–4 and 6–9 give our own structural balance up to the latest yea
 | Release of updates | Built automatically as a draft; nothing goes live without the owner's approval |
 | Report format | Auto-updated interactive web report in the style of a PDF report |
 | Report language and style | Danish; most important results first, figures and tables with short text that explains how the parts fit together |
-| Report layout | Own design in the style of a ministry report, with own colours, no logos and a clear statement that it is independent |
+| Report layout | Own design in the style of a Danish government report, with own colours, no logos and a clear statement that it is independent |
+| Figure style | One shared style in `figures.py`. Petrol green is always our own estimate, each institution keeps its colour |
+| Names of authorities | Always the full name, e.g. "Finansministeriet" |
 | Level of interactivity | Basic: hover values, scenario switching, data downloads. More only where it serves a clear purpose |
 | Code and documentation language | English, with Danish terms for official concepts |
 

@@ -48,6 +48,7 @@ HP_LAMBDA = {"hp": 25_600, "hp_1600": 1_600}  # 25,600 equals 100 on annual data
 
 PANDEMIC = slice("2020Q1", "2021Q2")  # left out when the parameters are estimated
 FIRST_CUTOFF = 2005  # first year of the real-time test
+PROJECTED_YEARS = 25  # how far ahead the model's own forecast is calculated
 CACHE_DIR = ROOT / "cache"
 LAST_QUARTER_IN_AUTUMN = 3  # the real-time test uses data up to the third quarter
 
@@ -252,9 +253,9 @@ class CommonCycle(MLEModel):
         self.ssm.initialization = start
 
 
-def to_year_end(data: pd.DataFrame) -> pd.DataFrame:
-    """Add the missing quarters of the last year. The model fills them in."""
-    last = pd.Period(year=data.index[-1].year, quarter=4, freq="Q")
+def to_year_end(data: pd.DataFrame, last_year: int | None = None) -> pd.DataFrame:
+    """Add empty quarters to the end of the last, or a later, year. The model fills them in."""
+    last = pd.Period(year=last_year or data.index[-1].year, quarter=4, freq="Q")
     return data.reindex(pd.period_range(data.index[0], last, freq="Q"))
 
 
@@ -268,13 +269,15 @@ def estimate(data: pd.DataFrame, flexibility: tuple, start=None) -> pd.Series:
     return pd.Series(np.asarray(result.params), CommonCycle._NAMES)
 
 
-def common_cycle(data: pd.DataFrame, params: pd.Series, flexibility: tuple) -> pd.DataFrame:
-    """Trends in the same units as the data, for all quarters to the end of the year.
+def common_cycle(
+    data: pd.DataFrame, params: pd.Series, flexibility: tuple, last_year: int | None = None
+) -> pd.DataFrame:
+    """Trends in the same units as the data, to the end of the year or of `last_year`.
 
     The columns `<series>` hold the trends and `<series>.level` the actual values,
     with the model's own forecast where a quarter is not yet published.
     """
-    data = to_year_end(data[SERIES])
+    data = to_year_end(data[SERIES], last_year)
     mean = data.mean()
     model = CommonCycle(data - mean, flexibility)
     states = np.asarray(model.smooth(params.to_numpy()).smoothed_state)
@@ -311,22 +314,24 @@ def _annual(quarterly: pd.Series, observed: pd.Series) -> pd.Series:
     return mean[count[count >= 3].index]
 
 
-def annual_gaps(trends: pd.DataFrame, data: pd.DataFrame) -> pd.DataFrame:
+def annual_gaps(trends: pd.DataFrame, data: pd.DataFrame, observed=None) -> pd.DataFrame:
     """Gaps in pct. of the structural level, unemployment in pct. of the labour force.
 
     `output` is for the whole economy: the gap outside pharmaceuticals and mining
-    times the share of the economy that it covers.
+    times the share of the economy that it covers. Years count when enough quarters are
+    `observed`, which is the data themselves unless something else is given.
     """
+    observed = data if observed is None else observed
     core = 100 * np.expm1((trends["output.level"] - trends["output"]) / 100)
     heads = 100 * np.expm1((trends["employment.level"] - trends["employment"]) / 100)
     share = data["core_share"].reindex(trends.index).ffill()
     gaps = pd.DataFrame(
         {
-            "output": _annual(core * share, data["output"]),
-            "output_core": _annual(core, data["output"]),
-            "employment": _annual(heads, data["employment"]),
+            "output": _annual(core * share, observed["output"]),
+            "output_core": _annual(core, observed["output"]),
+            "employment": _annual(heads, observed["employment"]),
             "unemployment": _annual(
-                trends["unemployment.level"] - trends["unemployment"], data["unemployment"]
+                trends["unemployment.level"] - trends["unemployment"], observed["unemployment"]
             ),
         }
     )
@@ -334,6 +339,22 @@ def annual_gaps(trends: pd.DataFrame, data: pd.DataFrame) -> pd.DataFrame:
         EMPLOYMENT_WEIGHT * gaps["employment"] + (1 - EMPLOYMENT_WEIGHT) * gaps["output"]
     )
     return gaps
+
+
+def growth_forecast(known: pd.DataFrame, params: pd.Series) -> pd.Series:
+    """Forecasts of growth in output and employment (pct.) one and two years ahead.
+
+    `model` is the common cycle model, `naive` the average of the last ten years.
+    """
+    year = known.index[-1].year
+    path = common_cycle(known, params, FLEXIBILITY[HEADLINE], year + 2)
+    result = {}
+    for name in ("output", "employment"):
+        level = path[f"{name}.level"].groupby(path.index.year).mean()
+        for ahead in (1, 2):
+            result[f"{name}.model{ahead}"] = level[year + ahead] - level[year + ahead - 1]
+        result[f"{name}.naive"] = (level[year] - level[year - 10]) / 10
+    return pd.Series(result)
 
 
 def real_time(data: pd.DataFrame, params: pd.Series) -> pd.DataFrame:
@@ -350,7 +371,8 @@ def real_time(data: pd.DataFrame, params: pd.Series) -> pd.DataFrame:
         then = estimate(known, flexibility, params.to_numpy())
         model = annual_gaps(common_cycle(known, then, flexibility), known).loc[year]
         simple = annual_gaps(hp_filter(known, HP_LAMBDA["hp"]), known).loc[year]
-        rows.append(pd.concat([model, simple.add_suffix(".hp")]).rename(year))
+        ahead = growth_forecast(known, then)
+        rows.append(pd.concat([model, simple.add_suffix(".hp"), ahead]).rename(year))
     return pd.DataFrame(rows)
 
 
@@ -379,7 +401,12 @@ def all_estimates() -> dict[str, pd.DataFrame]:
         trends[name] = common_cycle(data, params[name], flexibility)
     for name, smoothing in HP_LAMBDA.items():
         trends[name] = hp_filter(data, smoothing)
+    last_year = data.index[-1].year + PROJECTED_YEARS
     return {
+        "ahead": {
+            name: common_cycle(data, params[name], flexibility, last_year)
+            for name, flexibility in FLEXIBILITY.items()
+        },
         "params": pd.DataFrame(params),
         "trends": trends[HEADLINE],
         "gaps": pd.concat({k: annual_gaps(v, data) for k, v in trends.items()}, axis=1),
@@ -388,7 +415,7 @@ def all_estimates() -> dict[str, pd.DataFrame]:
 
 
 def potential(store: Store, config: Config) -> None:
-    """Structural levels and gaps, history only. The projection comes in task 11."""
+    """Structural levels and gaps, history only. The projection is in macro.py."""
     data, found = quarterly_data(), all_estimates()
     gaps, trends = found["gaps"], found["trends"]
     units = {

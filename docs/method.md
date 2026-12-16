@@ -243,6 +243,68 @@ The second test is weak evidence: the windows overlap, there is a jump in the st
 
 **Not done:** the gaps in section 3.2 still use a smooth trend for employment and not the population by age. Employment by single year of age is only published from 2008.
 
+### 3.4 Macro path to 2035
+
+`macro.py` (task 11). Output is set by supply and the business cycle. Public demand, exports and investment are not modelled, so the path does not depend on the policy scenario.
+
+| Variable | Rule | Basis |
+|---|---|---|
+| Gaps | Forecast of the cycle model in section 3.2, which fades by itself | Parameters estimated from 1990 |
+| Structural employment | Section 3.3 | – |
+| Hours per person, productivity | From the latest trend growth (−0.2 and 0.85 pct.) towards the 2000–2025 average (−0.23 and 0.93). A fifth of the distance closes each year | Speed is our choice |
+| Pharmaceuticals | Grows like the rest of the economy from the latest quarter, also in prices | Our choice; variants ±5 points a year |
+| Mining | Constant volume | Placeholder until task 12 |
+| GDP | Grows like value added (core, pharmaceuticals, mining), weighted with the year before | – |
+| Hourly wages | 2.0 + productivity + 0.35 × employment gap | 1994–2025: constant 1.96, gap 0.34 (t = 3.3) |
+| Prices (core value added) | 2.0 + 0.2 × employment gap + 0.17 × (wage share − average) | 1994–2025 without 2020–23: 1.80, 0.24 (t = 3.3), 0.17 (t = 2.1) |
+| Consumer prices | Core prices − 0.24 | Average difference 2000–2025 |
+| Private consumption | Share of core value added returns to its 2000–2025 average, 12 pct. of the distance a year | Estimated 1995–2025 |
+| Ten-year bond yield | Latest month | See tests |
+
+The constants in wages and prices are set to 2.0, the ECB's inflation target, and not to the estimates. With 2020–23 included, the price equation explains almost nothing (R² 0.07), because prices then followed energy and freight.
+
+**The latest year.** 2026 has three published quarters. The fourth uses the cycle model for core output and the rates of the first projected year for the rest.
+
+**Tests**
+
+| Forecast, typical (RMS) error in growth, points | Our model | Average of the last ten years |
+|---|---|---|
+| Core output, one year ahead | 2.2 | 2.4 |
+| Core output, two years ahead | 2.4 | 2.3 |
+| Employment, one year ahead | 1.1 | 1.7 |
+| Employment, two years ahead | 1.6 | 1.7 |
+
+- Forecasts made with data to the third quarter of 2005–2025, with parameters estimated again each year but today's revised data. The trend is the model's own and not the labour force projection, so the test covers the cycle more than the full method.
+- **For output the model is barely better than a simple average, and worse two years ahead.** Its output forecasts were on average 0.4 and 0.7 points too high. The low growth in 2027 is therefore neither confirmed nor ruled out by the test.
+- Interest rate: yields in the two following years were off by 0.55 and 0.98 points when the latest month was used, against 0.72 and 1.09 with the last 12 months.
+
+**Results (data of November 2026)**
+
+| | 2026 | 2027 | 2028 | 2030 | 2035 |
+|---|---|---|---|---|---|
+| Real GDP growth | 4.0 | 0.1 | 0.3 | 0.8 | 0.8 |
+| FM, October 2026 | 3.7 | 1.8 | 1.5 | 1.2 | 1.3 |
+| Nationalbanken, September 2026 | 4.0 | 2.3 | 2.0 | – | – |
+| Weighted gap | 1.0 | 0.7 | 0.5 | 0.1 | 0.0 |
+| FM | 1.1 | 1.0 | 0.8 | 0.5 | 0.4 |
+| Hourly wages | 2.3 | 3.1 | 3.1 | 3.0 | 2.9 |
+| FM | 3.5 | 3.2 | 3.2 | 3.5 | 3.1 |
+| Nominal GDP, DKK billion | 3,222 | 3,308 | 3,400 | 3,622 | 4,227 |
+| FM | 3,187 | 3,309 | 3,426 | 3,644 | 4,282 |
+
+**Compared with FM.** Average growth 2027–2035 is 0.7 pct. a year against 1.4:
+
+- **The cycle.** Our output gap falls from 1.6 to 0, FM's from 1.0 to 0.3. This costs us about 0.1 point a year more on average, and most of it comes in 2027 and 2028.
+- **Output per worker** grows by 0.7 pct. a year with us. FM has hourly productivity growth of about 1.1 pct. and no visible fall in hours. This is the larger part.
+- **Employment** adds about the same.
+- **Nominal GDP** ends only 1.3 pct. below FM's, because we start higher in 2026 and have higher price growth.
+
+The choices were made on the tests and averages above, but we had seen FM's figures. The price rule was changed once while building the model: a first version let prices alone restore the wage share, which gave consumer price growth of 3.5 pct. in 2027 and had no support in the data.
+
+**Variants.** Productivity ±0.3 points, pharmaceuticals ±5 points, constant participation, and the two other trend settings from section 3.2. Real GDP in 2035 is between 4 pct. lower and 6 pct. higher than in the main path.
+
+**Consensus test.** In the two first years our growth is replaced by the average of FM's and Nationalbanken's. The extra growth is treated as permanent productivity, since neither institution expects larger gaps than ours. It raises the level of GDP by 3.4 pct. in 2035. The step is a comparison step, so nothing in the projection can read it.
+
 ## 4. Lines 3–9: special items
 
 Our rules are in `special_items.py`. Actual levels are in pct. of actual GDP and structural levels in pct. of structural GDP. The series start in 2001, when the pension yield tax got its present form. In all rules except the one for pension yield tax, the level for a year depends on later years:
@@ -400,7 +462,7 @@ Aircraft and air defence are not one-offs: FM spreads the investment with a seve
 | Capacity utilisation, industry | BARO4X (1990–2008), KBI4 (2005–25), KBI04 (2015–) | Done. The tables agree where they overlap |
 | Capacity utilisation, services | KBS3 (2011–25), KBS03 (2015–) | FM uses services from 2013. Not used by us so far |
 | Net unemployment, long series | AB611X, AB612, AUS01 (1988–2006), AULAAR (1979–, annual) | Done. The older tables are 0–9 pct. higher and are scaled to the annual series |
-| Wages | Compensation per hour from NKBP10 and NKBB10 (1990–) | Done; used as a check only |
+| Wages | Compensation per hour from NKBP10 and NKBB10 (1990–) | Done; starting point for wages in section 3.4 |
 | Total share tax revenue | PSKAT1 and DNVPDKU | Done, as an estimate (Q2) |
 | Hydrocarbon tax, pipeline duty, Nordsøfonden | SKAT 1.2.05, OFF3 2.6 | Done (Q7) |
 | Pension wealth before 2014 | NASF (1994–) | Done, scaled to PENFOR20 |
@@ -425,7 +487,7 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q9 | How FM averages after the last ceiling year and at the 2035 horizon | Below 0.1 | Project to 2038 |
 | Q10 | Complete list of special budget items | Up to 0.1 | Own mapping. Actual level is 0.3 above FM's in 2025 |
 | Q11 | One-off amounts in kroner | Below 0.1; up to 0.3 in 2020–21 | Own estimates from StatBank and published sources (section 5) |
-| Q12 | Frequency of growth rates in the Phillips curve | None | Our model has no wage equation |
+| Q12 | Frequency of growth rates in the Phillips curve | None | Our gap model has no wage equation |
 | Q13 | Timing of unemployment in the student gap: text says *lead*, equation says lag | None | Not used in our model |
 | Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
 | Q15 | Whether DØRS also treats pandemic spending differently from FM | History only | Not checked in a primary source |

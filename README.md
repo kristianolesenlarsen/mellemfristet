@@ -2,7 +2,7 @@
 
 An independent medium-term projection of Danish public finances, based on public data. The key output is the actual and structural balance of general government.
 
-The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–10 are done. The report shows our own structural balance for 2001–2025 and the steps behind it, next to the ministry's and the Economic Councils' figures. Of our own projection, structural employment to 2035 is done.
+The purpose, method and task list are in [PROJECT.md](PROJECT.md). **Status:** tasks 1–4 and 6–11 are done. The report shows our own structural balance for 2001–2025 and the steps behind it, next to the Ministry of Finance's and the Economic Councils' figures. Of our own projection, employment, growth, wages and prices to 2035 are done. Revenue and expenditure are next.
 
 ## Use
 
@@ -31,6 +31,7 @@ Each run is saved in its own folder under `runs/` with inputs, results, settings
 | `src/mellemfristet/gaps.py` | Structural output and employment, and the gaps |
 | `src/mellemfristet/manual.py` | Reading of tax rates, parameters and one-offs kept by hand |
 | `src/mellemfristet/labour_force.py` | Structural employment and labour force to 2035 |
+| `src/mellemfristet/macro.py` | GDP, wages, prices, interest rates and consumption to 2035 |
 | `src/mellemfristet/special_items.py` | Actual and structural level of taxes and other special items |
 | `src/mellemfristet/historical.py` | Our structural balance for past years, with variants and real-time test |
 | `src/mellemfristet/structural.py` | From actual to structural balance |

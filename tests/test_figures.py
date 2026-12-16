@@ -1,8 +1,11 @@
+import re
+
 import pandas as pd
 import pytest
 
 from mellemfristet import figures, layout
 from mellemfristet.benchmarks import load_benchmarks, publications
+from mellemfristet.config import ROOT
 
 
 @pytest.mark.parametrize(
@@ -30,3 +33,10 @@ def test_text_in_exhibits_is_escaped():
     shown = layout.table_html(table)
     assert "<script>" not in shown and "<b>" not in shown
     assert "href" not in layout._inline("[x](javascript:alert)")
+
+
+def test_ministries_are_named_in_full():
+    """Readers should never have to guess which ministry is meant."""
+    files = [ROOT / "report" / "index.qmd", *(ROOT / "src" / "mellemfristet").glob("*.py")]
+    for path in files:
+        assert not re.search(r"\bministeriets?\b", path.read_text(encoding="utf-8"), re.I), path

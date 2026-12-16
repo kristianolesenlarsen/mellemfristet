@@ -1,4 +1,8 @@
-"""Figures and tables for the report. Text shown to readers is in Danish."""
+"""Figures and tables for the report. Text shown to readers is in Danish.
+
+All figures share one style: the colours, sizes and helper functions below. Figures
+should not set colours or sizes themselves.
+"""
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -7,8 +11,14 @@ from mellemfristet.special_items import NAMES as ITEM_NAMES
 from mellemfristet.structural import EMPLOYMENT_WEIGHT
 
 INK, MUTED, GRID, AXIS = "#191919", "#666666", "#dcdedb", "#c2c2c2"
-# A colour belongs to an institution and never changes between figures
-COLOURS = {"FM": "#257de0", "DØRS": "#f47230", "NB": "#00b894"}
+# A colour has one meaning in all figures. Petrol is always our own estimate, and each
+# institution keeps its colour. The four can be told apart by colour-blind readers.
+OWN = "#0f5a5c"
+COLOURS = {"FM": "#257de0", "DØRS": "#f47230", "NB": "#9b4f96"}
+DATA = "#737b78"  # published figures and earlier estimates
+PARTS = ("#2b6f73", "#a3c9c3", "#8d9491")  # components that add up to a total
+BOX = "#f4f5f4"  # the box behind the figures, see report.css
+HEIGHT, WITH_MENU = 400, 440
 NAMES = {"FM": "Finansministeriet", "DØRS": "De Økonomiske Råd", "NB": "Nationalbanken"}
 VINTAGES = ["#84b9f3", "#6aabf1", "#519ced", "#257de0", "#1b64be", "#0f4a96", "#0e3d7e"]
 ITEM_ORDER = ("pal", "corporate", "share", "registration", "north_sea", "interest", "special")
@@ -53,7 +63,7 @@ def month(publication: dict) -> str:
     return f"{MONTHS[int(number_) - 1]} {year}"
 
 
-def _layout(fig: go.Figure, height: int = 400) -> go.Figure:
+def _layout(fig: go.Figure, height: int = HEIGHT) -> go.Figure:
     fig.update_layout(
         height=height,
         margin={"l": 8, "r": 8, "t": 48, "b": 8},
@@ -81,15 +91,61 @@ def _layout(fig: go.Figure, height: int = 400) -> go.Figure:
     return fig
 
 
-def _line(series: pd.Series, name: str, colour: str) -> go.Scatter:
+def _line(series: pd.Series, name: str, colour: str, decimals: int = 1) -> go.Scatter:
+    """Our own estimate is drawn a little heavier than everything else."""
     return go.Scatter(
         x=series.index,
         y=series,
         name=name,
         mode="lines",
-        line={"color": colour, "width": 2},
-        hovertemplate="%{y:.1f}",
+        line={"color": colour, "width": 3 if colour == OWN else 2},
+        hovertemplate=f"%{{y:.{decimals}f}}",
     )
+
+
+def _stack(fig: go.Figure, table: pd.DataFrame, total: pd.Series, name: str, decimals=1) -> None:
+    """Components as stacked columns, with the total as a line with open circles."""
+    for part, colour in zip(table, PARTS[: len(table.columns)], strict=True):
+        fig.add_trace(
+            go.Bar(
+                x=table.index,
+                y=table[part],
+                name=part,
+                marker={"color": colour, "line": {"color": BOX, "width": 1.5}},
+                hovertemplate=f"%{{y:.{decimals}f}}",
+            )
+        )
+    line = _line(total, name, INK, decimals)
+    marker = {"color": "white", "size": 8, "line": {"color": INK, "width": 2}}
+    fig.add_trace(line.update(mode="lines+markers", line={"width": 1.5}, marker=marker))
+    _layout(fig).update_layout(barmode="relative", bargap=0.35)
+
+
+def _projection(fig: go.Figure, start: float) -> None:
+    """Marks where the projection begins."""
+    fig.add_vline(
+        x=start,
+        line={"color": MUTED, "width": 1, "dash": "4px,4px"},
+        layer="below",
+        annotation={"text": "Fremskrivning", "font": {"color": MUTED, "size": 12}, "x": start},
+        annotation_position="bottom right",
+    )
+
+
+def _menu(fig: go.Figure, titles: list[str]) -> None:
+    """Buttons that show one of several groups with equally many lines."""
+    count = len(fig.data) // len(titles)
+    for i, trace in enumerate(fig.data):
+        trace.visible = i < count
+    buttons = [
+        {
+            "label": title,
+            "method": "restyle",
+            "args": [{"visible": [i // count == chosen for i in range(len(fig.data))]}],
+        }
+        for chosen, title in enumerate(titles)
+    ]
+    _layout(fig, WITH_MENU).update_layout(margin={"t": 92}, updatemenus=_buttons(buttons, 1.13))
 
 
 def _band(fig: go.Figure, low: pd.Series, high: pd.Series, name: str) -> None:
@@ -101,7 +157,7 @@ def _band(fig: go.Figure, low: pd.Series, high: pd.Series, name: str) -> None:
                 mode="lines",
                 line={"width": 0},
                 fill=fill,
-                fillcolor="rgba(25,25,25,0.13)",
+                fillcolor="rgba(15,90,92,0.16)",
                 name=name,
                 showlegend=fill is not None,
                 hoverinfo="skip",
@@ -146,7 +202,7 @@ def actual_balance(history: pd.Series, data: Benchmarks, first: int = 1990):
     history = history[history.index >= first]
     last = int(history.index[-1])
     fig, table = go.Figure(), {"Historisk": history}
-    fig.add_trace(_line(history, "Historisk (Danmarks Statistik)", INK))
+    fig.add_trace(_line(history, "Historisk (Danmarks Statistik)", DATA))
     for code in COLOURS:
         publication = data.latest(code)
         series = data.get(publication, "balance.actual").loc[last:]
@@ -253,7 +309,7 @@ def fm_gap(publication: dict, data: Benchmarks, gap: str) -> pd.Series:
 
 
 def gaps(own: Results, data: Benchmarks):
-    """Our gaps with the range of the alternatives, next to the ministry's."""
+    """Our gaps with the range of the alternatives, next to the Ministry of Finance's."""
     fig, table = go.Figure(), {}
     publication = data.latest("FM")
     label = f"{NAMES['FM']} ({month(publication)})"
@@ -263,7 +319,7 @@ def gaps(own: Results, data: Benchmarks):
         ministry = fm_gap(publication, data, gap).loc[: series.index[-1]]
         low, high = every.min(axis=1), every.max(axis=1)
         _band(fig, low, high, "Spænd for fem varianter")
-        fig.add_trace(_line(series, "Eget skøn", INK))
+        fig.add_trace(_line(series, "Eget skøn", OWN))
         fig.add_trace(_line(ministry, label, COLOURS["FM"]))
         for name, values in {
             "eget skøn": series,
@@ -272,26 +328,15 @@ def gaps(own: Results, data: Benchmarks):
             NAMES["FM"]: ministry,
         }.items():
             table[f"{title}, {name}"] = values
-    count = len(fig.data) // len(GAPS)
-    for i, trace in enumerate(fig.data):
-        trace.visible = i < count
-    buttons = [
-        {
-            "label": title,
-            "method": "restyle",
-            "args": [{"visible": [i // count == chosen for i in range(len(fig.data))]}],
-        }
-        for chosen, title in enumerate(GAPS.values())
-    ]
-    _layout(fig, 440).update_layout(margin={"t": 92}, updatemenus=_buttons(buttons, 1.13))
+    _menu(fig, list(GAPS.values()))
     return fig, pd.DataFrame(table).rename_axis("year")
 
 
 def _then_and_now(today: pd.Series, then: pd.Series, then_name: str):
     today = today.loc[then.index[0] :]
-    fig = go.Figure([_line(today, "Skøn i dag", INK), _line(then, then_name, MUTED)])
+    fig = go.Figure([_line(today, "Skøn i dag", OWN), _line(then, then_name, DATA)])
     fig.data[1].update(mode="lines+markers", line={"dash": "dot"}, marker={"size": 8})
-    return _layout(fig, 360), pd.DataFrame({"Skøn i dag": today, then_name: then})
+    return _layout(fig), pd.DataFrame({"Skøn i dag": today, then_name: then})
 
 
 def real_time_gaps(own: Results):
@@ -323,7 +368,7 @@ def own_structural(own: Results, data: Benchmarks):
     low, high = own.get("own.structural.low"), own.get("own.structural.high")
     fig = go.Figure()
     _band(fig, low, high, "Spænd for ni varianter")
-    fig.add_trace(_line(series, "Eget skøn", INK))
+    fig.add_trace(_line(series, "Eget skøn", OWN))
     table = {"Eget skøn": series, "Laveste variant": low, "Højeste variant": high}
     for code in ("FM", "DØRS"):
         publication = data.latest(code)
@@ -335,11 +380,11 @@ def own_structural(own: Results, data: Benchmarks):
             line.update(mode="markers", marker={"size": 10})
         fig.add_trace(line)
         table[label] = other
-    return _layout(fig, 440), pd.DataFrame(table).rename_axis("year")
+    return _layout(fig), pd.DataFrame(table).rename_axis("year")
 
 
 def difference_to_fm(own: Results, data: Benchmarks):
-    """Splits our difference to the ministry's structural balance in gaps and the rest."""
+    """Splits our difference to the Ministry of Finance in gaps and the rest."""
     publication = data.latest("FM")
     ministry = data.get(publication, "balance.structural")
     total = (own.get("own.step.structural") - ministry).dropna()
@@ -354,27 +399,7 @@ def difference_to_fm(own: Results, data: Benchmarks):
     table = pd.DataFrame({"Konjunkturgab": from_gaps.loc[total.index]})
     table["Særlige poster og øvrigt"] = total - table["Konjunkturgab"]
     fig = go.Figure()
-    for name, colour in zip(table, (INK, "#a6a6a6"), strict=True):
-        fig.add_trace(
-            go.Bar(
-                x=table.index,
-                y=table[name],
-                name=name,
-                marker={"color": colour, "line": {"color": "white", "width": 1}},
-                hovertemplate="%{y:.1f}",
-            )
-        )
-    fig.add_trace(
-        go.Scatter(
-            x=total.index,
-            y=total,
-            name="Forskel i alt",
-            mode="markers",
-            marker={"color": "white", "size": 9, "line": {"color": "#b3261e", "width": 2.5}},
-            hovertemplate="%{y:.1f}",
-        )
-    )
-    _layout(fig, 380).update_layout(barmode="relative", bargap=0.3)
+    _stack(fig, table, total, "Forskel i alt")
     return fig, table.assign(**{"Forskel i alt": total}).rename_axis("year")
 
 
@@ -389,7 +414,7 @@ def own_steps(own: Results, data: Benchmarks):
     if year in data.get(publication, "step.cyclical").index:
         table[label] = pd.Series({v: data.get(publication, k)[year] for k, v in STEPS.items()})
         fig.add_trace(_bars(table[label][::-1], label, COLOURS["DØRS"]))
-    fig.add_trace(_bars(ours[::-1], "Eget skøn", INK))
+    fig.add_trace(_bars(ours[::-1], "Eget skøn", OWN))
     _layout(fig, 480).update_layout(
         bargap=0.35, bargroupgap=0.1, hovermode="y unified", legend={"traceorder": "reversed"}
     )
@@ -404,8 +429,8 @@ def items(own: Results):
     fig, table = go.Figure(), {}
     for item in ITEM_ORDER:
         for kind, name, colour in (
-            ("actual", "Faktisk", "#a6a6a6"),
-            ("structural", "Strukturel", INK),
+            ("actual", "Faktisk", DATA),
+            ("structural", "Strukturel", OWN),
         ):
             series = own.get(f"item.{item}.{kind}")
             fig.add_trace(_line(series, name, colour).update(visible=item == ITEM_ORDER[0]))
@@ -421,12 +446,12 @@ def items(own: Results):
     menu = _buttons(buttons, 1.13)
     # A list instead of a row of buttons, which would be too wide for a phone
     menu[0].update(type="dropdown", direction="down")
-    _layout(fig, 400).update_layout(margin={"t": 92}, updatemenus=menu)
+    _layout(fig, WITH_MENU).update_layout(margin={"t": 92}, updatemenus=menu)
     return fig, pd.DataFrame(table).rename_axis("year")
 
 
 def item_levels(own: Results, data: Benchmarks) -> tuple[int, pd.DataFrame]:
-    """Structural levels in the latest year: ours, the ministry's and the Councils'."""
+    """Structural levels in the latest year: ours, the Ministry of Finance's and the Councils'."""
     year = int(own.get("own.step.structural").index[-1])
     dors = data.latest("DØRS")
     with_year = [
@@ -481,7 +506,7 @@ def structural_growth(own: Results, starts=(1991, 2000, 2010, 2019)) -> pd.DataF
 
 
 def revisions(data: Benchmarks, first: int = 2019):
-    """The ministry's structural balance as estimated in successive projections."""
+    """The Ministry of Finance's structural balance as estimated in successive projections."""
     fig, table = go.Figure(), {}
     _limit(fig)
     chosen = [
@@ -554,14 +579,14 @@ def waterfall(own: Results):
             textposition="outside",
             textfont={"color": INK, "size": 13},
             connector={"line": {"color": AXIS, "width": 1}},
-            totals={"marker": {"color": INK}},
-            decreasing={"marker": {"color": "#8d9491"}},
-            increasing={"marker": {"color": "#c3c9c6"}},
+            totals={"marker": {"color": OWN}},
+            decreasing={"marker": {"color": PARTS[2]}},
+            increasing={"marker": {"color": PARTS[1]}},
             hoverinfo="skip",
             cliponaxis=False,
         )
     )
-    _layout(fig, 360).update_layout(showlegend=False, margin={"t": 24}, hovermode=False)
+    _layout(fig).update_layout(showlegend=False, margin={"t": 24}, hovermode=False)
     fig.update_yaxes(range=[0, max(start, end) * 1.15])
     return fig, table.to_frame(f"Pct. af BNP, {year}")
 
@@ -579,11 +604,11 @@ def employment(own: Results, data: Benchmarks, first: int = 2010):
     fig = go.Figure()
     _band(fig, low, high, "Spænd for fire varianter")
     label = f"{NAMES['FM']} ({month(publication)})"
-    for values, name, colour in ((series, "Eget skøn", INK), (ministry, label, COLOURS["FM"])):
-        fig.add_trace(_line(values, name, colour).update(hovertemplate="%{y:.0f}"))
-    fig.add_vline(x=start, line={"color": MUTED, "width": 1, "dash": "4px,4px"})
+    for values, name, colour in ((series, "Eget skøn", OWN), (ministry, label, COLOURS["FM"])):
+        fig.add_trace(_line(values, name, colour, 0))
+    _projection(fig, start)
     table = {"Eget skøn": series, "Laveste variant": low, "Højeste variant": high, label: ministry}
-    return _layout(fig, 400), pd.DataFrame(table).rename_axis("year")
+    return _layout(fig), pd.DataFrame(table).rename_axis("year")
 
 
 def employment_drivers(own: Results):
@@ -592,21 +617,141 @@ def employment_drivers(own: Results):
     names = {"population": "Befolkningens størrelse og alder"} | names
     table = pd.DataFrame({t: own.get(f"labour.effect.{k}") for k, t in names.items()}).iloc[1:]
     fig = go.Figure()
-    for name, colour in zip(table, ("#8d9491", "#2b6f73", "#a8c6c2"), strict=True):
-        fig.add_trace(
-            go.Bar(
-                x=table.index,
-                y=table[name],
-                name=name,
-                marker={"color": colour, "line": {"color": "#f4f5f4", "width": 1}},
-                hovertemplate="%{y:.0f}",
-            )
-        )
     total = table.sum(axis=1)
-    fig.add_trace(_line(total, "I alt", INK).update(mode="lines+markers", hovertemplate="%{y:.0f}"))
-    _layout(fig, 380).update_layout(barmode="relative", bargap=0.35)
+    _stack(fig, table, total, "I alt", 0)
     fig.update_xaxes(dtick=1)
     return fig, table.assign(**{"I alt": total}).rename_axis("year")
+
+
+def base_year(own: Results) -> int:
+    """The latest year with data in the macro path."""
+    return int(own.get("macro.base_year").index[0])
+
+
+def gdp(own: Results, data: Benchmarks, first: int = 2015):
+    """Real GDP as an index, with the variants and what the others expect."""
+    base = base_year(own)
+    every = own.variants("macro.gdp.real")
+    consensus = own.get("consensus.gdp.real")
+    level = own.get("macro.gdp.real").loc[first:]
+    scale = 100 / level[base]
+    low, high = every.min(axis=1).loc[base:] * scale, every.max(axis=1).loc[base:] * scale
+    fig = go.Figure()
+    _band(fig, low, high, "Spænd for otte varianter")
+    table = {"Eget skøn": level * scale, "Laveste variant": low, "Højeste variant": high}
+    fig.add_trace(_line(table["Eget skøn"], "Eget skøn", OWN))
+    name = "Eget skøn med de andres vækst på kort sigt"
+    table[name] = consensus * scale
+    fig.add_trace(_line(table[name], name, OWN).update(line={"width": 1.5, "dash": "dot"}))
+    publication = data.latest("FM")
+    label = f"{NAMES['FM']} ({month(publication)})"
+    rates = data.get(publication, "growth.gdp").loc[base + 1 :]
+    other = pd.concat([pd.Series({base: 100.0}), 100 * (1 + rates / 100).cumprod()])
+    table[label] = other
+    fig.add_trace(_line(other, label, COLOURS["FM"]))
+    _projection(fig, base)
+    return _layout(fig, WITH_MENU), pd.DataFrame(table).rename_axis("year")
+
+
+def gdp_drivers(own: Results):
+    """Real GDP growth split in structural employment, output per worker and the cycle."""
+    base = base_year(own)
+    total = own.get("macro.growth.gdp").loc[base + 1 :]
+    people = 100 * own.get("labour.employment").pct_change().loc[total.index]
+    cycle = total - own.get("macro.growth.potential").loc[total.index]
+    table = pd.DataFrame(
+        {
+            "Produktion pr. beskæftiget": total - people - cycle,
+            "Normal beskæftigelse": people,
+            "Konjunktur": cycle,
+        }
+    )
+    fig = go.Figure()
+    _stack(fig, table, total, "BNP-vækst")
+    fig.update_xaxes(dtick=1)
+    return fig, table.assign(**{"BNP-vækst": total}).rename_axis("year")
+
+
+def gap_path(own: Results, data: Benchmarks, first: int = 2015):
+    """The weighted gap, history and projection."""
+    publication = data.latest("FM")
+    label = f"{NAMES['FM']} ({month(publication)})"
+    ours = own.get("macro.gap.weighted").loc[first:]
+    other = fm_gap(publication, data, "weighted").loc[first : ours.index[-1]]
+    fig = go.Figure([_line(ours, "Eget skøn", OWN), _line(other, label, COLOURS["FM"])])
+    _projection(fig, base_year(own))
+    return _layout(fig), pd.DataFrame({"Eget skøn": ours, label: other}).rename_axis("year")
+
+
+def prices(own: Results, data: Benchmarks, first: int = 2015):
+    """Wages, the price of GDP and the bond yield, with a choice of variable."""
+    publication = data.latest("FM")
+    label = f"{NAMES['FM']} ({month(publication)})"
+    nominal = 100 * data.get(publication, "gdp.nominal").pct_change().dropna()
+    real = data.get(publication, "growth.gdp")
+    chosen = {
+        "Timeløn": ("macro.growth.wages", data.get(publication, "growth.wages")),
+        "BNP-priser": (
+            "macro.growth.gdp_price",
+            (100 * ((1 + nominal / 100) / (1 + real / 100) - 1)).dropna(),
+        ),
+        "Lang rente": ("macro.rate.bond", data.get(publication, "rate.bond")),
+    }
+    base = base_year(own)
+    fig, table = go.Figure(), {}
+    for title, (variable, other) in chosen.items():
+        ours = own.get(variable).loc[first:]
+        other = other.loc[base : ours.index[-1]]
+        fig.add_trace(_line(ours, "Eget skøn", OWN))
+        fig.add_trace(_line(other, label, COLOURS["FM"]))
+        table[f"{title}, eget skøn"] = ours
+        table[f"{title}, {NAMES['FM']}"] = other
+    _menu(fig, list(chosen))
+    _projection(fig, base)
+    return fig, pd.DataFrame(table).rename_axis("year")
+
+
+def _cell(value: float) -> str:
+    """One decimal, or whole numbers with a thousands separator."""
+    if pd.isna(value):
+        return "–"
+    return f"{value:,.0f}".replace(",", ".") if value >= 1000 else number(value)
+
+
+def macro_table(own: Results, data: Benchmarks) -> pd.DataFrame:
+    """The main figures of the macro path in selected years."""
+    base = base_year(own)
+    years = [base, base + 1, base + 2, 2030, int(own.get("macro.gdp.real").index[-1])]
+    fm, nb = data.latest("FM"), data.latest("NB")
+    rows = {
+        "Vækst i forhold til året før, pct.": None,
+        "BNP i faste priser": own.get("macro.growth.gdp"),
+        "Samme, Finansministeriet": data.get(fm, "growth.gdp"),
+        "Samme, Nationalbanken": data.get(nb, "growth.gdp"),
+        "Privatforbrug i faste priser": own.get("macro.growth.consumption"),
+        "Forbrugerpriser": own.get("macro.growth.consumer_price"),
+        "Timeløn": own.get("macro.growth.wages"),
+        "Niveau, pct.": None,
+        "Outputgab": own.get("macro.gap.output"),
+        "Beskæftigelsesgab": own.get("macro.gap.employment"),
+        "Nettoledighed": own.get("macro.unemployment"),
+        "Tiårig statsrente": own.get("macro.rate.bond"),
+        "Niveau, mia. kr.": None,
+        "BNP i årets priser": own.get("macro.gdp.nominal"),
+        "Samme, Finansministeriet ": data.get(fm, "gdp.nominal"),
+    }
+    table = {}
+    for name, series in rows.items():
+        if series is None:
+            table[name] = pd.Series(None, index=years, dtype=object)
+            continue
+        table[name] = series.reindex(years).map(_cell)
+    return pd.DataFrame(table).T
+
+
+def rms(errors: pd.Series) -> float:
+    """Typical size of forecast errors."""
+    return float((errors**2).mean() ** 0.5)
 
 
 def calculation_check(results: pd.DataFrame, data: Benchmarks) -> pd.DataFrame:
