@@ -19,6 +19,7 @@ import time
 import tomllib
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -243,6 +244,42 @@ def _add_omitted_zeros(frame: pd.DataFrame, meta: dict) -> pd.DataFrame:
     return full.sort_values(names, ignore_index=True)[[*names, "value"]]
 
 
+@dataclass(frozen=True)
+class Cutoff:
+    """What `load_table` hides while the back-test pretends to be in an earlier year."""
+
+    years: int  # how far back
+    whole: frozenset[str] = frozenset()  # tables that are shown in full
+    replaced: dict[str, pd.DataFrame] = field(default_factory=dict)
+
+    def apply(self, key: str, frame: pd.DataFrame) -> pd.DataFrame:
+        """Each table ends `years` before its own end, so it keeps its publication lag."""
+        frame = self.replaced.get(key, frame).copy()
+        if key in self.whole:
+            return frame
+        newest = frame["Tid"].max()
+        last = str(int(newest[:4]) - self.years) + newest[4:]
+        return frame[frame["Tid"] <= last].reset_index(drop=True)
+
+
+_cutoff: Cutoff | None = None
+
+
+def is_cut_off() -> bool:
+    return _cutoff is not None
+
+
+@contextmanager
+def cut_off(cutoff: Cutoff):
+    """Every table read inside the block is cut off. Used by backtest.py only."""
+    global _cutoff
+    before, _cutoff = _cutoff, cutoff
+    try:
+        yield
+    finally:
+        _cutoff = before
+
+
 def load_table(key: str, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     """Newest stored copy: one column per variable (codes as text) and `value`."""
     meta = latest(key, raw_dir)
@@ -252,7 +289,8 @@ def load_table(key: str, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     frame = pd.read_csv(io.BytesIO(content), sep=";", dtype=str, keep_default_na=False)
     value = frame.pop("INDHOLD")
     frame["value"] = pd.to_numeric(value.where(~value.isin(MISSING)).str.replace(",", "."))
-    return _add_omitted_zeros(frame, meta)
+    frame = _add_omitted_zeros(frame, meta)
+    return frame if _cutoff is None else _cutoff.apply(key, frame)
 
 
 def load_inputs(specs: list[TableSpec], raw_dir: Path = RAW_DIR) -> pd.DataFrame:

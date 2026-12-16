@@ -67,19 +67,13 @@ def people_before() -> pd.DataFrame:
     return frame["value"].groupby([ages, years]).sum().unstack() / 1000
 
 
-def _any_pension_age(birth: np.ndarray) -> np.ndarray:
-    """Also for earlier cohorts (Lov om social pension). 1954 and 1955 are averages."""
-    earlier = np.select([birth < 1954, birth == 1954, birth == 1955], [65, 65.75, 66.75], 0)
-    return np.where(earlier > 0, earlier, pension_age(birth))
-
-
 def recipients(stock: pd.DataFrame) -> pd.DataFrame:
     """People who can receive each type of transfer, in thousands, yearly averages."""
     ages = stock.index.to_numpy()
     rows = {}
     for year in stock:
         # The age on 1 January is between `ages` and one year more
-        retired = np.clip(ages + 1 - _any_pension_age(year - 1 - ages), 0, 1)
+        retired = np.clip(ages + 1 - pension_age(year - 1 - ages), 0, 1)
         size = stock[year].to_numpy()
         rows[year] = {
             "retired": (size * retired).sum(),
@@ -278,10 +272,10 @@ def carry(level: float, index: pd.Series, start: int, drift: float = 0.0) -> pd.
     return level * future / future[start] * (1 + drift / 100) ** (future.index - start)
 
 
-def transfer_test(spent: pd.DataFrame, index: pd.DataFrame) -> pd.DataFrame:
+def transfer_test(spent: pd.DataFrame, index: pd.DataFrame, drifts: dict) -> pd.DataFrame:
     """Errors in pct. if spending had followed the rule from the year before."""
     change = 100 * (np.log(index).diff() - np.log(spent[index.columns]).diff())
-    for group, drift in DRIFT.items():
+    for group, drift in drifts.items():
         change[group] += drift
     return change.loc[FIRST_TEST:].dropna()
 
@@ -325,6 +319,7 @@ def expenditure(store: Store, config: Config) -> None:
     wages = store.get("macro.growth.wages").loc[:end]
     price_index = (1 + store.get("macro.growth.consumer_price") / 100).cumprod()
     given, plan = policy.for_scenario(store), policy.spending_plan()
+    drifts = store.options.get("drift", DRIFT)
 
     def start(item: str, table: str, column: str, codes: tuple) -> tuple[int, float]:
         """The latest year that can be observed and the level in it."""
@@ -351,7 +346,7 @@ def expenditure(store: Store, config: Config) -> None:
     for group in index["ahead"]:
         item = f"transfers.{group}"
         year, level = start(item, "off10k", "INDKOMSTTYPE", TRANSFERS[group])
-        path = carry(level, index["ahead"][group], max(year, now), DRIFT.get(group, 0.0))
+        path = carry(level, index["ahead"][group], max(year, now), drifts.get(group, 0.0))
         if year == last:  # no quarters yet: one more year with the older statistics
             path *= rate[now] / rate[last]
         result[item] = path + agreed(item, year).loc[path.index[0] :]
@@ -412,5 +407,5 @@ def expenditure(store: Store, config: Config) -> None:
     store.put("expenditure.depreciation", worn.loc[2000:], UNIT)
 
     spent = past.filter(like="transfers.").rename(columns=lambda c: c.removeprefix("transfers."))
-    for group, errors in transfer_test(spent, index["past"]).items():
+    for group, errors in transfer_test(spent, index["past"], drifts).items():
         store.put(f"expenditure.test.{group}", errors, "Pct.")

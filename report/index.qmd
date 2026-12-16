@@ -1164,6 +1164,214 @@ HTML(
 ```
 
 ```{python}
+HTML(report.chapter("Robusthed"))
+```
+
+```{python}
+back_test = pd.read_csv(run_dir / "back_test.csv")
+AHEAD = 5  # the same distance as from the latest accounts to 2030
+tested = figures.back_test_summary(back_test, AHEAD)
+items_tested = tested.loc[list(figures.ITEMS_TESTED)]
+systematic = items_tested[items_tested["systematic"]]
+overall = tested.loc[figures.TESTED_BALANCE]
+economy = figures.back_test_economy(back_test)
+first_start, last_start = int(back_test["origin"].min()), int(back_test["year"].max()) - AHEAD
+newest_errors = figures.back_test_errors(back_test, AHEAD)[figures.TESTED_BALANCE].iloc[-4:]
+in_kroner = abs(overall["mean"]) / 100 * own.get("macro.gdp.nominal")[budget_year]
+Markdown(
+    f"Ville metoden have ramt rigtigt, hvis vi havde brugt den før? For at undersøge det har vi kørt modellen igen for hvert år siden {first_start}, som om vi stod i efteråret året efter og ikke kendte fremtiden. "
+    "Derefter har vi sammenlignet med det, der faktisk skete.\n\n"
+    f"Svaret er, at metoden har været {'for pessimistisk' if overall['mean'] < 0 else 'for optimistisk'}. Fem år frem endte saldoen i gennemsnit {number(abs(overall['mean']))} pct. af BNP "
+    f"{'bedre' if overall['mean'] < 0 else 'dårligere'}, end vi ville have regnet med. I {budget_year} svarer det til omkring {number(in_kroner, 0)} mia. kr. om året. "
+    f"Fejlen gik samme vej i {overall['same']:.0f} af {overall['count']:.0f} tilfælde. "
+    + (
+        f"Det meste stammer fra de ældste startår. For de fire seneste ({newest_errors.index[0]}–{newest_errors.index[-1]}) er den gennemsnitlige fejl kun {number(abs(newest_errors.mean()))} pct. af BNP, men det skyldes, at fejl på forskellige poster har ophævet hinanden."
+        if abs(newest_errors.mean()) < abs(overall["mean"]) / 2
+        else ""
+    )
+)
+```
+
+```{python}
+HTML(report.section("Hvilke poster rammer vi skævt på?"))
+```
+
+```{python}
+low_items = [figures.ITEMS_TESTED[i].lower() for i in systematic.sort_values("mean").index if systematic["mean"][i] < 0 and i.startswith("revenue.")]
+Markdown(
+    f"{len(systematic)} af {len(items_tested)} poster har en klar slagside. "
+    + (f"Provenuet fra {' og '.join(low_items)} er blevet undervurderet næsten hver gang. " if low_items else "")
+    + "Figuren viser, hvor meget hver post har trukket vores saldo væk fra den rigtige. En søjle til venstre betyder, at vi var for pessimistiske. Hver prik er et startår."
+)
+```
+
+```{python}
+HTML(
+    report.figure(
+        figures.back_test_items(back_test, AHEAD),
+        "Selskabsskat og aktieskat er blevet undervurderet fra alle startår"
+        if all(items_tested.loc[i, "mean"] < 0 and items_tested.loc[i, "same"] == items_tested.loc[i, "count"] for i in ("revenue.corporate", "revenue.share"))
+        else "Gennemsnitlig fejl fem år frem",
+        "Fejl fem år frem, virkning på saldoen i pct. af BNP",
+        note=f"Startår {first_start}–{last_start}. De 14 poster med størst gennemsnitlig fejl. En post har slagside, når fejlen går samme vej i mindst 80 pct. af tilfældene og i gennemsnit er mindst 0,1 pct. af BNP. "
+        "Resten af posterne står i tabellen under figuren.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        figures.back_test_table(back_test, AHEAD),
+        "Poster med klar slagside",
+        "Fem år frem, pct. af BNP",
+        note="Virkning på saldoen: minus betyder, at fejlen fik saldoen til at se for dårlig ud. Den sidste kolonne er fejlen, hvis man blot havde ladet posten fylde det samme af BNP som i startåret.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+def level(item, year):
+    rows = back_test[back_test["variable"] == item]
+    if year == first_start:
+        return number(rows.loc[rows["origin"] == year, "constant"].iloc[0])
+    return number(rows.loc[rows["year"] == year, "actual"].iloc[0])
+
+
+WHY = {
+    "revenue.corporate": f"**Selskabsskat.** Provenuet er steget fra {level('revenue.corporate', first_start)} til {level('revenue.corporate', last)} pct. af BNP siden {first_start}, selv om satsen blev sat ned fra 25 til 22 pct. "
+    "Vores regel trækker skatten tilbage mod et udglattet niveau, og det niveau har været for lavt hver gang. Reglen gælder stadig i fremskrivningen.",
+    "revenue.share": f"**Aktieskat.** Samme forklaring. Provenuet er steget fra {level('revenue.share', first_start)} til {level('revenue.share', last)} pct. af BNP. "
+    "Finansministeriet venter, at det fortsætter med at stige, mens vi holder det næsten uændret. Testen taler for, at vores skøn er for lavt.",
+    "revenue.north_sea": f"**Nordsøindtægter.** Produktionen faldt hurtigere, end vi ville have regnet med. Posten fylder nu så lidt (under 0,1 pct. af BNP), at en fejl af den størrelse ikke kan gentage sig.",
+    "revenue.other_personal": "**Andre personskatter.** Indtægterne har næsten stået stille i kroner, mens vi lader dem vokse med BNP. Afskaffelsen af medielicensen er en del af forklaringen. Reglen gælder stadig og giver formentlig for høje indtægter.",
+    "expenditure.subsidies": "**Subsidier.** Også de har næsten stået stille i kroner, mens vi lader dem vokse med BNP. Reglen gælder stadig og giver formentlig for høje udgifter.",
+    "expenditure.transfers.students": "**SU.** Udgiften er faldet som andel af BNP. Vores fradrag for faldende forbrug bygger på de sidste ti år og var for lille dengang.",
+    "revenue.excise": "**Punktafgifter.** Vi holder afgifterne uændrede i kroner, men siden 2016 er de faldet. Nogle afgifter er sat ned, og nogle varer bliver der solgt færre af.",
+    "revenue.land": "**Grundskyld.** Vi lader den følge BNP, men politikerne har holdt den nede. Testen peger altså ikke på, at vores boligskat er for lav. Den siger dog ikke noget om reglerne fra 2024.",
+}
+Markdown("Forklaringerne er forskellige, og det er kun nogle af fejlene, der kan gentage sig:\n\n" + "\n".join(f"- {WHY[i]}" for i in systematic["mean"].abs().sort_values(ascending=False).index if i in WHY)
+    + "\n\nPensionsafkastskatten giver de største enkeltfejl, fordi den følger årets afkast på aktier og obligationer. Her skifter fejlen retning, og den kan næppe undgås.")
+```
+
+```{python}
+HTML(report.section("Sådan ville fremskrivningerne have set ud"))
+```
+
+Hver tynd linje er en fremskrivning lavet med tal til og med startåret. Ligger linjerne på samme side af den tykke linje år efter år, har metoden en slagside. Ligger de på begge sider, er den usikker, men ikke skæv.
+
+```{python}
+HTML(
+    report.figure(
+        figures.back_test_paths(
+            back_test,
+            {
+                figures.TESTED_BALANCE: "Saldo",
+                "revenue.corporate": "Selskabsskat",
+                "revenue.share": "Aktieskat",
+            },
+        ),
+        "Tidligere fremskrivninger ved siden af det, der skete",
+        "Pct. af BNP",
+        note="Saldoen er beregnet med det offentlige forbrug og de offentlige investeringer, som de blev. Kendte engangsbeløb er trukket fra, så saldoen afviger fra den offentliggjorde i enkelte år.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Økonomien rammer vi uden slagside, bortset fra forbruget" if tested.loc["consumption", "systematic"] and not tested.loc[["gdp_real", "employment"], "systematic"].any() else "Økonomien"))
+```
+
+```{python}
+Markdown(
+    f"Væksten og beskæftigelsen har vi hverken skudt for højt eller for lavt i gennemsnit, men den enkelte fremskrivning kan ramme langt ved siden af. Fem år frem er den typiske fejl {economy.iloc[0, 3]} pct. på BNP i faste priser og {economy.iloc[2, 3]} pct. på beskæftigelsen. "
+    f"Det private forbrug har vi derimod overvurderet i {tested.loc['consumption', 'same']:.0f} af {tested.loc['consumption', 'count']:.0f} tilfælde. Vi antager, at forbruget vender tilbage til sin normale andel af økonomien, og det er ikke sket. "
+    "Momsen rammes mindre, end man skulle tro, fordi den er vokset hurtigere end forbruget."
+    if tested.loc["consumption", "systematic"]
+    else f"Fem år frem er den typiske fejl {economy.iloc[0, 3]} pct. på BNP i faste priser."
+)
+```
+
+```{python}
+HTML(
+    report.table(
+        economy,
+        "Fejl i fremskrivningen af økonomien",
+        "Pct. af det faktiske niveau",
+        note="Plus i gennemsnittet betyder, at vi skød for højt. Typisk fejl er kvadratroden af den gennemsnitlige kvadrerede fejl.",
+        source=source(),
+    )
+)
+```
+
+```{python}
+HTML(report.section("Hvad kan testen bruges til?"))
+```
+
+```{python}
+Markdown(
+    f"Testen viser, hvor reglerne er skæve. Den er ikke et mål for, hvor sikker fremskrivningen til {horizon} er, og vi har ikke rettet tallene i resten af rapporten efter den.\n\n"
+    f"- **Få uafhængige forsøg.** De {overall['count']:.0f} startår overlapper hinanden og dækker kun {int(back_test['year'].max()) - first_start} år. De svarer til to-tre uafhængige forsøg. Perioden begynder lige efter finanskrisen og slutter i en højkonjunktur, så saldoen blev bedre undervejs.\n"
+    "- **Ny politik tæller som fejl.** Vi har ikke givet modellen de skattereformer, der kom senere. En regel kan derfor se skæv ud, fordi Folketinget ændrede loven.\n"
+    "- **Noget er givet på forhånd.** Befolkningen, det offentlige forbrug, investeringerne og donationerne til Ukraine er sat til det, de blev. Den samlede usikkerhed er derfor større end vist her.\n"
+    "- **Nutidens tal.** Vi bruger de reviderede regnskaber og ikke dem, man havde dengang.\n"
+    "- **Bagklogskab.** Reglerne og flere af de faste størrelser er valgt med kendskab til perioden. Det får metoden til at se bedre ud, end den ville have været.\n"
+    "- **Andelen af BNP påvirkes af BNP.** Da energi og medicinal løftede BNP i 2021 og 2022, faldt mange poster som andel, uden at kronerne gjorde."
+)
+```
+
+```{python}
+HTML(report.section("Andre test af metoden"))
+```
+
+For at sikre, at forskellene til Finansministeriet skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på Finansministeriets egne tal.
+
+```{python}
+HTML(
+    report.table(
+        figures.calculation_check(headline, data),
+        "Vores beregning giver næsten samme resultat på Finansministeriets tal",
+        "Strukturel saldo, pct. af strukturelt BNP",
+        note="Beregnet ud fra afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små "
+        "forskelle skyldes afrunding.",
+        source=source(fm),
+    )
+)
+```
+
+Det viser, at formlen er rigtig. Vi har også testet de enkelte led hver for sig, hvor det, de bygger på, er kendt. Så kan man se, hvor meget af fejlen der kommer fra leddet selv.
+
+```{python}
+def typical(name, decimals=1):
+    return number(figures.rms(own.get(name)), decimals)
+
+
+tests = [
+    ("Strukturel saldo", "Beregnet igen uden de senere år", f"{number(revision)} pct. af BNP"),
+    ("Konjunkturgab", "Beregnet igen uden de senere år", f"{number(gap_revision)} pct.-point"),
+    ("Produktion", "Vækst et år frem", f"{number(error['output', 'model1'])} pct.-point"),
+    ("Beskæftigelse", "Vækst et år frem", f"{number(error['employment', 'model1'])} pct.-point"),
+    ("Beskæftigelse under 60 år", "Niveau fem år frem, kendt befolkning", f"{number(test_error)} pct."),
+    ("Indkomstskat", "Fem år frem, kendt grundlag", f"{typical('revenue.test.personal.rule5')} pct. af BNP"),
+    ("Moms", "Fem år frem, kendt grundlag", f"{typical('revenue.test.vat.rule5')} pct. af BNP"),
+    ("Folkepension", "Et år frem, kendt befolkning", f"{typical('expenditure.test.pension')} pct."),
+    ("Dagpenge mv.", "Et år frem, kendt ledighed", f"{typical('expenditure.test.unemployment')} pct."),
+]
+HTML(
+    report.table(
+        pd.DataFrame({name: {"Test": what, "Typisk fejl": size} for name, what, size in tests}).T,
+        "Hvor langt ved siden af har metoderne været?",
+        note="Typisk fejl er kvadratroden af den gennemsnitlige kvadrerede fejl. Testene bruger nutidens reviderede tal, så fejlene ville have været større dengang.",
+        source=source(),
+        text=True,
+    )
+)
+```
+
+```{python}
 HTML(report.chapter("Metode og datagrundlag"))
 ```
 
@@ -1438,62 +1646,13 @@ Renterne beregnes af gælden og formuen ved årets begyndelse. Et underskud øge
 Til sidst renser vi den fremskrevne saldo på samme måde som de historiske år. Gennemsnittene over syv år bruger nu vores egne tal for de kommende år. Automatiske tests kontrollerer, at indtægter minus udgifter plus nettorenter giver saldoen i hvert eneste år, og at gæld og formue følger af den.
 
 ```{python}
-HTML(report.section("Hvad har vi testet?"))
-```
-
-For at sikre, at forskellene til Finansministeriet skyldes vurderinger og ikke regnefejl, har vi kørt vores beregning på Finansministeriets egne tal.
-
-```{python}
-HTML(
-    report.table(
-        figures.calculation_check(headline, data),
-        "Vores beregning giver næsten samme resultat på Finansministeriets tal",
-        "Strukturel saldo, pct. af strukturelt BNP",
-        note="Beregnet ud fra afrundede tal for faktisk saldo, konjunkturgab og særlige poster. Små "
-        "forskelle skyldes afrunding.",
-        source=source(fm),
-    )
-)
-```
-
-Det viser, at formlen er rigtig. Det viser ikke, at vores skøn er gode. Derfor har vi også ladet de enkelte metoder forudsige år, hvor vi kender svaret.
-
-```{python}
-def typical(name, decimals=1):
-    return number(figures.rms(own.get(name)), decimals)
-
-
-tests = [
-    ("Strukturel saldo", "Beregnet igen uden de senere år", f"{number(revision)} pct. af BNP"),
-    ("Konjunkturgab", "Beregnet igen uden de senere år", f"{number(gap_revision)} pct.-point"),
-    ("Produktion", "Vækst et år frem", f"{number(error['output', 'model1'])} pct.-point"),
-    ("Beskæftigelse", "Vækst et år frem", f"{number(error['employment', 'model1'])} pct.-point"),
-    ("Beskæftigelse under 60 år", "Niveau fem år frem, kendt befolkning", f"{number(test_error)} pct."),
-    ("Indkomstskat", "Fem år frem, kendt grundlag", f"{typical('revenue.test.personal.rule5')} pct. af BNP"),
-    ("Moms", "Fem år frem, kendt grundlag", f"{typical('revenue.test.vat.rule5')} pct. af BNP"),
-    ("Folkepension", "Et år frem, kendt befolkning", f"{typical('expenditure.test.pension')} pct."),
-    ("Dagpenge mv.", "Et år frem, kendt ledighed", f"{typical('expenditure.test.unemployment')} pct."),
-]
-HTML(
-    report.table(
-        pd.DataFrame({name: {"Test": what, "Typisk fejl": size} for name, what, size in tests}).T,
-        "Hvor langt ved siden af har metoderne været?",
-        note="Typisk fejl er kvadratroden af den gennemsnitlige kvadrerede fejl. Testene bruger nutidens reviderede tal, så fejlene ville have været større dengang. "
-        "Den samlede fremskrivning til 2035 er ikke testet på ældre data.",
-        source=source(),
-        text=True,
-    )
-)
-```
-
-```{python}
 HTML(report.section("De svage punkter"))
 ```
 
 ```{python}
 Markdown(
     "- **Indtægterne.** Vores er næsten konstante som andel af BNP, mens både Finansministeriet og De Økonomiske Råd venter en stigning. Kapitel 2 viser forskellen post for post. "
-    "Boligskatten og aktieskatten er de mest usikre, fordi vi ikke fremskriver boligpriser og aktieformuer.\n"
+    "Kapitlet om robusthed viser, at vi tidligere ville have undervurderet aktieskatten og selskabsskatten.\n"
     f"- **Væksten i {budget_year}.** Vores metode er næsten ikke bedre til at forudsige produktionen end et simpelt gennemsnit.\n"
     "- **Forsvaret.** Tidspunktet for leverancer, og om de tæller som forbrug eller investering, kan flytte mange penge mellem årene.\n"
     "- **De ældres helbred.** Vi antager, at en 80-årig om ti år har brug for lige så meget pleje som en 80-årig i dag. Bliver de ældre sundere, er det demografiske træk mindre.\n"

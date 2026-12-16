@@ -86,7 +86,7 @@ def rates_by_group() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def pension_age(birth_years) -> np.ndarray:
-    """Pension age by year of birth. Earlier cohorts are not needed."""
+    """Pension age by year of birth."""
     rules = pension_ages()
     position = np.searchsorted(rules["first_birth_year"], birth_years, side="right") - 1
     return rules["age"].to_numpy()[np.clip(position, 0, None)]
@@ -96,7 +96,8 @@ def yearly_change(gap: pd.Series, base: int) -> pd.Series:
     """Recent yearly change in employment rates, corrected for the business cycle."""
     _, rates = rates_by_group()
     structural = rates * (1 - gap.reindex(rates.columns) / 100)
-    change = (structural[base] - structural[base - TREND_YEARS]) / TREND_YEARS
+    years = min(TREND_YEARS, base - rates.columns[0])  # fewer only in the back-test
+    change = (structural[base] - structural[base - years]) / years
     return change.where(change.index.get_level_values("group").isin(TREND_AGES), 0.0)
 
 

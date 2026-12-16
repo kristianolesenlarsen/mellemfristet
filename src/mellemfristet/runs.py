@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 from mellemfristet import benchmarks, manual, policy, statbank
+from mellemfristet.backtest import cached_back_test
 from mellemfristet.checks import run_checks
 from mellemfristet.config import ROOT, Config, load_config
 from mellemfristet.manual import MANUAL_DIR
@@ -40,12 +41,14 @@ def create_run(runs_dir: Path = ROOT / "runs") -> Path:
     inputs = load_inputs()
     checks = run_checks(inputs)
     results = run_steps(inputs, config)
+    back_test = cached_back_test(inputs)
 
     now = datetime.now().astimezone()
     run_dir = runs_dir / now.strftime("%Y-%m-%d_%H%M%S")
     run_dir.mkdir(parents=True)
     inputs.to_csv(run_dir / "inputs.csv", index=False, lineterminator="\n")
     results.to_csv(run_dir / "results.csv", index=False, lineterminator="\n")
+    back_test.to_csv(run_dir / "back_test.csv", index=False, lineterminator="\n")
     assumed = (ROOT / "config.toml", MANUAL_DIR / policy.MEASURES, MANUAL_DIR / policy.PLAN)
     for path in assumed:  # what a person can change, kept with the results
         shutil.copy(path, run_dir / path.name)
@@ -76,7 +79,10 @@ def create_run(runs_dir: Path = ROOT / "runs") -> Path:
         "checks": checks.to_dict("records"),
         "sha256": {
             name: _sha256(run_dir / name)
-            for name in ("inputs.csv", "results.csv", *(path.name for path in assumed))
+            for name in (
+                *("inputs.csv", "results.csv", "back_test.csv"),
+                *(path.name for path in assumed),
+            )
         },
     }
     (run_dir / "manifest.json").write_text(

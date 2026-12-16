@@ -1291,3 +1291,184 @@ def equal_use(own: Results) -> float:
     last = int(own.get("own.step.structural").index[-1])
     total = own.get("consumption.known")[last]
     return float(1000 * profiles["everyone"].iloc[0] * weight["everyone"] * total)
+
+
+# --- Robustness: the back-test -----------------------------------------------------------
+
+ITEMS_TESTED = {
+    "revenue.personal": "Indkomstskat",
+    "revenue.labour_market": "Arbejdsmarkedsbidrag",
+    "revenue.share": "Aktieskat",
+    "revenue.corporate": "Selskabsskat",
+    "revenue.pal": "Pensionsafkastskat",
+    "revenue.vat": "Moms",
+    "revenue.excise": "Punktafgifter",
+    "revenue.registration": "Registreringsafgift",
+    "revenue.land": "Grundskyld",
+    "revenue.other_indirect": "Andre afgifter",
+    "revenue.north_sea": "Nordsøindtægter",
+    "revenue.other_personal": "Andre personskatter",
+    "revenue.other_revenue": "Øvrige indtægter",
+    "balance.interest": "Nettorenter",
+    "expenditure.transfers.pension": "Folkepension",
+    "expenditure.transfers.disability": "Førtidspension",
+    "expenditure.transfers.civil_servants": "Tjenestemandspension",
+    "expenditure.transfers.early_retirement": "Efterløn",
+    "expenditure.transfers.unemployment": "Dagpenge mv.",
+    "expenditure.transfers.cash": "Kontanthjælp mv.",
+    "expenditure.transfers.sickness": "Sygedagpenge og barsel",
+    "expenditure.transfers.students": "SU",
+    "expenditure.transfers.children": "Børneydelser",
+    "expenditure.transfers.housing": "Boligstøtte",
+    "expenditure.transfers.other": "Andre overførsler",
+    "expenditure.subsidies": "Subsidier",
+    "expenditure.abroad": "Overførsler til udlandet",
+    "expenditure.special": "Specielle udgifter",
+    "expenditure.other_households": "Andre ydelser til borgere",
+}
+ECONOMY_TESTED = {
+    "gdp_real": "BNP i faste priser",
+    "gdp": "BNP i løbende priser",
+    "employment": "Beskæftigelse",
+    "wages": "Lønsum",
+    "consumption": "Privat forbrug",
+}
+TESTED_BALANCE = "balance.actual"
+SMALL = 0.1  # pct. of GDP; smaller average errors are not called systematic
+SAME_SIDE = 0.8  # nor are errors that go the same way less often than this
+
+
+def back_test_errors(test: pd.DataFrame, ahead: int) -> pd.DataFrame:
+    """Errors by starting year (rows) and variable, so many years ahead.
+
+    Budget items are in pct. of GDP and count as the effect on the balance: a positive
+    error means that we expected a better balance than we got. The economy is in pct.
+    """
+    chosen = test[test["year"] - test["origin"] == ahead]
+    wide = chosen.pivot(index="origin", columns="variable", values=["value", "actual"])
+    value, actual = wide["value"], wide["actual"]
+    errors = value - actual
+    spending = [c for c in errors if c.startswith("expenditure.")]
+    errors[spending] *= -1
+    levels = list(ECONOMY_TESTED)
+    errors[levels] = 100 * (value[levels] / actual[levels] - 1)
+    return errors
+
+
+def back_test_summary(test: pd.DataFrame, ahead: int) -> pd.DataFrame:
+    """Average error, typical error and how often the errors have the same sign."""
+    errors = back_test_errors(test, ahead)
+    chosen = test[test["year"] - test["origin"] == ahead]
+    constant = (chosen["constant"] - chosen["actual"]).groupby(chosen["variable"])
+    frame = pd.DataFrame(
+        {
+            "mean": errors.mean(),
+            "typical": errors.apply(rms),
+            "constant": constant.agg(rms),
+            "same": pd.concat([(errors > 0).sum(), (errors < 0).sum()], axis=1).max(axis=1),
+            "count": errors.count(),
+        }
+    )
+    one_way = frame["same"] >= SAME_SIDE * frame["count"]
+    frame["systematic"] = one_way & (frame["mean"].abs() >= SMALL)
+    return frame
+
+
+def back_test_items(test: pd.DataFrame, ahead: int, shown: int = 14):
+    """Average error for the items that matter most, and every single error as a dot."""
+    errors = back_test_errors(test, ahead)[list(ITEMS_TESTED)]
+    summary = back_test_summary(test, ahead).loc[list(ITEMS_TESTED)]
+    order = summary["mean"].abs().sort_values(ascending=False).index[:shown][::-1]
+    chosen = summary.loc[order]
+    names = [ITEMS_TESTED[i] for i in order]
+    fig = go.Figure()
+    for flag, name, colour in (
+        (True, "Gennemsnit, samme retning næsten hver gang", OWN),
+        (False, "Gennemsnit, skiftende retning", PARTS[1]),
+    ):
+        fig.add_trace(
+            go.Bar(
+                y=names,
+                x=chosen["mean"].where(chosen["systematic"] == flag),
+                orientation="h",
+                name=name,
+                marker={"color": colour},
+                hovertemplate="%{y}: %{x:.2f}<extra></extra>",
+            )
+        )
+    points = errors[order].rename(columns=ITEMS_TESTED).stack()
+    fig.add_trace(
+        go.Scatter(
+            y=points.index.get_level_values(1),
+            x=points,
+            mode="markers",
+            name="Hvert startår",
+            marker={"color": MUTED, "size": 7, "line": {"color": BOX, "width": 1}},
+            customdata=points.index.get_level_values(0),
+            hovertemplate="%{y}, start %{customdata}: %{x:.2f}<extra></extra>",
+        )
+    )
+    _layout(fig, 560).update_layout(barmode="overlay", bargap=0.35, hovermode="closest")
+    fig.update_xaxes(showgrid=True, gridcolor=GRID, zeroline=True, zerolinewidth=2)
+    fig.update_yaxes(showgrid=False, categoryorder="array", categoryarray=names)
+    table = errors.rename(columns=ITEMS_TESTED).T.map(lambda v: round(v, 2))
+    table.insert(0, "Gennemsnit", summary["mean"].round(2).to_numpy())
+    return fig, table.loc[[*names[::-1], *(n for n in table.index if n not in names)]]
+
+
+def back_test_paths(test: pd.DataFrame, chosen: dict[str, str]):
+    """What happened, and what we would have projected from each starting year."""
+    fig, table = go.Figure(), {}
+    origins = sorted(test["origin"].unique())
+    for name, title in chosen.items():
+        rows = test[test["variable"] == name]
+        actual = rows.groupby("year")["actual"].first()
+        first = rows.loc[rows["origin"] == origins[0], "constant"].iloc[0]
+        actual = pd.concat([pd.Series({origins[0]: first}), actual])
+        for i, origin in enumerate(origins):
+            path = rows[rows["origin"] == origin].set_index("year")["value"]
+            path = pd.concat([actual.loc[[origin]], path])
+            trace = _line(path, "Vores metode fra hvert startår", PARTS[0])
+            trace.update(
+                line={"width": 1.2},
+                opacity=0.75,
+                showlegend=i == 0,
+                legendgroup=name,
+                hovertemplate=f"Start {origin}: %{{y:.1f}} i %{{x}}<extra></extra>",
+            )
+            fig.add_trace(trace)
+        outcome = _line(actual, "Det, der skete", INK)
+        outcome.update(line={"width": 3}, hovertemplate="%{x}: %{y:.1f}<extra></extra>")
+        fig.add_trace(outcome)
+        table[title] = actual
+    _menu(fig, list(chosen.values()))
+    fig.update_layout(hovermode="closest")
+    fig.update_xaxes(range=[origins[0] - 0.3, int(actual.index[-1]) + 0.3])
+    return fig, pd.DataFrame(table).rename_axis("year")
+
+
+def back_test_table(test: pd.DataFrame, ahead: int) -> pd.DataFrame:
+    """The systematic errors, largest first, and the simplest alternative."""
+    summary = back_test_summary(test, ahead).loc[list(ITEMS_TESTED)]
+    summary = summary[summary["systematic"]]
+    summary = summary.loc[summary["mean"].abs().sort_values(ascending=False).index]
+    rows = {}
+    for item, row in summary.iterrows():
+        raw = -row["mean"] if item.startswith("expenditure.") else row["mean"]
+        rows[ITEMS_TESTED[item]] = {
+            "Vi skød": "for højt" if raw > 0 else "for lavt",
+            "Samme retning": f"{row['same']:.0f} af {row['count']:.0f}",
+            "Virkning på saldoen": number(row["mean"], 2),
+            "Typisk fejl": number(row["typical"], 2),
+            "Typisk fejl, uændret andel": number(row["constant"], 2),
+        }
+    return pd.DataFrame(rows).T
+
+
+def back_test_economy(test: pd.DataFrame, spans: tuple[int, int] = (2, 5)) -> pd.DataFrame:
+    table = {}
+    for ahead in spans:
+        summary = back_test_summary(test, ahead).loc[list(ECONOMY_TESTED)]
+        table[f"Gennemsnit, {ahead} år frem"] = summary["mean"].map(number)
+        table[f"Typisk, {ahead} år frem"] = summary["typical"].map(number)
+    return pd.DataFrame(table).rename(index=ECONOMY_TESTED)

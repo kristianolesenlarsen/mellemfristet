@@ -241,3 +241,8 @@ select = { "OMRÅDE" = ["000"], YDELSESTYPE = ["450"], KOEN = ["100"] }
 [aed07]
 table = "AED07"
 select = { "OMRÅDE" = ["000"], KON = ["100"] }
+
+# The population as it turned out, which the back-test uses in place of old projections.
+[folk1a]
+table = "FOLK1A"
+select = { "OMRÅDE" = ["000"], "KØN" = ["1", "2"], CIVILSTAND = ["TOT"] }

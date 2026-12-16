@@ -30,7 +30,7 @@ from mellemfristet.store import Store
 from mellemfristet.structural import EMPLOYMENT_WEIGHT
 
 FIRST_YEAR = 1995
-NORMAL = slice(2000, 2025)  # years behind the long-run averages
+NORMAL_FROM = 2000  # first year behind the long-run averages, which end with the accounts
 BILLION = 1000
 
 
@@ -188,6 +188,7 @@ def project(
     base = int(accounts().index[-1].year)
     ahead = list(range(base + 1, horizon + 1))
     n = len(ahead)
+    normal_years = slice(NORMAL_FROM, base - 1)
 
     # 1. Gaps: the cycle model's own forecast
     cycle = all_estimates()["ahead"][assumptions.trends].loc[: str(horizon)]
@@ -197,7 +198,7 @@ def project(
 
     # 2. Potential core output: people x hours x productivity
     trend = trend_growth(cycle, base)
-    normal = trend.loc[NORMAL].mean()
+    normal = trend.loc[normal_years].mean()
     start = trend.loc[base]
     hours = converge(start["hours"], normal["hours"], assumptions.remains, n)
     productivity = assumptions.productivity + converge(
@@ -241,7 +242,7 @@ def project(
     # 5. Wages and prices, year by year: a high wage share makes prices rise faster
     wage = assumptions.inflation + productivity + assumptions.wage_gap * heads.loc[ahead]
     share = 100 * core_wages(known["wages"]) / known["core"]
-    normal_share = share.loc[NORMAL].mean()
+    normal_share = share.loc[normal_years].mean()
     now = share[base]
     price = {}
     volume = 100 * np.log(real["core"]).diff()
@@ -284,11 +285,11 @@ def project(
 
     # 7. Private consumption: its share of core output returns slowly to the average
     ratio = known["consumption"] / known["core"]
-    back = converge(ratio[base], ratio.loc[NORMAL].mean(), assumptions.consumption_remains, n)
+    back = converge(ratio[base], ratio.loc[normal_years].mean(), assumptions.consumption_remains, n)
     spending = pd.concat([ratio, pd.Series(back, ahead)]) * result["value.core"]
     consumer = known["consumption"] / known["consumption_real"]
     core_price = known["core"] / known["core_real"]
-    wedge = (growth(consumer) - growth(core_price)).loc[NORMAL].mean()
+    wedge = (growth(consumer) - growth(core_price)).loc[normal_years].mean()
     deflator = extend(consumer, np.expm1(price / 100) + wedge / 100)
     result["consumption.nominal"] = spending
     result["consumption.real"] = spending / deflator

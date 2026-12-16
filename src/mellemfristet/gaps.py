@@ -28,7 +28,7 @@ from statsmodels.tsa.statespace.tools import (
 )
 
 from mellemfristet.config import ROOT, Config
-from mellemfristet.statbank import load_table
+from mellemfristet.statbank import is_cut_off, load_table
 from mellemfristet.store import Store
 from mellemfristet.structural import EMPLOYMENT_WEIGHT
 
@@ -158,10 +158,12 @@ def quarterly_data() -> pd.DataFrame:
         1 - weight.sum(axis=1)
     )
     # Chained volumes cannot be subtracted, so the level follows from the growth rates.
-    # It is set so that 2020, the base year, matches the value in current prices.
+    # It is set so that 2020, the base year, matches the value in current prices. The
+    # back-test may end earlier and then uses its last complete year.
     output = core.cumsum()
-    base = ((1 - share.sum(axis=1)) * total["V"]).loc["2020"].mean()
-    output += np.log(base / np.exp(output.loc["2020"]).mean())
+    year = str(min(2020, output.index[-1].year - 1))
+    base = ((1 - share.sum(axis=1)) * total["V"]).loc[year].mean()
+    output += np.log(base / np.exp(output.loc[year]).mean())
 
     heads, hours = work["EMPM_DC", "V"], work["EMPH_DC", "V"]
     return pd.DataFrame(
@@ -357,6 +359,14 @@ def growth_forecast(known: pd.DataFrame, params: pd.Series) -> pd.Series:
     return pd.Series(result)
 
 
+_GAPS = ["output", "output_core", "employment", "unemployment", "weighted"]
+REAL_TIME = [  # the columns of `real_time`
+    *_GAPS,
+    *(f"{name}.hp" for name in _GAPS),
+    *(f"{s}.{m}" for s in ("output", "employment") for m in ("model1", "model2", "naive")),
+]
+
+
 def real_time(data: pd.DataFrame, params: pd.Series) -> pd.DataFrame:
     """The gaps for each year as they would have been estimated that same autumn.
 
@@ -393,10 +403,14 @@ def cached_real_time(data: pd.DataFrame, params: pd.Series, folder: Path = CACHE
 
 @cache
 def all_estimates() -> dict[str, pd.DataFrame]:
-    """Everything the report needs. Calculated once and shared by the scenarios."""
+    """Everything the report needs. Calculated once and shared by the scenarios.
+
+    The back-test only needs the headline, and has no back-test of its own.
+    """
     data = quarterly_data()
+    chosen = {HEADLINE: FLEXIBILITY[HEADLINE]} if is_cut_off() else FLEXIBILITY
     trends, params = {}, {}
-    for name, flexibility in FLEXIBILITY.items():
+    for name, flexibility in chosen.items():
         params[name] = estimate(data, flexibility)
         trends[name] = common_cycle(data, params[name], flexibility)
     for name, smoothing in HP_LAMBDA.items():
@@ -405,12 +419,14 @@ def all_estimates() -> dict[str, pd.DataFrame]:
     return {
         "ahead": {
             name: common_cycle(data, params[name], flexibility, last_year)
-            for name, flexibility in FLEXIBILITY.items()
+            for name, flexibility in chosen.items()
         },
         "params": pd.DataFrame(params),
         "trends": trends[HEADLINE],
         "gaps": pd.concat({k: annual_gaps(v, data) for k, v in trends.items()}, axis=1),
-        "real_time": cached_real_time(data, params[HEADLINE]),
+        "real_time": pd.DataFrame(columns=REAL_TIME)
+        if is_cut_off()
+        else cached_real_time(data, params[HEADLINE]),
     }
 
 

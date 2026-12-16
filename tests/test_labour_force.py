@@ -25,8 +25,10 @@ def store():
 
 
 def test_pension_age_follows_year_of_birth():
-    ages = lf.pension_age(np.array([1940, 1962, 1963, 1966, 1967, 1970, 1971, 1990]))
-    assert ages.tolist() == [67, 67, 68, 68, 69, 69, 70, 70]
+    ages = lf.pension_age(
+        np.array([1940, 1954, 1955, 1956, 1962, 1963, 1966, 1967, 1970, 1971, 1990])
+    )
+    assert ages.tolist() == [65, 65.75, 66.75, 67, 67, 68, 68, 69, 69, 70, 70]
 
 
 def test_age_groups_match_the_statistics():

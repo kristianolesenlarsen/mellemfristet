@@ -2,7 +2,7 @@
 
 This note documents how the Ministry of Finance (FM) and the Economic Councils (DØRS) calculate the structural balance, and what we do for each line. It follows the lines of FM's table 1.A.1 (October 2026). Reviewed 16 December 2026.
 
-Source codes such as [M17] are listed at the end. Uncertain points are numbered Q1–Q17 and collected in section 7. "Our choice" is a proposal until the task in question is done.
+Source codes such as [M17] are listed at the end. Uncertain points are numbered Q1–Q18 and collected in section 7. "Our choice" is a proposal until the task in question is done.
 
 ## 1. Summary
 
@@ -10,7 +10,7 @@ Source codes such as [M17] are listed at the end. Uncertain points are numbered 
 - **The 2017 note is superseded** for corporate tax and share tax (2019, then 2025), registration tax (2019, then yearly estimates) and the gap models (2020).
 - **The calculation itself can be reproduced.** With one term that is easy to miss (section 2), it agrees with every line of FM's four latest tables, apart from rounding.
 - **Our own structural balance** for 2001–2025 is in section 4a: 2.2 pct. of GDP in 2025, against 1.3 at FM and 1.8 at DØRS.
-- **Our projection** to 2035 is in sections 3.3–3.9.
+- **Our projection** to 2035 is in sections 3.3–3.10.
 - **The main unknowns** are the gaps (section 3.2) and the smoothing parameter for corporate and share tax (Q1).
 
 | Line | Structural level at FM | Status | Our data |
@@ -415,6 +415,8 @@ The rule for personal tax is worse than the simple alternative five years ahead.
 - *A drift in private pensions per person.* Adjusted for wages, pensions at given ages have not risen since 2010 (0.1 pct. a year). A drift based on the last ten years would have doubled the error ten years ahead.
 - *Splitting the VAT base.* Only 54 pct. of VAT falls on private consumption; the rest falls on investment, public purchases and exempt industries. Splitting the base would move VAT very little to 2035, because faster growth in public purchases is offset by slower growth in the rest.
 
+**The back-test** (section 3.10) shows that the rules for corporate and share tax have given too little every time.
+
 **Remaining difference (Q16).** Change in primary revenue 2027–2035, pct. of GDP:
 
 | | Ours | FM | Comment |
@@ -468,6 +470,45 @@ Tests check in every year that revenue minus expenditure plus net interest equal
 | Bond yield +0.5 points | 2030 | −0.4 | −0.9 | −2.4 |
 
 The report scales and adds these effects. With five large changes at the same time this is about DKK 1 billion from a full run (tested).
+
+### 3.10 Back-test
+
+`backtest.py` (part of task 17). The same steps are run as if it were an earlier autumn, for each year 2010–2024 as the latest year with accounts, and compared with the outcome to 2025. Results are in `back_test.csv` in each run and in the report's chapter on robustness.
+
+**How later data are hidden.** Every table is read through `statbank.load_table`. Inside `statbank.cut_off`, each table ends as many years earlier as the test goes back, so publication lags are as today. Some tables are shown in full because they only link series or spread public consumption on ages, which is not tested. We checked that changing their later values does not change the projection, and that a test with no cutoff gives the normal path.
+
+**Given as they turned out:** population by age (FOLK1A; old projections are not in StatBank), public consumption, public investment and donations to Ukraine. Origin is split with the employment statistics.
+
+**Not given:** legislation after the starting year. Tax rates stay at the level of the starting year, and no measures from the policy file are used.
+
+**Taken out as known one-offs:** tax on pension savings (2009, 2013–2015), tax on frozen holiday pay (2020–2021) and aid to firms during the pandemic.
+
+**Differences from the headline method:** the trend in participation uses fewer than six years before 2014, because the statistics start in 2008. The drift in early retirement, student grants and child benefits is calculated from the ten years known at the time; for today it gives −15.9, −2.7 and −0.9 pct. against −16.0, −2.5 and −1.2 in the code.
+
+**Results five years ahead** (11 starting years, 2010–2020, pct. of GDP, effect on the balance, so minus means that we were too pessimistic). An error is called systematic when it has the same sign in at least 80 pct. of the cases and averages at least 0.1.
+
+| Item | Average | Same sign | Typical error | Constant share of GDP |
+|---|---|---|---|---|
+| Corporate tax | −0.82 | 11 of 11 | 0.89 | 0.79 |
+| Share tax | −0.47 | 11 of 11 | 0.48 | 0.40 |
+| North Sea | 0.42 | 11 of 11 | 0.57 | 0.73 |
+| Other personal taxes | 0.37 | 11 of 11 | 0.38 | 0.38 |
+| Subsidies | −0.30 | 11 of 11 | 0.32 | 0.37 |
+| Student grants | −0.19 | 11 of 11 | 0.20 | 0.16 |
+| Excise duties | 0.18 | 9 of 11 | 0.32 | 0.72 |
+| Land tax | 0.12 | 9 of 11 | 0.20 | 0.21 |
+| **Balance** | **−1.09** | 9 of 11 | 1.73 | |
+
+Real GDP and employment show no bias on average (0.1 and −0.2 pct.). Private consumption was 3.9 pct. too high on average, and too high every time.
+
+**What it tells us**
+
+- **The return to a smoothed level is wrong for corporate and share tax.** Both did worse than a constant share of GDP. The smoothed level lags behind a rising trend.
+- **Other personal taxes and subsidies follow kroner, not GDP.** The two errors partly cancel each other in the balance.
+- **Land tax has been too high, not too low.** The test gives no support for a higher property tax, but says nothing about the rules from 2024.
+- **Private consumption has not returned to its average share.** VAT was hit less, since it grew faster than consumption.
+
+**Limits.** The starting years overlap and equal two or three independent tests, in a period that went from crisis to boom. Data are today's revised figures. Rules and parameters were chosen with knowledge of the period. No rule has been changed because of the test yet (Q18).
 
 ## 4. Lines 3–9: special items
 
@@ -656,6 +697,7 @@ Effect is our judgement of how much the answer could move the structural balance
 | Q14 | Smoothing parameter for the activation gap | None | Not used; we use net unemployment directly |
 | Q16 | Why FM and DØRS expect revenue to rise by about 2 pct. of GDP to 2035 | Up to 1.5 in 2035 | Split by item and reported (section 3.7). Property tax and share tax are the main open items |
 | Q17 | How much public consumption is care for old people | – | Settled with the municipal accounts: DKK 60 billion in 2025 (section 3.6) |
+| Q18 | Which rules to change after the back-test | Corporate tax −0.8 and share tax −0.5 pct. of GDP five years ahead | Open. Candidates: no return to a smoothed level, and constant kroner for other personal taxes and subsidies (section 3.10) |
 | Q15 | Whether DØRS also treats pandemic spending differently from FM | History only | Not checked in a primary source |
 
 FM says a review of its methods was under way in May 2025 as part of the move to MAKRO [R25]. New method notes may follow, so this note should be checked at each annual update.

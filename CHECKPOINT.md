@@ -51,8 +51,9 @@ Also in place:
 - **Policy can be changed in two files** without touching code: `data/manual/policy_measures.csv` and `data/manual/spending_plan.csv`. The tax reform and the 2027 budget are included, along with six earlier agreements.
 - **Defence is an explicit item**: 3.4 pct. of GDP in 2027 and 3.5 permanently from 2030 (NATO definition).
 - **Interactive fiscal space figure** with seven sliders that phase in gradually and a box for each agreement, and a figure of the money free for new priorities.
+- **Back-test** of the whole chain from 15 earlier years, with a chapter on robustness in the report.
 - **Report** in Danish with own layout, the projection first, and colours for each institution taken from its own publications.
-- **141 automatic tests**, all passing.
+- **149 automatic tests**, all passing.
 
 ## 4. What is missing
 
@@ -60,7 +61,7 @@ Also in place:
 |---|---|---|
 | 5 (rest) | Oil and gas production, oil price, foreign growth, and a licence check for new sources | M |
 | 16 | Uncertainty: ranges around the projection, ranked drivers, and the probability of breaching the Budget Law limit | M |
-| 17 | Historical test: run the method on old data and compare with outcomes and FM's forecasts | L |
+| 17 (rest) | Historical test: compare our errors with those of FM's old forecasts | M |
 | 18 (rest) | Report: ranges in the figures, print check, full review on a phone, and your editing | M |
 | 19 | Automatic updating: scheduled run, warnings for overdue manual files, annual checklist | M |
 | 20 | First live update, June 2027 data | S |
@@ -73,6 +74,8 @@ Ordered by how much we expect each point to matter.
 
 ### First
 
+**Act on the back-test.** Run from the years 2010–2020, the method was on average 1.1 pct. of GDP too pessimistic about the balance five years ahead, mostly from the oldest starting years. The rules for corporate tax (−0.8) and share tax (−0.5) were too low every time and did worse than a constant share of GDP. Other personal taxes and subsidies were too high every time, because they have been nearly constant in DKK. Private consumption was also too high every time. Property tax was not too low. Each rule change should be tested the same way before it is used. Details are in docs/method.md section 3.10.
+
 1. **Continue with revenue.** The difference to FM in the change from 2027 to 2035 is now 1.9 pct. of GDP, of which 0.4 is depreciation and has no effect on the balance. On 16 December 2026 we corrected the wage share, added the phase-in of the registration tax on electric cars and other adopted duties, and used the published land tax for 2026. Still open:
    - **Property taxes:** project them from property values and the rules from 2024.
    - **Share tax:** tie it to household share wealth. DØRS has a constant share of GDP, as we do.
@@ -83,7 +86,7 @@ Ordered by how much we expect each point to matter.
 
 ### Next
 
-4. **Add uncertainty (tasks 16 and 17).** A single line to 2035 suggests more precision than we have. Our own structural balance for a known year typically moves by 0.8 pct. of GDP when later data arrive.
+4. **Add uncertainty (task 16).** The back-test gives typical errors that the ranges can be built on. A single line to 2035 suggests more precision than we have. Our own structural balance for a known year typically moves by 0.8 pct. of GDP when later data arrive.
 5. **Add a variant with healthier ageing.** Care for old people now comes from the municipal accounts, which raised the pull in 2035 from DKK 17 to 27 billion. We still assume unchanged use at each age.
 6. **Treat agreements more carefully.** Check which amounts are before and after tax, and add effects on labour supply as a separate, optional assumption.
 7. **Reduce dependence on FM's plan for 2029–2030.** Consumption and investment in those years come from FM's projection. They could be replaced with the adopted expenditure ceilings.
@@ -93,12 +96,12 @@ Ordered by how much we expect each point to matter.
 
 9. **Explain changes between runs.** Split each update into new data, new policy and new method. Task 20 needs this anyway.
 10. **Store FM's December 2026 survey as a benchmark.** It covers only a few years and is mentioned in a note now.
-11. **Shorten the report.** It has eight chapters, and the method chapter is now long. A two-page version with the main results would suit most readers.
+11. **Shorten the report.** It has nine chapters, and the method chapter is now long. A two-page version with the main results would suit most readers.
 12. **Back up the files that are not on GitHub.** The others' projections (`data/benchmarks/`) and the original files (`data/local/`) exist only on one computer.
 
 ## 6. Suggested next step
 
-Property and share tax under point 1, then tasks 16, 17 and 19, so everything is ready for the June 2027 data. Long-term projections (fiscal sustainability) have been discussed and are postponed.
+Revise the rules that the back-test points to (corporate and share tax, other personal taxes and subsidies), then tasks 16 and 19, so everything is ready for the June 2027 data. Long-term projections (fiscal sustainability) have been discussed and are postponed.
 
 ## 7. Decisions for you
 
